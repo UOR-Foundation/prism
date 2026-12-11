@@ -1,6 +1,4 @@
-![Prism temporary visual banner: typed Rust standard library, illustrative placeholder not approved](assets/readme-banner-PLACEHOLDER.png)
-
-*Illustrative placeholder artwork, pending UOR Foundation brand approval.*
+![Prism — UOR developer toolkit, Foundation Prism of Refraction artwork](assets/prism-banner.webp)
 
 # Prism
 
@@ -9,7 +7,11 @@
 [![Release](https://img.shields.io/github/v/release/UOR-Foundation/prism)](https://github.com/UOR-Foundation/prism/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-718096)](LICENSE)
 
-**Build software with UOR's building blocks, without assembling them one by one.**
+**Build Rust software with UOR's shared building blocks, without assembling the libraries one by one.**
+
+Use one Rust dependency for supported data shapes, operations and typed application models. Prism brings the foundation, cryptographic, numerical, tensor and reference encryption interfaces together; a separate verifier supports replay of execution traces.
+
+**Start with a concrete result:** [admit a built-in data shape in a small Rust program](#quick-start). For a model-driven build pipeline rather than a Rust library, see [PrismPM](https://github.com/UOR-Foundation/prismpm).
 
 [Why Prism](#why-prism-exists) · [Quick start](#quick-start) ·
 [Crate map](#crate-map) · [Verification](#verification) ·
@@ -88,6 +90,8 @@ than treating a three-line import as an end-to-end example.
 
 ## Quick start
 
+This source-checkout walkthrough has two outcomes: verify that the library's built-in data shapes pass its own tests, then use the local library from a separate Rust application to print a four-site shape. The first is a library check; the second is the reader's first application result.
+
 ### 1. Inspect a working source-checkout test
 
 Prerequisites: Git, Cargo, and the Rust toolchain. The repository pins
@@ -136,9 +140,7 @@ U32 site count: 4
 
 The public imports, `U32` admission, and four-site count are covered by
 [`stdlib_primitives.rs`](crates/uor-prism/tests/stdlib_primitives.rs).
-**Evidence boundary:** this standalone copy-and-run sequence has not
-been independently exercised as a consumer acceptance test in this
-README change. It demonstrates shape admission, **not** a full route,
+**Evidence boundary:** the test source asserts both admission and the four-site count. This standalone copy-and-run sequence is source-derived; it has not been independently executed as a consumer acceptance test for this README revision. It demonstrates shape admission, **not** a full route,
 certificate, or verified cryptographic application. Cargo may need
 network access to resolve transitive dependencies.
 
@@ -225,10 +227,7 @@ or a security certification.
 
 The [GitHub releases](https://github.com/UOR-Foundation/prism/releases)
 record tagged source releases and the six-crate publishing contract.
-The currently inspected workspace declares **`0.4.3`** in
-[`Cargo.toml`](Cargo.toml); check the releases page and
-[crates.io](https://crates.io/crates/uor-prism) for what is available
-when you install. A GitHub release note and a registry publication
+The inspected source workspace and its latest listed GitHub release both identify **`0.4.3`**. Check [`Cargo.toml`](Cargo.toml), the [release record](https://github.com/UOR-Foundation/prism/releases/tag/v0.4.3) and [crates.io](https://crates.io/crates/uor-prism) before choosing a version; the registry's live installation availability was not established here. A GitHub release note and a registry publication
 are distinct evidence. The pinned **Rust 1.85** toolchain applies to
 this repository checkout; see crate manifests and dependency
 constraints when evaluating downstream compatibility.
