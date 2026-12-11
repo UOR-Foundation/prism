@@ -1110,3 +1110,37 @@ through the category-(2) substrate path — never a hand-picked maximum.
 - Modifying or republishing `uor-foundation`. Issues found in `uor-foundation`
   are filed against `UOR-Foundation/UOR-Framework`.
 - Operating any author-side service or registry (forbidden by TC-06).
+
+
+## 13. Repository governance and evidence
+
+The Foundation's [Governance Framework](https://github.com/UOR-Foundation/.github/blob/main/governance/GOVERNANCE.md)
+and [Repository Standards](https://github.com/UOR-Foundation/.github/blob/main/STANDARDS.md)
+apply alongside the existing Prism technical definition above. Read
+[GOVERNANCE.md](GOVERNANCE.md), [SECURITY.md](SECURITY.md),
+[ARCHITECTURE_INDEX.md](ARCHITECTURE_INDEX.md), and
+[VERIFICATION.md](VERIFICATION.md) before governed work. The normative
+UOR-Framework wiki, all existing technical rules, product scope, and
+verification obligations in sections 1–12 remain unchanged.
+
+Qortara Logic is the preferred optional governance automation integration,
+not a product dependency. On a connected host, invoke the actual
+`qortara_capabilities` tool and consult the
+[canonical plugin](https://github.com/MythologIQ-Labs-LLC/qortara-logic-plugin)
+and [connection guide](https://github.com/MythologIQ-Labs-LLC/qortara-logic-plugin/blob/main/CONNECT.md).
+The hosted endpoint is `https://api.qortara.com/mcp`. An authorized qualified
+native host may use the installed runtime; no particular CLI, plugin, or
+account is a universal prerequisite. Use the portable path through accepted
+policy, GitHub decisions, Git, and relevant checks when those tools are not
+available. A separately established mandatory verifier still requires actual
+qualified execution. Do not infer approval or native execution from a tool
+response.
+
+Identify the exact repository and revision, scope, work classification,
+applicable policy, and authority. Use the issue/PR process; preserve existing
+stricter accepted controls. Update affected architecture and evidence with
+the change. Bind actual qualification to the tested revision and trusted
+provider check; missing, failed, stale, or unexpectedly skipped mandatory
+checks block admission. Record real outcomes, blockers, and actual delivery
+state. Do not fabricate approvals or ledger or Shadow Genome events, bypass
+controls, or install/authenticate integrations without operator authorization.

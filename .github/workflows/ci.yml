@@ -20,6 +20,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check committed governance documents
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          export GIT_NO_REPLACE_OBJECTS=1
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          # Inspect committed blobs, never a redirected or untracked worktree path.
+          for file in README.md AGENTS.md CLAUDE.md GOVERNANCE.md SECURITY.md ARCHITECTURE_INDEX.md docs/README.md VERIFICATION.md LICENSE CONTRIBUTING.md CODE_OF_CONDUCT.md; do
+            entry="$(git ls-tree "$HEAD_SHA" -- "$file")"
+            IFS=$'\t' read -r metadata path <<< "$entry"
+            read -r mode kind oid <<< "$metadata"
+            if [[ "$path" != "$file" || "$kind" != blob || ( "$mode" != 100644 && "$mode" != 100755 ) ]]; then
+              echo "Missing or invalid committed document: $file"
+              exit 1
+            fi
+            size="$(git cat-file -s "$oid")"
+            (( size > 0 )) || { echo "Empty committed document: $file"; exit 1; }
+            text_size="$(git cat-file blob "$oid" | LC_ALL=C tr -d '\000' | wc -c)"
+            (( text_size == size )) || { echo "NUL byte in committed document: $file"; exit 1; }
+            git cat-file blob "$oid" | iconv -f UTF-8 -t UTF-8 >/dev/null || { echo "Invalid UTF-8 document: $file"; exit 1; }
+            git cat-file blob "$oid" | LC_ALL=C grep -a '[^[:space:]]' >/dev/null || { echo "Blank committed document: $file"; exit 1; }
+          done
       - run: rustup show active-toolchain || rustup toolchain install
       - run: cargo fmt --all --check
 
