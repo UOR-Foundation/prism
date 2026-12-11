@@ -1,16 +1,34 @@
-![Illustrative UOR Foundation artwork for the matrix multiplication library](assets/readme-banner-PLACEHOLDER.png)
+![UOR-MATMUL: Matrix multiplication](assets/readme-banner.webp)
 
-*Illustrative artwork; project branding has not received Foundation approval.*
+[PNG banner fallback](assets/readme-banner.png)
 
 # uor-matmul
 
 **A Rust matrix-multiplication library that separates coded operands from exact accumulation, with reproducible correctness expectations across computational strategies.**
 
-[How to use](#the-six-hard-constraints) · [Arithmetic guarantees](#the-library-has-no-envelope) · [Error behavior](#the-error-surface-in-full) · [Repository layout](#repository-layout) · [Performance](#performance) · [Evidence discipline](#claim-discipline) · [Licence](#licence)
+[Quick start](#quick-start) · [Arithmetic guarantees](#the-library-has-no-envelope) · [Error behavior](#the-error-surface-in-full) · [Repository layout](#repository-layout) · [Performance](#performance) · [Evidence discipline](#claim-discipline) · [Licence](#licence)
 
 [![CI](https://github.com/UOR-Foundation/uor-matmul/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/uor-matmul/actions/workflows/ci.yml)
 
 **Decode the code, accumulate exactly, encode once.**
+
+## Quick start
+
+For a source checkout, use Git and the Rust toolchain pinned in
+[`rust-toolchain.toml`](rust-toolchain.toml). The facade has no default
+features; see the `std` feature section below for hosted CPU detection.
+
+```sh
+git clone https://github.com/UOR-Foundation/uor-matmul.git
+cd uor-matmul
+cargo test --locked -p uor-matmul
+```
+
+The command exercises the facade tests. The examples below show the consumer
+API and the expected output for a 2 × 2 integer product. Full repository
+acceptance is `just vv` plus the applicable CI jobs; neither the example nor
+a facade-only test is a substitute. See [verification](VERIFICATION.md) and
+[validation](VALIDATION.md) for the evidence boundaries.
 
 MatMul as an operation on *coded* operands. A weight tier is a codec
 `d : Code -> Alphabet(B)`; the operation is the exact accumulation
@@ -424,8 +442,9 @@ without trusting this repository.
 
 ## The `std` feature and which kernel runs
 
-`std` buys runtime CPU feature detection and nothing else in the numerical
-path. The facade's `std` forwards to both numerical crates; a consumer of
+`std` enables runtime CPU feature detection in the numerical path and
+`core::error::Error` implementations, as declared in the
+[facade feature manifest](crates/uor-matmul/Cargo.toml). The facade's `std` forwards to both numerical crates; a consumer of
 `uor-matmul-gemm` directly enables *its* `std` for the same thing. Without it a
 backend is available only if the *build* declared its target
 feature, so a hosted build with neither `std` nor `-C target-cpu=native` runs
@@ -570,4 +589,4 @@ when the loop around them changed.
 
 ## Licence
 
-Apache-2.0.
+[Apache-2.0](LICENSE).
