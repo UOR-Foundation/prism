@@ -358,15 +358,16 @@ pub fn render_readme(graph: &AuthorityGraph) -> String {
         "<!-- Regenerate with `just model-write`; do not edit by hand. -->"
     );
     let _ = writeln!(out);
+    let _ = writeln!(out, "<picture>");
     let _ = writeln!(
         out,
-        "![Illustrative UOR Foundation artwork for UORC compression](assets/readme-banner-PLACEHOLDER.png)"
+        r#"  <source srcset="assets/readme-banner.webp" type="image/webp">"#
     );
-    let _ = writeln!(out);
     let _ = writeln!(
         out,
-        "*Illustrative Foundation artwork; project branding has not been approved.*"
+        r#"  <img src="assets/readme-banner.png" alt="UORC compression project banner">"#
     );
+    let _ = writeln!(out, "</picture>");
     let _ = writeln!(out);
     let _ = writeln!(out, "# {}", c.product_name);
     let _ = writeln!(out);
@@ -629,7 +630,13 @@ mod tests {
         let graph = AuthorityGraph::load(&crate::repo_root()).expect("authority graph loads");
         let readme = render_readme(&graph);
         assert!(readme.starts_with("<!-- @generated from"));
-        assert!(readme.contains("](assets/readme-banner-PLACEHOLDER.png)"));
+        assert!(readme.contains(r#"srcset="assets/readme-banner.webp""#));
+        assert!(readme.contains(r#"src="assets/readme-banner.png""#));
+        assert!(!readme.contains("readme-banner-PLACEHOLDER"));
+        assert!(!readme.contains("project branding has not been approved"));
+        for asset in ["assets/readme-banner.webp", "assets/readme-banner.png"] {
+            assert!(crate::repo_root().join(asset).is_file(), "missing {asset}");
+        }
         assert!(!readme.contains(".svg"));
         assert!(readme.contains(&format!("# {}", graph.charter.product_name)));
         assert!(readme.contains("](docs/compression-guide.md)"));

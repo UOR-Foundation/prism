@@ -1,9 +1,10 @@
 <!-- @generated from src/Uorc/Specification.lex.tex and src/Uorc/Registry.lex.tex. -->
 <!-- Regenerate with `just model-write`; do not edit by hand. -->
 
-![Illustrative UOR Foundation artwork for UORC compression](assets/readme-banner-PLACEHOLDER.png)
-
-*Illustrative Foundation artwork; project branding has not been approved.*
+<picture>
+  <source srcset="assets/readme-banner.webp" type="image/webp">
+  <img src="assets/readme-banner.png" alt="UORC compression project banner">
+</picture>
 
 # UORC — Universal Object Reference Compression
 

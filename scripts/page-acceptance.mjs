@@ -211,10 +211,54 @@ async function runAndWait() {
   }
   return { state: await state(), ms: Date.now() - t };
 }
+// Transfer actual browser bytes in bounded CDP messages. A large JSON array
+// can exceed a transport or serialization limit even when the file is valid.
+// Preserve every byte and all existing archive/round-trip comparisons.
+async function readBrowserBlob(expression, label) {
+  const key = '__uorcAcceptanceTransfer';
+  const chunkSize = 256 * 1024;
+  try {
+    const size = await evaluate(`(async () => {
+      const blob = await (${expression});
+      if (!(blob instanceof Blob)) throw new Error('expected a Blob');
+      globalThis.${key} = blob;
+      return blob.size;
+    })()`);
+    if (!Number.isSafeInteger(size) || size < 0) throw new Error('invalid blob size');
+    const bytes = Buffer.alloc(size);
+    for (let offset = 0; offset < size; offset += chunkSize) {
+      const end = Math.min(size, offset + chunkSize);
+      const encoded = await evaluate(`(async () => {
+        const data = new Uint8Array(await globalThis.${key}.slice(${offset}, ${end}).arrayBuffer());
+        let text = '';
+        for (let i = 0; i < data.length; i += 16384) text += String.fromCharCode(...data.subarray(i, i + 16384));
+        return btoa(text);
+      })()`);
+      if (typeof encoded !== 'string') throw new Error('missing byte chunk');
+      const chunk = Buffer.from(encoded, 'base64');
+      if (chunk.length !== end - offset || chunk.toString('base64') !== encoded) throw new Error('invalid byte chunk');
+      chunk.copy(bytes, offset);
+    }
+    return bytes;
+  } catch (error) {
+    throw new Error(`browser byte transfer (${label}): ${error.message}`, { cause: error });
+  } finally {
+    await evaluate(`delete globalThis.${key}`);
+  }
+}
 // The files the result offers: name and bytes.
 async function downloads() {
-  const list = await evaluate(`Promise.all([...document.querySelectorAll('#result a[download]')].map(async (a) => [a.download, a.textContent, Array.from(new Uint8Array(await (await fetch(a.href)).arrayBuffer()))]))`);
-  return list.map(([name, label, bytes]) => ({ name, label, bytes: Buffer.from(bytes) }));
+  const list = await evaluate(`[...document.querySelectorAll('#result a[download]')].map(a => [a.download, a.textContent, a.href])`);
+  const results = [];
+  for (const [name, label, href] of list) {
+    const bytes = await readBrowserBlob(`(async () => {
+      const response = await fetch(${JSON.stringify(href)});
+      if (!response.ok) throw new Error('download failed: ' + response.status);
+      return response.blob();
+    })()`, name);
+    results.push({ name, label, bytes });
+  }
+  return results;
 }
 const expect = (ok, what) => { if (!ok) throw new Error(what); };
 async function expectHint(code) {
@@ -225,12 +269,12 @@ async function expectHint(code) {
   expect((await text('error-recovery')) === hint.recovery, `${code}: recovery differs from the model`);
 }
 // The library's archive for a chosen file, computed in the page by uorc.js.
-const libraryArchive = (inputId) => evaluate(`(async () => {
+const libraryArchive = (inputId) => readBrowserBlob(`(async () => {
   const { load } = await import('./uorc.js');
   const u = await load('./uorc_bg.wasm');
   const f = document.getElementById(${JSON.stringify(inputId)}).files[0];
-  return Array.from(u.compress(new Uint8Array(await f.arrayBuffer())));
-})()`).then((a) => Buffer.from(a));
+  return new Blob([u.compress(new Uint8Array(await f.arrayBuffer()))]);
+})()`, 'library archive');
 
 const saved = {};
 async function compressAndCompare(input, name) {
@@ -502,7 +546,7 @@ for (const journey of model.Journey) {
     for (const step of journey.steps) for (const name of featureOf(step).acceptance) await need(name);
   } catch (error) {
     failures.push(`${journey.name}: ${error.message}`);
-    console.log(`  FAILED ${error.message}`);
+    console.log(`  FAILED ${error.stack ?? error.message}`);
   }
 }
 await harvest();
