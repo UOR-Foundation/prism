@@ -23,6 +23,10 @@ env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
 
+# The source workflow set no permissions; read-only is all these jobs need.
+permissions:
+  contents: read
+
 defaults:
   run:
     working-directory: uor-matmul
