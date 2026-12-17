@@ -1,0 +1,1 @@
+{"rustc":8750902384292223123,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[10517443389737624495,"build_script_build",false,4656140357402419486]],"local":[{"RerunIfChanged":{"output":"debug/build/cbindgen-578b47c539af097d/output","paths":["tests/rust","tests/depfile"]}}],"rustflags":[],"config":0,"compile_kind":0}

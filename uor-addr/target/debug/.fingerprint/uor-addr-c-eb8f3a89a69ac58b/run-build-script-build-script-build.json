@@ -1,0 +1,1 @@
+{"rustc":8750902384292223123,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[17474402042311082837,"build_script_build",false,5626244908477350179]],"local":[{"RerunIfChanged":{"output":"debug/build/uor-addr-c-eb8f3a89a69ac58b/output","paths":["src/lib.rs","build.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}
