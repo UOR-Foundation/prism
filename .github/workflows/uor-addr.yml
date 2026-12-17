@@ -23,6 +23,9 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # uor-addr has no rust-toolchain.toml of its own and built on the runner's
+  # stable toolchain. Without this, rustup would pick up prism's root pin.
+  RUSTUP_TOOLCHAIN: stable
   RUST_BACKTRACE: 1
 
 # Cancel in-progress runs on the same ref when a new push lands.
@@ -51,10 +54,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           # Inspect committed blobs, never a redirected or untracked worktree path.
           for file in README.md AGENTS.md CLAUDE.md GOVERNANCE.md SECURITY.md ARCHITECTURE_INDEX.md docs/README.md VERIFICATION.md LICENSE CONTRIBUTING.md CODE_OF_CONDUCT.md; do
-            entry="$(git ls-tree "$HEAD_SHA" -- "uor-addr/$file")"
+            entry="$(git ls-tree "$HEAD_SHA" -- "$file")"
             IFS=$'\t' read -r metadata path <<< "$entry"
             read -r mode kind oid <<< "$metadata"
-            if [[ "$path" != "uor-addr/$file" || "$kind" != blob || ( "$mode" != 100644 && "$mode" != 100755 ) ]]; then
+            if [[ "$path" != "$file" || "$kind" != blob || ( "$mode" != 100644 && "$mode" != 100755 ) ]]; then
               echo "Missing or invalid committed document: $file"
               exit 1
             fi
