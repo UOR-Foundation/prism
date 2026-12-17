@@ -33,6 +33,10 @@ concurrency:
   group: uor-addr-ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The source workflow set no permissions; read-only is all these jobs need.
+permissions:
+  contents: read
+
 defaults:
   run:
     working-directory: uor-addr
