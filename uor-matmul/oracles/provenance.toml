@@ -1,0 +1,174 @@
+# oracles/provenance.toml --- R11.
+#
+# Every external claim is bound to a committed artifact, with provenance. An
+# external claim with no provenance is an assertion, not a validation.
+#
+# The resolved versions live in `Cargo.lock`, which is committed, because the
+# version of an oracle is part of the claim made against it.
+#
+# Every `harness` below names a function that exists, and
+# `tests/provenance.rs::the_recorded_harness_names_resolve` is what says so.
+# Four of them did not: `xtask verify-oracles` substring-matches the *id* and
+# reads no other field, and the register's ID-to-test rule matches by name
+# suffix, so a record could point at nothing while both gates stayed green. A
+# provenance record whose harness cannot be found is a citation to a missing
+# paper.
+
+spec = "uor-matmul/1"
+
+[[record]]
+id = "CX-01"
+oracle = "ndarray"
+kind = "crate"
+entry = "Array2::dot"
+harness = "crates/uor-matmul-validate/tests/cross_library.rs::ndarray_i32_is_byte_identical_cx_01"
+version_pin = "Cargo.lock"
+exactness = "exact"
+status = "reproduced"
+note = """i32 satisfies LinalgScalar and ndarray dispatches integer types to its
+own generic kernel rather than to matrixmultiply, which is what makes this an
+independent witness for the integer path. Verified at implementation time."""
+
+[[record]]
+id = "CX-02"
+oracle = "nalgebra"
+kind = "crate"
+entry = "DMatrix<i32> multiplication"
+harness = "crates/uor-matmul-validate/tests/cross_library.rs::nalgebra_i32_is_byte_identical_cx_02"
+version_pin = "Cargo.lock"
+exactness = "exact"
+status = "reproduced"
+
+[[record]]
+id = "CX-03"
+oracle = "ndarray"
+kind = "crate"
+entry = "Array2::dot over widened i8"
+harness = "crates/uor-matmul-validate/tests/cross_library.rs::ndarray_agrees_with_our_i8_kernel_cx_03"
+version_pin = "Cargo.lock"
+exactness = "exact"
+status = "reproduced"
+note = "the load-bearing W8A8 external check: our side never widens to i32 at all"
+
+[[record]]
+id = "CX-04"
+oracle = "nalgebra"
+kind = "crate"
+entry = "DMatrix<i32> multiplication over decoded i4 weights"
+harness = "crates/uor-matmul-validate/tests/cross_library.rs::nalgebra_agrees_with_our_coded_kernel_cx_04"
+version_pin = "Cargo.lock"
+exactness = "exact"
+status = "reproduced"
+note = """ties CL-MM01 to an outside witness: the oracle is handed the decoded
+weights and we are handed the codes, and the products must be the same bytes."""
+
+[[record]]
+id = "CX-05"
+oracle = "matrixmultiply"
+kind = "crate"
+entry = "sgemm"
+harness = "crates/uor-matmul-validate/tests/float_oracles.rs::matrixmultiply_deviation_cx_05"
+version_pin = "Cargo.lock"
+exactness = "inexact"
+status = "measured"
+note = """Deviation from the exact value, in ulps. Never matched (N1): a
+classical sgemm computes an order-dependent approximation of the value this
+library computes exactly, so what is recorded is how far off it is."""
+
+[[record]]
+id = "CX-06"
+oracle = "faer"
+kind = "crate"
+entry = "matmul"
+harness = "crates/uor-matmul-validate/tests/float_oracles.rs::faer_deviation_cx_06"
+version_pin = "Cargo.lock"
+exactness = "inexact"
+status = "measured"
+
+[[record]]
+id = "CX-07"
+oracle = "ndarray"
+kind = "crate"
+entry = "general_mat_mul (routes to matrixmultiply)"
+harness = "crates/uor-matmul-validate/tests/float_oracles.rs::ndarray_f32_deviation_cx_07"
+version_pin = "Cargo.lock"
+exactness = "inexact"
+status = "measured"
+note = "not independent of CX-05; recorded as such"
+
+[[record]]
+id = "CX-08"
+oracle = "gemm"
+kind = "crate"
+entry = "crate entry point"
+harness = "crates/uor-matmul-validate/tests/float_oracles.rs::gemm_crate_deviation_cx_08"
+version_pin = "Cargo.lock"
+exactness = "inexact"
+status = "measured"
+
+[[record]]
+id = "CX-09"
+oracle = "matrixmultiply"
+kind = "crate"
+entry = "dgemm"
+harness = "crates/uor-matmul-validate/tests/float_oracles.rs::matrixmultiply_f64_deviation_cx_09"
+version_pin = "Cargo.lock"
+exactness = "inexact"
+status = "measured"
+
+[[record]]
+id = "CX-10"
+oracle = "numpy"
+kind = "committed artifact"
+entry = "numpy.matmul, int64"
+harness = "crates/uor-matmul-validate/tests/numpy.rs::numpy_int64_is_byte_identical_cx_10"
+version_pin = "oracles/numpy/manifest.json"
+exactness = "exact"
+status = "reproduced"
+generator = "oracles/numpy/generate.py"
+note = """Out of process and outside the Rust ecosystem entirely, which is the
+point: every other oracle here shares a language, a compiler, and sometimes a
+kernel author with this library, so agreement among them is weaker evidence
+than it looks. The artifacts are committed with a per-file SHA-256 recorded in
+manifest.json, so the claim reproduces without a Python toolchain, and the
+harness verifies each digest before believing the bytes."""
+
+[[record]]
+id = "CX-11"
+oracle = "numpy"
+kind = "committed artifact"
+entry = "(A[:, :, None] + B[None, :, :]).max(axis=1), int64"
+harness = "crates/uor-matmul-validate/tests/tropical_oracle.rs::numpy_max_plus_is_byte_identical_cx_11"
+version_pin = "oracles/tropical/manifest.json"
+exactness = "exact"
+status = "reproduced"
+generator = "oracles/tropical/generate.py"
+note = """The `(max, +)` half of the operation census, witnessed from outside
+the Rust ecosystem exactly as CX-10 witnesses the ring half. A max-plus product
+has no rounding for two implementations to disagree about --- `max` selects an
+offered value and `+` is exact at this range --- so the comparison is byte
+equality with no exempted region, and `exact` here is a stronger word than it
+is for a float oracle rather than a weaker one. The semiring zero is spelled
+`-2^63` in the artifact and decoded into the element type's own discriminant on
+the way in, so no sentinel enters `Trop`. Every case carries masked lanes, in
+both operands and in whole rows and columns, because a corpus with no mask
+tests half of A-6."""
+
+[[record]]
+id = "CK-14"
+oracle = "none: a self-describing artifact, not an outside witness"
+kind = "committed artifact"
+entry = "dequantized-8-bit-style f32 weights, <= 256 distinct bit patterns"
+harness = "crates/uor-matmul-validate/tests/symbol_corpus.rs::the_committed_symbol_corpus_fits_a_byte"
+version_pin = "oracles/symbols/manifest.json"
+exactness = "exact"
+status = "reproduced"
+generator = "oracles/symbols/generate.py"
+note = """The realistic case the u8 arena width exists for: an f32 weight
+artifact whose values are drawn from at most 256 distinct bit patterns. The
+codebook is the distinct patterns in canonical arena order (CK-10); the codes
+address it one byte a symbol; the dense spelling is committed beside them, so
+the fixture's reference is the artifact itself. Per-file SHA-256 lives in
+manifest.json and the harness verifies each digest before believing the
+bytes. No quality claim attaches to the codebook (N3): it is an input the
+library consumes, and fitting one beyond this trivial case is out of scope."""

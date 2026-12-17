@@ -1,0 +1,42 @@
+[package]
+name = "uor-matmul-gemm"
+description = "The driver: views, scratch, traversal, epilogue. gemm returns (), not Result. no_std, no alloc."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../../README.md"
+
+[dependencies]
+uor-matmul-core = { workspace = true }
+uor-matmul-codec = { workspace = true }
+uor-matmul-kernels = { workspace = true }
+bytemuck = { workspace = true }
+
+[features]
+default = []
+# Runtime CPU feature detection, forwarded to the kernel table this driver
+# selects from. Without it the table resolves at compile time only, which is
+# what an embedded target wants (C1); the bytes are the same either way (CA-02).
+std = ["uor-matmul-kernels/std"]
+
+[lints]
+workspace = true
+
+# The driver's tests need the *kernels* crate's runtime feature detection, for
+# the same reason `uor-matmul-kernels` needs its own: without it the harness
+# links the kernels with `std` off, every `available_*` predicate answers from
+# the build's target features, and every table sequence resolves to the portable
+# one. Then `k_group` is always one, no vector layout is ever packed, and
+# `CD-13`, `CU-06` and `CM-04` assert the driver against a sequence no consumer
+# on this host will run. `uor-matmul-kernels` learned this and this crate did
+# not: measured, an odd `MAX_BLOCK` panicked inside `gemm` for any consumer with
+# runtime detection on, and the driver's own suite could not see it.
+[dev-dependencies]
+uor-matmul-kernels = { workspace = true, features = ["std"] }
+uor-matmul-model = { path = "../uor-matmul-model" }
