@@ -60,6 +60,7 @@ the checks that actually run.
 - [Releases and compatibility](#releases-and-compatibility)
 - [Contributing](#contributing)
 - [License](#license)
+- [Repositories folded in](#repositories-folded-in)
 
 ## What Prism provides
 
@@ -247,3 +248,12 @@ MIT. See [LICENSE](LICENSE).
 
 [wiki]: https://github.com/UOR-Foundation/UOR-Framework/wiki
 [adr-031]: https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions
+
+## Repositories folded in
+
+These repositories now live in folders here, with their history, as part of the organization consolidation in
+[UOR-Foundation/RHA-temp#3](https://github.com/UOR-Foundation/RHA-temp/issues/3).
+
+| Folder | Came from | Source commit | Notes |
+| --- | --- | --- | --- |
+| [`uor-addr/`](uor-addr/) | [UOR-Foundation/uor-addr](https://github.com/UOR-Foundation/uor-addr) | `4ce8ebb0c106` | Content addressing (κ-labels) with its C and WebAssembly bindings and Lean proofs. It keeps its own Cargo workspace and its Apache-2.0 `LICENSE`. The [uor-addr workflow](.github/workflows/uor-addr.yml) runs its CI from the folder. |
