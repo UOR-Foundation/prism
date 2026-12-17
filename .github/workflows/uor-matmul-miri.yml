@@ -48,6 +48,10 @@ on:
   schedule: [{ cron: "0 4 * * 1" }]
   workflow_dispatch:
 
+# The source workflow set no permissions; read-only is all these jobs need.
+permissions:
+  contents: read
+
 defaults:
   run:
     working-directory: uor-matmul
