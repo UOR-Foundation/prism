@@ -327,6 +327,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Every acceptance job passed
+        # No checkout in this job, so the workflow's uor-matmul default directory doesn't exist.
+        working-directory: .
         run: |
           test '${{ needs.vv.result }}' = success
           test '${{ needs.checked.result }}' = success
