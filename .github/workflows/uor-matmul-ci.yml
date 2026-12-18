@@ -50,7 +50,7 @@ jobs:
             local tree="$1" entry metadata path mode kind oid size text_size file
             # Inspect committed blobs, never a redirected or untracked worktree path.
             for file in README.md AGENTS.md CLAUDE.md GOVERNANCE.md SECURITY.md ARCHITECTURE_INDEX.md docs/README.md VERIFICATION.md LICENSE CONTRIBUTING.md CODE_OF_CONDUCT.md; do
-              entry="$(git ls-tree "$tree" -- "$file")"
+              entry="$(git ls-tree --full-name "$tree" -- "$file")"
               IFS=$'\t' read -r metadata path <<< "$entry"
               read -r mode kind oid <<< "$metadata"
               if [[ "$path" != "uor-matmul/$file" || "$kind" != blob || ( "$mode" != 100644 && "$mode" != 100755 ) ]]; then
