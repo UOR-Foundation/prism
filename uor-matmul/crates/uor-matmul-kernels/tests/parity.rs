@@ -215,8 +215,8 @@ impl<E: Copy + Default, L: Copy> TableVecs<E, L> {
 
 /// Deterministic fill. A recorded generator rather than a crate, so a failure
 /// reproduces from the seed alone.
-fn fill<T, F: Fn(i64) -> T>(len: usize, salt: u64, map: F) -> Vec<T> {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+fn fill<T, F: Fn(i64) -> T>(len: usize, twist: u64, map: F) -> Vec<T> {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;
@@ -1141,7 +1141,7 @@ fn every_reduce_sequence_equals_its_reference_cb_06() {
 /// `CB-13`: every tropical sequence agrees with the portable tropical
 /// reference, lane for lane, at every bound and depth.
 ///
-/// The bounds, their salts, their fills and the extremes are
+/// The bounds, their twists, their fills and the extremes are
 /// [`parity::TROP_SWEEPS`] and [`parity::TROP_EXTREMES`], shared with the
 /// Cortex-M executor so that the two harnesses cannot come to walk different
 /// alphabets while reporting the same ID.
@@ -1150,12 +1150,12 @@ fn every_tropical_sequence_equals_the_tropical_reference_cb_13() {
     let specs: Vec<_> = available_tropical_i16().collect();
     let mut vecs = TileVecs::for_specs(&specs, depths());
     let mut compared = 0usize;
-    for (salts, map) in parity::TROP_SWEEPS {
+    for (twists, map) in parity::TROP_SWEEPS {
         compared += parity::tile_parity(
             "CB-13",
             specs.iter().copied(),
             depths(),
-            salts,
+            twists,
             (map, map),
             parity::dot_trop_i16,
             &mut vecs.scratch(),
@@ -1293,9 +1293,9 @@ fn the_packed_reference_equals_dot_tropical_ref_cb_13() {
         // masked, and every position masked. The all-masked reduction is the
         // one that must come back as `-inf` rather than as a number, which is
         // the whole content of A-6's mask.
-        for (salt, mask_every) in [(1u64, 0usize), (2, 3), (3, 7), (4, 1)] {
-            let mk = |n: usize, salt: u64| -> Vec<Trop<i8>> {
-                fill(n, salt, |v| {
+        for (twist, mask_every) in [(1u64, 0usize), (2, 3), (3, 7), (4, 1)] {
+            let mk = |n: usize, twist: u64| -> Vec<Trop<i8>> {
+                fill(n, twist, |v| {
                     if mask_every != 0 && (v as usize).is_multiple_of(mask_every) {
                         Trop::<i8>::NEG_INF
                     } else {
@@ -1303,8 +1303,8 @@ fn the_packed_reference_equals_dot_tropical_ref_cb_13() {
                     }
                 })
             };
-            let av = mk(spec.mr * kc, salt);
-            let bv = mk(spec.nr * kc, salt ^ 0x5A);
+            let av = mk(spec.mr * kc, twist);
+            let bv = mk(spec.nr * kc, twist ^ 0x5A);
             let pa: Vec<i16> = av.iter().copied().map(pack_i8).collect();
             let pb: Vec<i16> = bv.iter().copied().map(pack_i8).collect();
             let mut acc = vec![0i16; spec.mr * spec.nr];
@@ -1321,7 +1321,7 @@ fn the_packed_reference_equals_dot_tropical_ref_cb_13() {
                     assert_eq!(
                         got.map(i128::from),
                         want.get(),
-                        "kc={kc}, salt={salt}, mask every {mask_every}, lane ({i}, {j})"
+                        "kc={kc}, twist={twist}, mask every {mask_every}, lane ({i}, {j})"
                     );
                     compared += 1;
                 }

@@ -39,8 +39,8 @@ const BOUND: u128 = 1 << 24;
 
 /// Deterministic dense fill, uniform in `[-2^23, 2^23)`, the same recorded
 /// generator the other harnesses use.
-fn fill(len: usize, salt: u64) -> Vec<i32> {
-    let mut s = SEED ^ salt.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+fn fill(len: usize, twist: u64) -> Vec<i32> {
+    let mut s = SEED ^ twist.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     (0..len)
         .map(|_| {
             s ^= s << 13;

@@ -346,8 +346,8 @@ fn reference(a: &[i8], b: &[i8], m: usize, k: usize, n: usize) -> Vec<i32> {
 
 /// A deterministic fill at the full `i8` range, extremes included.
 #[cfg(test)]
-fn fill_full(len: usize, salt: u64) -> Vec<i8> {
-    let mut s = salt | 1;
+fn fill_full(len: usize, twist: u64) -> Vec<i8> {
+    let mut s = twist | 1;
     (0..len)
         .map(|_| {
             s ^= s << 13;
@@ -360,8 +360,8 @@ fn fill_full(len: usize, salt: u64) -> Vec<i8> {
 
 /// The same, clamped to the W4A8 bound.
 #[cfg(test)]
-fn fill_w4a8(len: usize, salt: u64) -> Vec<i8> {
-    fill_full(len, salt)
+fn fill_w4a8(len: usize, twist: u64) -> Vec<i8> {
+    fill_full(len, twist)
         .into_iter()
         .map(|x| (x % 8).clamp(-7, 7))
         .collect()

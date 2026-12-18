@@ -5311,8 +5311,8 @@ mod tests {
     }
 
     /// A recorded generator, so any failure reproduces from the seed alone.
-    fn fill<T, F: Fn(u64) -> T>(len: usize, salt: u64, map: F) -> Vec<T> {
-        let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+    fn fill<T, F: Fn(u64) -> T>(len: usize, twist: u64, map: F) -> Vec<T> {
+        let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
         (0..len)
             .map(|_| {
                 s ^= s << 13;
@@ -10502,7 +10502,7 @@ mod tests {
         assert_eq!(plain.table_reads, 0);
     }
 
-    /// The salt for the activation generator, named so the seed is recorded next
+    /// The twist for the activation generator, named so the seed is recorded next
     /// to the test rather than buried in an argument list.
     fn activation_salt() -> u64 {
         0x5a17

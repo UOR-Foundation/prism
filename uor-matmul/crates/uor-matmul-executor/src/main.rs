@@ -48,7 +48,7 @@ mod device {
 
     /// One tile family's parity sweep, on stack scratch sized for the corpus.
     macro_rules! tile_check {
-        ($name:ident, $specs:expr, $salts:expr, $maps:expr, $dot:expr, $e:ty, $l:ty) => {
+        ($name:ident, $specs:expr, $twists:expr, $maps:expr, $dot:expr, $e:ty, $l:ty) => {
             #[inline(never)]
             fn $name() -> usize {
                 let mut pa = [<$e>::default(); PANEL];
@@ -69,7 +69,7 @@ mod device {
                     stringify!($name),
                     $specs,
                     parity::DEPTHS_REDUCED,
-                    $salts,
+                    $twists,
                     $maps,
                     $dot,
                     &mut scratch,
@@ -80,7 +80,7 @@ mod device {
 
     /// One reduce family's parity sweep.
     macro_rules! reduce_check {
-        ($name:ident, $specs:expr, $salts:expr, $maps:expr, $dot:expr, $e:ty, $l:ty) => {
+        ($name:ident, $specs:expr, $twists:expr, $maps:expr, $dot:expr, $e:ty, $l:ty) => {
             #[inline(never)]
             fn $name() -> usize {
                 let mut pa = [<$e>::default(); PANEL];
@@ -95,7 +95,7 @@ mod device {
                     stringify!($name),
                     $specs,
                     parity::DEPTHS_REDUCED,
-                    $salts,
+                    $twists,
                     $maps,
                     $dot,
                     &mut scratch,
@@ -262,7 +262,7 @@ mod device {
     /// at three declared bounds and that macro carries a single fill: the bound
     /// is what decides where the finite range ends and the absorbed one begins,
     /// so one fill would leave two thirds of `CB-13` unrun here. The bounds,
-    /// the salts and the fills are [`parity::TROP_SWEEPS`], the same list the
+    /// the twists and the fills are [`parity::TROP_SWEEPS`], the same list the
     /// host harness reads.
     ///
     /// The extremes are in the same function and not a separate one, because on
@@ -278,7 +278,7 @@ mod device {
         let mut acc = [TROP_ZERO; MAX_TILE_LANES];
         let mut want = [TROP_ZERO; MAX_TILE_LANES];
         let mut compared = 0;
-        for (salts, map) in parity::TROP_SWEEPS {
+        for (twists, map) in parity::TROP_SWEEPS {
             let mut scratch = parity::TileScratch {
                 pa: &mut pa,
                 pb: &mut pb,
@@ -291,7 +291,7 @@ mod device {
                 "tile_tropical",
                 available_tropical_i16(),
                 parity::DEPTHS_REDUCED,
-                salts,
+                twists,
                 (map, map),
                 parity::dot_trop_i16,
                 &mut scratch,
@@ -386,7 +386,7 @@ mod device {
 
     /// One table family's parity sweep against the transcribed model.
     macro_rules! table_check {
-        ($name:ident, $available:expr, $ops:expr, $salts:expr, $map:expr, $stack_map:expr,
+        ($name:ident, $available:expr, $ops:expr, $twists:expr, $map:expr, $stack_map:expr,
          $sentinels:expr, $skip:expr, $ragged:expr, $e:ty, $l:ty, $zero:expr) => {
             #[inline(never)]
             fn $name() -> usize {
@@ -417,7 +417,7 @@ mod device {
                     $available,
                     &parity::TABLE_REDUCED,
                     &$ops,
-                    $salts,
+                    $twists,
                     $map,
                     $stack_map,
                     $sentinels,

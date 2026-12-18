@@ -47,8 +47,8 @@ impl Case {
     /// A small xorshift rather than a dependency: the sample is recorded by its
     /// seed, and a generator whose behaviour could change with a minor version
     /// bump would make that record worthless.
-    pub fn fill_i8(&self, len: usize, salt: u64) -> Vec<i8> {
-        let mut s = self.seed ^ salt.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    pub fn fill_i8(&self, len: usize, twist: u64) -> Vec<i8> {
+        let mut s = self.seed ^ twist.wrapping_mul(0x9E37_79B9_7F4A_7C15);
         (0..len)
             .map(|_| {
                 s ^= s << 13;
@@ -75,8 +75,8 @@ impl Case {
     ///
     /// Re-spelled in Python in `oracles/tropical/generate.py`, which is how the
     /// committed artifact and this fill are the same numbers (`CX-11`).
-    pub fn draw_tropical(&self, len: usize, salt: u64, mask: Mask) -> Vec<Option<i64>> {
-        let mut s = self.seed ^ salt.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    pub fn draw_tropical(&self, len: usize, twist: u64, mask: Mask) -> Vec<Option<i64>> {
+        let mut s = self.seed ^ twist.wrapping_mul(0x9E37_79B9_7F4A_7C15);
         (0..len)
             .map(|i| {
                 s ^= s << 13;
@@ -93,8 +93,8 @@ impl Case {
 
     /// The draw at `Trop<i8>`, the width the selection benchmarks and the
     /// witness gates run at.
-    pub fn fill_tropical_i8(&self, len: usize, salt: u64, mask: Mask) -> Vec<Trop<i8>> {
-        self.draw_tropical(len, salt, mask)
+    pub fn fill_tropical_i8(&self, len: usize, twist: u64, mask: Mask) -> Vec<Trop<i8>> {
+        self.draw_tropical(len, twist, mask)
             .into_iter()
             .map(|v| v.map_or(Trop::NEG_INF, |x| Trop::finite(x as i8)))
             .collect()
@@ -105,8 +105,8 @@ impl Case {
     /// The same numbers as [`Case::fill_tropical_i8`], not a second draw: every
     /// value lands in [`TROPICAL_RANGE`], which both element types hold
     /// exactly, so the two spellings agree element for element.
-    pub fn fill_tropical_i64(&self, len: usize, salt: u64, mask: Mask) -> Vec<Trop<i64>> {
-        self.draw_tropical(len, salt, mask)
+    pub fn fill_tropical_i64(&self, len: usize, twist: u64, mask: Mask) -> Vec<Trop<i64>> {
+        self.draw_tropical(len, twist, mask)
             .into_iter()
             .map(|v| v.map_or(Trop::NEG_INF, Trop::finite))
             .collect()
@@ -411,8 +411,8 @@ mod tests {
     }
 
     /// The ring corpus's own wide fill, masked identically --- the control.
-    fn wide(case: &Case, len: usize, salt: u64, mask: Mask) -> Vec<Option<i64>> {
-        case.fill_i8(len, salt)
+    fn wide(case: &Case, len: usize, twist: u64, mask: Mask) -> Vec<Option<i64>> {
+        case.fill_i8(len, twist)
             .into_iter()
             .enumerate()
             .map(|(i, v)| if mask.masks(i) { None } else { Some(v as i64) })
@@ -489,8 +489,8 @@ mod tests {
         let mut with_mask = 0;
         for case in Corpus::tropical(SEED).cases {
             let Case { m, k, n, .. } = case;
-            for (len, salt, mask) in [(m * k, 1, Mask::LEFT), (k * n, 2, Mask::RIGHT)] {
-                let drawn = case.draw_tropical(len, salt, mask);
+            for (len, twist, mask) in [(m * k, 1, Mask::LEFT), (k * n, 2, Mask::RIGHT)] {
+                let drawn = case.draw_tropical(len, twist, mask);
                 let masked = drawn.iter().filter(|v| v.is_none()).count();
                 if len >= mask.shortest_masked() {
                     assert!(masked > 0, "{m}x{k}x{n}: an operand of {len} with no mask");
