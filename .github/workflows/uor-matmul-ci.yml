@@ -143,7 +143,6 @@ jobs:
           path: uor-matmul/target/issue-census/*.md
 
   selection:
-    name: "uor-matmul / selection"
     # `just vv` runs these tests too, inside a workspace-wide `cargo test`. The
     # leg is named anyway, for the reason `cross.yml`'s `CA-02` step is named:
     # a failure should say which claim broke in the check list, not inside a
@@ -246,7 +245,6 @@ jobs:
       - run: just cortex-m-run
 
   vnni-emulated:
-    name: "uor-matmul / vnni-emulated"
     # Current hosted x86 runners do not expose AVX-512. Intel SDE's Icelake
     # model executes the VNNI sequences; this is correctness, never timing.
     name: "uor-matmul / CB-02, AVX-512 VNNI parity under Intel SDE Icelake"
