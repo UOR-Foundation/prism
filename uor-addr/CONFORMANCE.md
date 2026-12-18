@@ -119,10 +119,16 @@ removed the input-size ceiling) whose nesting depth is `≤ MAX_JSON_DEPTH`:
     | Input | 0.4.0 | 0.5.0 |
     |---|---|---|
     | `{"\ud83d\ude00":1,"\uff00":2}` (UOR-JCS-NFC `kat-06`) | `{"＀":2,"😀":1}`<br>`sha256:33512e04…321a`<br>`blake3:6c406f41…125a` | `{"😀":1,"＀":2}`<br>`sha256:6dc36561…b6eb`<br>`blake3:f7b8577a…59bb` |
-    | `{"\ue000":1,"\ud83d\ude00":2}` | `{"\ue000":1,"😀":2}`<br>`sha256:87195453…1703`<br>`blake3:7a43b685…9169` | `{"😀":2,"\ue000":1}`<br>`sha256:28c95d1b…d22a`<br>`blake3:0776750a…f3b9` |
+    | `{"\ue000":1,"\ud83d\ude00":2}` | `{"\ue000":1,"\ud83d\ude00":2}`<br>`sha256:87195453…1703`<br>`blake3:7a43b685…9169` | `{"\ud83d\ude00":2,"\ue000":1}`<br>`sha256:28c95d1b…d22a`<br>`blake3:0776750a…f3b9` |
 
-    U+E000 is shown escaped; the canonical bytes contain the character
-    itself. Full labels are pinned in CT-E05.
+    The second row is written with JSON escapes because U+E000 does not
+    render; the canonical bytes contain U+E000 and U+1F600 themselves, in
+    UTF-8. Full labels are pinned in CT-E05.
+
+    Scope: 0.5.0 aligns member ordering with RFC 8785 §3.2.3 only; it is
+    not full RFC 8785 conformance. Number formatting is tracked separately
+    in #20 and #21, and NFC normalization of strings remains a uor-addr
+    addition (RFC 8785 §3.1 keeps strings as is).
 
 ## Conformance classes
 

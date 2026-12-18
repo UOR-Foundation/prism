@@ -48,8 +48,8 @@ CASES = [
         id="uor-jcs-nfc-kat-06",
     ),
     pytest.param(
-        '{"":1,"\U0001f600":2}',
-        '{"\U0001f600":2,"":1}',
+        '{"\ue000":1,"\U0001f600":2}',
+        '{"\U0001f600":2,"\ue000":1}',
         "sha256:28c95d1bbb2209223307e62f489020e8f9e0cfa16adf2daf6d88127a1e8dd22a",
         "blake3:0776750a1835f47c953eac436a0991c2bced534a742b6e5b8893205a1469f3b9",
         id="private-use",
