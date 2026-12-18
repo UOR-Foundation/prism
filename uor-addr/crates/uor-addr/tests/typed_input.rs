@@ -8,7 +8,9 @@
 
 #![allow(non_snake_case)]
 
-use uor_addr::json::{address, AddressFailure, JsonValue, MAX_JSON_DEPTH};
+use uor_addr::json::{
+    address, address_sha256, canonicalize, AddressFailure, JsonValue, MAX_JSON_DEPTH,
+};
 
 // ───────────────────────────────────────────────────────────────────────────
 // CT-T — Type distinction. Different scalar types must produce distinct
@@ -108,6 +110,88 @@ fn ct_e04__nested_key_ordering_invariance() {
     let addr_a = address(a).expect("valid").address;
     let addr_b = address(b).expect("valid").address;
     assert_eq!(addr_a, addr_b);
+}
+
+/// CT-E05 — object members sort by the UTF-16 code units of their keys
+/// (RFC 8785 §3.2.3), at any depth. Code-point order and UTF-16 order
+/// differ only when the first differing characters of two sibling keys
+/// are a U+E000..U+FFFF one and an astral-plane one; the astral key comes
+/// first. Both input orders must canonicalize to the pinned bytes and
+/// mint the pinned κ-labels on the SHA-256 axis (`address_sha256`) and
+/// the default BLAKE3 axis (`address`).
+#[test]
+fn ct_e05__members_sort_by_utf16_code_units() {
+    // (one order, other order, canonical bytes, sha256 label, blake3 label)
+    let cases: &[(&str, &str, &str, &str, &str)] = &[
+        (
+            // U+FF11 (full-width one) vs U+1D400 (mathematical bold A).
+            "{\"\u{FF11}\":1,\"\u{1D400}\":2}",
+            "{\"\u{1D400}\":2,\"\u{FF11}\":1}",
+            "{\"\u{1D400}\":2,\"\u{FF11}\":1}",
+            "sha256:05c7d52a4d1707689b620f9672547238ad89696481cd125cf838266fb86a6c69",
+            "blake3:46af4815844f84fa4d6d16754603ff0fe19586bff3fef23fd6839dde6a5de38e",
+        ),
+        (
+            // The same pair one level down.
+            "{\"outer\":{\"\u{FF11}\":1,\"\u{1D400}\":2}}",
+            "{\"outer\":{\"\u{1D400}\":2,\"\u{FF11}\":1}}",
+            "{\"outer\":{\"\u{1D400}\":2,\"\u{FF11}\":1}}",
+            "sha256:8c5a8c983233c60a5d2f078ecd92c1671b90b2f812285eb3e3b995a6b550b261",
+            "blake3:b4921ab23a8fae41cd5dd727b792acdbe73ccf18fd6691fd5619d5217a0a1e14",
+        ),
+        (
+            // Keys that share a prefix and differ at the second character.
+            "{\"k\u{FF11}\":1,\"k\u{1D400}\":2}",
+            "{\"k\u{1D400}\":2,\"k\u{FF11}\":1}",
+            "{\"k\u{1D400}\":2,\"k\u{FF11}\":1}",
+            "sha256:4f7ab3d9f48fd71756926fbc88b18cf1bf38f9b1e9ab11c6abdb546ea0bac553",
+            "blake3:3daf644fd5a47bf398bee06020b53ee86d1b880dab3da0494af183b6b8f7c4bc",
+        ),
+        (
+            // Below U+E000 both orders agree: "z" stays ahead of the astral key.
+            "{\"\u{1D400}\":2,\"z\":1}",
+            "{\"z\":1,\"\u{1D400}\":2}",
+            "{\"z\":1,\"\u{1D400}\":2}",
+            "sha256:3780b53953e06d45a69f63edb33fbdaea641f688fa31693107be5eeeda211d3e",
+            "blake3:7ed0d06140e19b5dffda9903f95b81b5c1874672b97b5e8376c94ad75c2eea64",
+        ),
+        (
+            // UOR-JCS-NFC 1.1 `uor-jcs-nfc-kat-06`: U+1F600 vs U+FF00. The
+            // sha256 label is that corpus's pinned value.
+            "{\"\u{1F600}\":1,\"\u{FF00}\":2}",
+            "{\"\u{FF00}\":2,\"\u{1F600}\":1}",
+            "{\"\u{1F600}\":1,\"\u{FF00}\":2}",
+            "sha256:6dc365617ce85847b89a0303d89d1ab8c9967ffaa3909584c9cef6fb901cb6eb",
+            "blake3:f7b8577af21b510ed9013d7ead23fd021562541df47f772b89880331729559bb",
+        ),
+        (
+            // U+E000 (private use, bottom of the affected range) vs U+1F600.
+            "{\"\u{E000}\":1,\"\u{1F600}\":2}",
+            "{\"\u{1F600}\":2,\"\u{E000}\":1}",
+            "{\"\u{1F600}\":2,\"\u{E000}\":1}",
+            "sha256:28c95d1bbb2209223307e62f489020e8f9e0cfa16adf2daf6d88127a1e8dd22a",
+            "blake3:0776750a1835f47c953eac436a0991c2bced534a742b6e5b8893205a1469f3b9",
+        ),
+    ];
+    for (one_order, other_order, canonical, sha256, blake3) in cases {
+        for raw in [one_order, other_order] {
+            assert_eq!(
+                canonicalize(raw.as_bytes()).expect("valid"),
+                canonical.as_bytes(),
+                "canonical bytes for {raw}"
+            );
+            assert_eq!(
+                &address_sha256(raw.as_bytes()).expect("valid").address[..],
+                *sha256,
+                "sha256 κ-label for {raw}"
+            );
+            assert_eq!(
+                &address(raw.as_bytes()).expect("valid").address[..],
+                *blake3,
+                "blake3 κ-label for {raw}"
+            );
+        }
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 {
   "name": "@uor-foundation/uor-addr",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Typed content-addressing \u2014 deterministic, verifiable blake3:<64hex> \u03ba-labels from JSON / S-expressions / XML / ASN.1 DER / schema.org / in-toto. Wraps the uor-addr-wasm Component Model via jco-transpiled glue.",
   "type": "module",
   "main": "dist/uor-addr.js",
