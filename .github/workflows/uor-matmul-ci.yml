@@ -1,0 +1,343 @@
+# Ported from UOR-Foundation/uor-matmul's ci.yml when uor-matmul was folded into
+# uor-matmul/ (UOR-Foundation/RHA-temp#3). It runs only when that folder or this
+# workflow changes, from inside the folder.
+# The required acceptance gate. One pull-request or merge-group event creates
+# one workflow run; the jobs remain parallel so consolidation does not turn
+# runner setup savings into a longer critical path. Miri and fuzz are deep,
+# scheduled validation in their own workflows rather than merge blockers.
+name: "uor-matmul / ci"
+
+on:
+  pull_request:
+    paths:
+      - "uor-matmul/**"
+      - ".github/workflows/uor-matmul-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "uor-matmul/**"
+      - ".github/workflows/uor-matmul-ci.yml"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+# The source workflow set no permissions; read-only is all these jobs need.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: uor-matmul
+
+jobs:
+  vv:
+    name: "uor-matmul / just vv"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check committed governance documents and rejection control
+        shell: bash
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          export GIT_NO_REPLACE_OBJECTS=1
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          check_docs() {
+            local tree="$1" entry metadata path mode kind oid size text_size file
+            # Inspect committed blobs, never a redirected or untracked worktree path.
+            for file in README.md AGENTS.md CLAUDE.md GOVERNANCE.md SECURITY.md ARCHITECTURE_INDEX.md docs/README.md VERIFICATION.md LICENSE CONTRIBUTING.md CODE_OF_CONDUCT.md; do
+              entry="$(git ls-tree --full-name "$tree" -- "$file")"
+              IFS=$'\t' read -r metadata path <<< "$entry"
+              read -r mode kind oid <<< "$metadata"
+              if [[ "$path" != "uor-matmul/$file" || "$kind" != blob || ( "$mode" != 100644 && "$mode" != 100755 ) ]]; then
+                echo "Missing or invalid committed document: $file"
+                exit 1
+              fi
+              size="$(git cat-file -s "$oid")"
+              (( size > 0 )) || { echo "Empty committed document: $file"; exit 1; }
+              text_size="$(git cat-file blob "$oid" | LC_ALL=C tr -d '\000' | wc -c)"
+              (( text_size == size )) || { echo "NUL byte in committed document: $file"; exit 1; }
+              git cat-file blob "$oid" | iconv -f UTF-8 -t UTF-8 >/dev/null || { echo "Invalid UTF-8 document: $file"; exit 1; }
+              git cat-file blob "$oid" | LC_ALL=C grep -a '[^[:space:]]' >/dev/null || { echo "Blank committed document: $file"; exit 1; }
+            done
+          }
+          check_docs "$HEAD_SHA"
+          # Remove one required path from a temporary index, never the checkout.
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          GIT_INDEX_FILE="$temp/index" git read-tree "$HEAD_SHA"
+          GIT_INDEX_FILE="$temp/index" git update-index --force-remove GOVERNANCE.md
+          defect=$(GIT_INDEX_FILE="$temp/index" git write-tree)
+          if (check_docs "$defect"); then
+            echo 'Governance deletion control was not rejected' >&2
+            exit 1
+          fi
+          echo 'Missing GOVERNANCE.md was rejected; committed head remains intact.'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
+      - uses: extractions/setup-just@v2
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      - run: just vv
+      # `just vv` already runs the BDD half of honesty. Keep the model-level
+      # assertion in the same warmed job instead of provisioning another runner
+      # to repeat the BDD suite.
+      - name: R4, the honesty model gate
+        run: cargo run -q -p xtask -- check-model
+
+  checked:
+    name: "uor-matmul / CT-02, checked arithmetic"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      # The whole corpus with every accumulator operation checked. The width is
+      # derived so that overflow is unreachable; this witnesses it rather than
+      # guarding it.
+      - run: cargo test --workspace --exclude uor-matmul-kernels --profile checked
+      - run: cargo test -p uor-matmul-kernels --features std --profile checked
+
+  deny:
+    name: "uor-matmul / cargo-deny"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  census:
+    name: "uor-matmul / CG-11, static issue census"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      # llvm-mca is the census's tool, and a Rust toolchain does not ship one,
+      # which is why this is its own job rather than a step of `just vv`.
+      # Ubuntu's `llvm` package keeps the binary versioned under
+      # /usr/lib/llvm-*/bin, so locate it and hand it over explicitly --- a
+      # gate that passes without its tool is worse than no gate.
+      - run: sudo apt-get update && sudo apt-get install -y llvm
+      - name: locate llvm-mca
+        run: |
+          MCA=$(command -v llvm-mca || find /usr/lib -path '*/bin/llvm-mca' -type f -print -quit 2>/dev/null)
+          test -n "$MCA" || { echo "llvm-mca was not installed by the llvm package"; exit 1; }
+          echo "LLVM_MCA=$MCA" >> "$GITHUB_ENV"
+      # x86-64 is the host, so the required half needs no cross target.
+      - run: cargo run -q -p xtask -- issue-census
+      - run: cargo test -p uor-matmul-conformance --test issue_census -- --ignored --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issue-census
+          path: uor-matmul/target/issue-census/*.md
+
+  selection:
+    # `just vv` runs these tests too, inside a workspace-wide `cargo test`. The
+    # leg is named anyway, for the reason `cross.yml`'s `CA-02` step is named:
+    # a failure should say which claim broke in the check list, not inside a
+    # run of everything. What is *only* here is the regeneration below --- no
+    # other workflow runs an oracle generator, so until now nothing said that a
+    # committed artifact and the script that made it still agree.
+    name: "uor-matmul / CX-11, CD-24, CD-25, the selection half"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      - run: >-
+          cargo test -p uor-matmul-validate
+          --test tropical_oracle --test selection --test provenance
+      - run: cargo test -p uor-matmul-validate --lib corpus
+      # `actions/setup-python` rather than the runner's own `python3`: Ubuntu
+      # marks its system interpreter externally managed (PEP 668) and `pip
+      # install` into it fails outright.
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.x" }
+      - name: CX-11, the committed artifacts regenerate byte for byte
+        run: |
+          python3 -m pip install --quiet numpy
+          python3 oracles/tropical/generate.py
+          git diff --exit-code -- 'oracles/tropical/*.bin'
+          # The manifest records the NumPy that generated it, which is a
+          # property of this runner and not of the claim, so that one line is
+          # allowed to move. Every other line --- the per-file digests included
+          # --- has to be identical.
+          CHANGED=$(git diff -U0 -- oracles/tropical/manifest.json \
+            | grep -E '^[-+][^-+]' | grep -v '"numpy_version"' || true)
+          test -z "$CHANGED" || {
+            echo "$CHANGED"
+            echo "the manifest changed beyond the NumPy version that wrote it"
+            exit 1
+          }
+
+  aarch64:
+    name: "uor-matmul / CB-04, aarch64 NEON and dotprod"
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      # These are the shipped crates whose architecture-specific code must run.
+      # Host-independent conformance and validation already run under `just vv`.
+      - run: >-
+          cargo test
+          -p uor-matmul-core -p uor-matmul-codec
+          -p uor-matmul-kernels -p uor-matmul-gemm -p uor-matmul
+      - name: CA-02, the corpus digest on aarch64
+        run: cargo test -p uor-matmul-conformance --test environment
+
+  big-endian:
+    name: "uor-matmul / CD-06, big-endian"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+      # Include `-gemm` here so the selection-half s390x matrix leg this job
+      # replaces does not leave a coverage hole.
+      - run: >-
+          cross test
+          -p uor-matmul-core -p uor-matmul-codec -p uor-matmul-gemm
+          --target s390x-unknown-linux-gnu
+
+  embedded:
+    name: "uor-matmul / CA-03, no allocator symbol"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      - run: cargo build -p uor-matmul --no-default-features --release --target thumbv7em-none-eabihf
+      - run: cargo test -p uor-matmul-conformance --test environment no_allocator
+
+  cortex-m:
+    name: "uor-matmul / CB-11, Cortex-M parity under qemu-system"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add thumbv6m-none-eabi thumbv7em-none-eabihf
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-arm
+      - uses: extractions/setup-just@v2
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      - run: just cortex-m-run
+
+  vnni-emulated:
+    # Current hosted x86 runners do not expose AVX-512. Intel SDE's Icelake
+    # model executes the VNNI sequences; this is correctness, never timing.
+    name: "uor-matmul / CB-02, AVX-512 VNNI parity under Intel SDE Icelake"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      - name: Intel SDE (pinned, digest-checked)
+        run: |
+          curl -fSL --retry 3 -o /tmp/sde.tar.xz https://downloadmirror.intel.com/924984/sde-external-10.13.1-2026-07-28-lin.tar.xz
+          echo "94e97d623fec54385686e1e7ba65ebc9941748c05ee451423948334892bf2b50  /tmp/sde.tar.xz" | sha256sum -c -
+          cd /tmp && tar -xf sde.tar.xz
+      - run: cargo build --release -p uor-matmul-kernels --features std --test parity
+      # A skip is a failure: this job exists specifically to execute VNNI.
+      - run: |
+          BIN=$(find target/release/deps -maxdepth 1 -name 'parity-*' -type f -executable | head -1)
+          echo "running $BIN under SDE (Icelake)"
+          OUT=$(/tmp/sde-external-10.13.1-2026-07-28-lin/sde -icl -- "$BIN" --nocapture 2>&1)
+          echo "$OUT"
+          if echo "$OUT" | grep -q "Avx512Vnni: not available"; then
+            echo "the VNNI sequences did not execute; the leg is vacuous" >&2
+            exit 1
+          fi
+          echo "$OUT" | grep -q "avx512vnni_equals_portable_cb_03 ... ok"
+
+  wasm:
+    name: "uor-matmul / CB-05, wasm with and without SIMD128"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add wasm32-unknown-unknown wasm32-wasip1
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasmtime
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: uor-matmul
+      - run: cargo build -p uor-matmul --no-default-features --target wasm32-unknown-unknown
+      - name: SIMD128 on
+        run: cargo build -p uor-matmul --no-default-features --target wasm32-unknown-unknown
+        env:
+          RUSTFLAGS: -C target-feature=+simd128
+      - name: run the suite under wasmtime, SIMD128 off
+        run: >-
+          cargo test --release --target wasm32-wasip1
+          -p uor-matmul-core -p uor-matmul-codec
+          -p uor-matmul-kernels -p uor-matmul-gemm -p uor-matmul
+          --features uor-matmul-kernels/std
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
+      - name: run the suite under wasmtime, SIMD128 on
+        run: >-
+          cargo test --release --target wasm32-wasip1
+          -p uor-matmul-core -p uor-matmul-codec
+          -p uor-matmul-kernels -p uor-matmul-gemm -p uor-matmul
+          --features uor-matmul-kernels/std
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
+          RUSTFLAGS: -C target-feature=+simd128
+
+  required:
+    name: "uor-matmul / required"
+    if: always()
+    needs:
+      - vv
+      - checked
+      - deny
+      - census
+      - selection
+      - aarch64
+      - big-endian
+      - embedded
+      - cortex-m
+      - vnni-emulated
+      - wasm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every acceptance job passed
+        # No checkout in this job, so the workflow's uor-matmul default directory doesn't exist.
+        working-directory: .
+        run: |
+          test '${{ needs.vv.result }}' = success
+          test '${{ needs.checked.result }}' = success
+          test '${{ needs.deny.result }}' = success
+          test '${{ needs.census.result }}' = success
+          test '${{ needs.selection.result }}' = success
+          test '${{ needs.aarch64.result }}' = success
+          test '${{ needs['big-endian'].result }}' = success
+          test '${{ needs.embedded.result }}' = success
+          test '${{ needs['cortex-m'].result }}' = success
+          test '${{ needs['vnni-emulated'].result }}' = success
+          test '${{ needs.wasm.result }}' = success
