@@ -28,7 +28,7 @@
 //! Every operation is offered on each of the five σ-axes ([`crate::hash`]);
 //! the operand and composed κ-labels share the axis.
 //!
-//! [ADR-061]: https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-061
+//! [ADR-061]: https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-061--operational-composition-surface-for-κ-labels-compositions-as-realizations-parameterized-over-the-categorical-operations-on-the-atlas-image-inside-e₈
 
 #![cfg(feature = "alloc")]
 

@@ -142,7 +142,7 @@ Every binding produces the same 71-byte ASCII `blake3:<64hex>` κ-label byte-for
 | S-expressions | `uor_addr::sexp` | [Rivest 1997](https://people.csail.mit.edu/rivest/Sexp.txt) |
 | XML | `uor_addr::xml` | [W3C XML-C14N 1.1](https://www.w3.org/TR/xml-c14n11/) (subset) |
 | ASN.1 | `uor_addr::asn1` | [ITU-T X.690 DER](https://www.itu.int/rec/T-REC-X.690) |
-| Ring elements | `uor_addr::ring` | [UOR Amendment 43 §2](https://github.com/UOR-Foundation/UOR-Framework/wiki/Amendment-43) |
+| Ring elements | `uor_addr::ring` | [UOR Amendment 43 §2](https://github.com/UOR-Foundation/uor-framework/blob/main/docs/content/concepts/content-addressing.md#cryptographic-primitive-pinning-amendment-43) |
 | Code-module AST | `uor_addr::codemodule` | CCMAS (UOR-native) |
 | Photo metadata | `uor_addr::schema::photo` | [schema.org/Photograph](https://schema.org/Photograph) |
 | Document / article | `uor_addr::schema::document` | [schema.org/Article](https://schema.org/Article) |

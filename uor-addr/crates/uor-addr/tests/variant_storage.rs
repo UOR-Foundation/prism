@@ -6,7 +6,7 @@
 //!
 //! UOR-Framework wiki ADR-048 "Typed Commitments" defines the
 //! `C: TypedCommitment` parameterization of `PrismModel`:
-//! <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-048>.
+//! <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-048--typedcommitment-substrate-surface--5th-model-declaration-parameter-c-typedcommitment-for-zero-cost-typed-bandwidth-admission-composition>.
 //! The `AndCommitment` / `SingletonCommitment` / `EmptyCommitment`
 //! composition shapes are foundation-provided per ADR-022 D1
 //! (closure-vocabulary primitives). ADR-047 U6 "Hardening

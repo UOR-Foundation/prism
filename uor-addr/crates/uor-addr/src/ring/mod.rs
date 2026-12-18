@@ -8,12 +8,12 @@
 //! ## Authoritative sources
 //!
 //! - **Amendment 43 §2 canonical-bytes layout** — UOR-Framework wiki
-//!   <https://github.com/UOR-Foundation/UOR-Framework/wiki/Amendment-43>.
+//!   <https://github.com/UOR-Foundation/uor-framework/blob/main/docs/content/concepts/content-addressing.md#cryptographic-primitive-pinning-amendment-43>.
 //!   The canonical-bytes layout is `header(k) || le_bytes(x, k+1)`
 //!   where `k` is the element's Witt level and `x` is its value
 //!   coefficient encoded in little-endian over `k+1` bytes.
 //! - **ADR-039 ring algebra surface** — UOR-Framework wiki
-//!   <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-039>.
+//!   <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-039--inhabitance-verdict-realization-through-the-canonical-k-invariants-branch--four-family-resolver-landscape-mapping>.
 //! - **SHA-256 σ-projection** — NIST FIPS 180-4
 //!   (<https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf>).
 //!

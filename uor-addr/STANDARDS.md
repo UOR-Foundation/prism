@@ -11,25 +11,25 @@ their docstrings.
 |---|---|
 | UOR-ADDR architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | UOR-Framework wiki (normative substrate) | <https://github.com/UOR-Foundation/UOR-Framework/wiki> |
-| ADR-001 (typed-iso surface) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-001> |
-| ADR-017 (canonical UOR-address mapping) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-017> |
-| ADR-020 (`PrismModel<H, B, A, R, C>`) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-020> |
-| ADR-023 (typed-iso input shape) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-023> |
-| ADR-031 (standard-library Layer-3 sub-crate) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-031> |
-| ADR-035 (canonical k-invariants branch) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-035> |
-| ADR-036 (`ResolverCategory` enumeration) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-036> |
-| ADR-037 (`HostBounds` capacity profile) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-037> |
-| ADR-046 (resolver-body discipline) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-046> |
-| ADR-047 (σ-Projection Hardening Principle) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-047> |
-| ADR-048 (`TypedCommitment` cost-model surface) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-048> |
-| ADR-049 (`axis::cryptanalyze` witness) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-049> |
-| ADR-054 (fold-fusion principle) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-054> |
-| ADR-057 (bounded recursive structural typing) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-057> |
-| ADR-059 (Atlas vertex-degree partition / S₄ orbit) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-059> |
-| ADR-060 (unbounded source-polymorphic carrier) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-060> |
-| ADR-061 (categorical composition on the E₈ Atlas image) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-061> |
-| Amendment 43 (ring element canonical bytes) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/Amendment-43> |
-| TC-05 (replay round-trip) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/TC-05> |
+| ADR-001 (typed-iso surface) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-001--prism-is-the-system-the-three-crates-are-its-realization> |
+| ADR-017 (canonical UOR-address mapping) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-017--canonical-uor-address-surface-for-prism-standard-types> |
+| ADR-020 (`PrismModel<H, B, A, R, C>`) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-020--prismmodel-is-the-application-authors-contract-for-declaring-a-route-through-the-foundation-hylomorphism> |
+| ADR-023 (typed-iso input shape) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-023--minput-value-flow-into-the-compileunit-binding-table> |
+| ADR-031 (standard-library Layer-3 sub-crate) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-031--prism-is-the-standard-library-a-façade-over-uor-foundation-plus-standard-library-layer-3-sub-crates-published-from-the-prism-repository> |
+| ADR-035 (canonical k-invariants branch) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-035--canonical-ψ-pipeline--ψ-chain-term-variants--ψ-residuals-discipline-on-verb-body-composition> |
+| ADR-036 (`ResolverCategory` enumeration) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-036--resolvertuple-substrate-parameter-per-value-content-provision-for-resolver-bound-substrate-operations> |
+| ADR-037 (`HostBounds` capacity profile) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions#adr-037--hostbounds-parametric-capacity-bounds-completing-adr-018s-commitment-for-data-shape-capacities> |
+| ADR-046 (resolver-body discipline) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-046--resolver-body-discipline-scope-clarification-cross-reference-to-adr-035--adr-043> |
+| ADR-047 (σ-Projection Hardening Principle) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-047--σ-projection-hardening-principle-u1u6-axioms-on-canonical-hash-axis-impls> |
+| ADR-048 (`TypedCommitment` cost-model surface) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-048--typedcommitment-substrate-surface--5th-model-declaration-parameter-c-typedcommitment-for-zero-cost-typed-bandwidth-admission-composition> |
+| ADR-049 (`axis::cryptanalyze` witness) | Not yet published in the UOR-Framework wiki |
+| ADR-054 (fold-fusion principle) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-054--the-fold-fusion-principle-every-prism-transformation-is-a-folding-operation-the-catamorphism-fuses-composed-folds-by-universal-property> |
+| ADR-057 (bounded recursive structural typing) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-057--bounded-recursive-structural-typing-constraintrefrecurse-substrate-amendment-and-foundation-shape-iri-registry> |
+| ADR-059 (Atlas vertex-degree partition / S₄ orbit) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-059--atlas-image-inside-e₈-as-the-codomain-of-κ-derivation-in-operator-geometry-coordinates-structural-commitment-connecting-the-hopf-convergence-tower-to-the-exceptional-algebraic-structures> |
+| ADR-060 (unbounded source-polymorphic carrier) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-060--source-polymorphic-value-carrier-removing-the-byte-width-capacity-caps-and-defaulthostbounds-deriving-the-inline-carrier-width-admitting-unbounded-payloads> |
+| ADR-061 (categorical composition on the E₈ Atlas image) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-061--operational-composition-surface-for-κ-labels-compositions-as-realizations-parameterized-over-the-categorical-operations-on-the-atlas-image-inside-e₈> |
+| Amendment 43 (ring element canonical bytes) | <https://github.com/UOR-Foundation/uor-framework/blob/main/docs/content/concepts/content-addressing.md#cryptographic-primitive-pinning-amendment-43> |
+| TC-05 (replay round-trip) | <https://github.com/UOR-Foundation/UOR-Framework/wiki/02-Architecture-Constraints#tc-05-replayability-without-deciders-or-hashing> |
 | BLAKE3 specification (default axis) | <https://github.com/BLAKE3-team/BLAKE3-specs> (`blake3.pdf`) |
 | FIPS 180-4 (SHA-256) | <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf> |
 
@@ -146,8 +146,8 @@ follows the same DER discipline this module pins.
 
 | Concern | Authoritative source |
 |---|---|
-| Amendment 43 §2 canonical-bytes layout | <https://github.com/UOR-Foundation/UOR-Framework/wiki/Amendment-43> |
-| ADR-039 ring-algebra surface | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-039> |
+| Amendment 43 §2 canonical-bytes layout | <https://github.com/UOR-Foundation/uor-framework/blob/main/docs/content/concepts/content-addressing.md#cryptographic-primitive-pinning-amendment-43> |
+| ADR-039 ring-algebra surface | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-039--inhabitance-verdict-realization-through-the-canonical-k-invariants-branch--four-family-resolver-landscape-mapping> |
 
 Conformance corpus: [`uor_addr::ring::value::tests`](crates/uor-addr/src/ring/value.rs)
 pins the `header(k) || le_bytes(x, k+1)` layout, Witt-level bound
@@ -240,9 +240,9 @@ Required `_type = "https://in-toto.io/Statement/v1"`, non-empty
 
 | Concern | Authoritative source |
 |---|---|
-| ADR-048 typed-commitment surface | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-048> |
-| ADR-047 U6 bandwidth-additivity | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-047> |
-| QS-06 storage-tier admission exemplar | <https://github.com/UOR-Foundation/UOR-Framework/wiki/QS-06> |
+| ADR-048 typed-commitment surface | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-048--typedcommitment-substrate-surface--5th-model-declaration-parameter-c-typedcommitment-for-zero-cost-typed-bandwidth-admission-composition> |
+| ADR-047 U6 bandwidth-additivity | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-047--σ-projection-hardening-principle-u1u6-axioms-on-canonical-hash-axis-impls> |
+| QS-06 storage-tier admission exemplar | <https://github.com/UOR-Foundation/UOR-Framework/wiki/10-Quality-Requirements#qs-06-zero-cost-typed-bandwidth-admission-composition> |
 
 Binds `C = AndCommitment<EmptyCommitment, SingletonCommitment<LexicographicLessEqThreshold>>`.
 Conformance:
@@ -252,8 +252,8 @@ Conformance:
 
 | Concern | Authoritative source |
 |---|---|
-| ADR-048 typed-commitment surface | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-048> |
-| ADR-049 `axis::cryptanalyze` witness | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-049> |
+| ADR-048 typed-commitment surface | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-048--typedcommitment-substrate-surface--5th-model-declaration-parameter-c-typedcommitment-for-zero-cost-typed-bandwidth-admission-composition> |
+| ADR-049 `axis::cryptanalyze` witness | Not yet published in the UOR-Framework wiki |
 
 Binds `C = SingletonCommitment<UltrametricCloseTo<2>>`. The
 architectural commitment per ARCHITECTURE.md is a
@@ -290,8 +290,8 @@ homogeneity).
 
 | Concern | Authoritative source |
 |---|---|
-| ADR-061 categorical composition | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-061> |
-| ADR-059 vertex-degree partition + S₄ orbit | <https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-059> |
+| ADR-061 categorical composition | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-061--operational-composition-surface-for-κ-labels-compositions-as-realizations-parameterized-over-the-categorical-operations-on-the-atlas-image-inside-e₈> |
+| ADR-059 vertex-degree partition + S₄ orbit | <https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-059--atlas-image-inside-e₈-as-the-codomain-of-κ-derivation-in-operator-geometry-coordinates-structural-commitment-connecting-the-hopf-convergence-tower-to-the-exceptional-algebraic-structures> |
 
 Conformance:
 [crates/uor-addr/tests/composition.rs](crates/uor-addr/tests/composition.rs);

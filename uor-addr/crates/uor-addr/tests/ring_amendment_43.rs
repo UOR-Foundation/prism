@@ -3,7 +3,7 @@
 //!
 //! Pins [`uor_addr::ring::RingElement`] against the canonical-bytes
 //! layout `header(k) || le_bytes(x, k+1)` documented at
-//! <https://github.com/UOR-Foundation/UOR-Framework/wiki/Amendment-43>.
+//! <https://github.com/UOR-Foundation/uor-framework/blob/main/docs/content/concepts/content-addressing.md#cryptographic-primitive-pinning-amendment-43>.
 
 use uor_addr::ring::{address, AddressFailure, RingElement, MAX_WITT_LEVEL};
 

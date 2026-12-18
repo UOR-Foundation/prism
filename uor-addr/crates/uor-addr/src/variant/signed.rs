@@ -35,9 +35,9 @@
 //! ## Authoritative sources
 //!
 //! - **ADR-048 typed-commitment surface**
-//!   (<https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-048>).
-//! - **ADR-049 `axis::cryptanalyze` witness**
-//!   (<https://github.com/UOR-Foundation/UOR-Framework/wiki/ADR-049>).
+//!   (<https://github.com/UOR-Foundation/UOR-Framework/wiki/09-Architecture-Decisions-Continued#adr-048--typedcommitment-substrate-surface--5th-model-declaration-parameter-c-typedcommitment-for-zero-cost-typed-bandwidth-admission-composition>).
+//! - **ADR-049 `axis::cryptanalyze` witness** (not yet published in the
+//!   UOR-Framework wiki).
 
 use prism::pipeline::{prism_model, SingletonCommitment, UltrametricCloseTo};
 use prism::vocabulary::DefaultHostTypes;
