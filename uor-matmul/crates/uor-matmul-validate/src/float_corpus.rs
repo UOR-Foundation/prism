@@ -253,12 +253,12 @@ enum Side {
 }
 
 fn code<E: CorpusFloat>(case: FloatCase, side: Side, outer: usize, p: usize) -> E {
-    let side_salt = match side {
+    let side_twist = match side {
         Side::A => 0xA24B_AED4_963E_E407,
         Side::B => 0x9FB2_1C65_1E98_DF25,
     };
     let random = mix(case.seed
-        ^ side_salt
+        ^ side_twist
         ^ (outer as u64).wrapping_mul(0xD6E8_FEB8_6659_FD93)
         ^ (p as u64).wrapping_mul(0xA5A3_564E_27F8_862D));
     let frac_mask = low_mask(E::FRACTION_BITS);

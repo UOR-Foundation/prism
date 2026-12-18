@@ -39,8 +39,8 @@ use uor_matmul_core::{Backend, EncodeMode, Full, PackedCode, Shape, Traversal};
 
 /// Deterministic fill: a recorded generator, so a failure reproduces from the
 /// seed and the shape alone.
-fn fill<T, F: Fn(i64) -> T>(len: usize, salt: u64, map: F) -> Vec<T> {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+fn fill<T, F: Fn(i64) -> T>(len: usize, twist: u64, map: F) -> Vec<T> {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;

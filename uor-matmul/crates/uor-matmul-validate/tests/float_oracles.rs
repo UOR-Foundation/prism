@@ -26,8 +26,8 @@ fn ours(m: usize, k: usize, n: usize, a: &[f32], b: &[f32]) -> Vec<f32> {
     c
 }
 
-fn fill(len: usize, salt: u64) -> Vec<f32> {
-    let mut s = 0xDEAD_BEEF_CAFE_F00Du64 ^ salt;
+fn fill(len: usize, twist: u64) -> Vec<f32> {
+    let mut s = 0xDEAD_BEEF_CAFE_F00Du64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;

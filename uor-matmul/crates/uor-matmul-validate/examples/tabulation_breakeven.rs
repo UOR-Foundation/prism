@@ -55,8 +55,8 @@ fn best(mut run: impl FnMut() -> f64) -> f64 {
     }
 }
 
-fn fill(len: usize, salt: u64) -> Vec<u64> {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+fn fill(len: usize, twist: u64) -> Vec<u64> {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;

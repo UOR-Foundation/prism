@@ -33,8 +33,8 @@ use uor_matmul_core::{MatView, MatViewMut, PackedCode, Shape, Triple};
 use uor_matmul_validate::oracle::{FloatOracle, MatrixMultiply};
 
 /// Deterministic fill, the same recorded generator the other harnesses use.
-fn fill<T, F: Fn(u64) -> T>(len: usize, salt: u64, map: F) -> Vec<T> {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+fn fill<T, F: Fn(u64) -> T>(len: usize, twist: u64, map: F) -> Vec<T> {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;
@@ -68,8 +68,8 @@ fn best(mut run: impl FnMut()) -> f64 {
 
 /// A fill whose decoded exponent span is exactly `span` binades: significands
 /// drawn from `[2^23, 2^24)`, so the decode does not add a bit of its own.
-fn spanned(len: usize, salt: u64, span: i32) -> Vec<f32> {
-    fill(len, salt, |v| {
+fn spanned(len: usize, twist: u64, span: i32) -> Vec<f32> {
+    fill(len, twist, |v| {
         let s = if span == 0 {
             0
         } else {
@@ -87,8 +87,8 @@ fn spanned(len: usize, salt: u64, span: i32) -> Vec<f32> {
 
 /// The oracle sweep's wide fill. It exercises many Atlas grade pages rather
 /// than an admission boundary: every finite span reaches the same total body.
-fn wide(len: usize, salt: u64) -> Vec<f32> {
-    fill(len, salt, |v| {
+fn wide(len: usize, twist: u64) -> Vec<f32> {
+    fill(len, twist, |v| {
         (v % 2048) as f32 * 2.0f32.powi((v % 19) as i32 - 9)
     })
 }

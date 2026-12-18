@@ -127,8 +127,8 @@ mod tests {
 
     /// The xorshift fill every sweep in this workspace uses, so two runs of
     /// the experiment see the same operands.
-    pub(crate) fn fill(len: usize, salt: u64) -> Vec<u64> {
-        let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+    pub(crate) fn fill(len: usize, twist: u64) -> Vec<u64> {
+        let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
         (0..len)
             .map(|_| {
                 s ^= s << 13;
@@ -146,8 +146,8 @@ mod tests {
     /// only where `24 + span <= 31` (`lane_scale`'s bridge declaration): a
     /// wider fill is declined by design, and this instrument exists to make
     /// the table run, not to probe the decline.
-    pub(crate) fn symbols(len: usize, salt: u64) -> Vec<f32> {
-        fill(len, salt)
+    pub(crate) fn symbols(len: usize, twist: u64) -> Vec<f32> {
+        fill(len, twist)
             .into_iter()
             .map(|x| {
                 // [2^-4, 4): exponents -4 through 1, a span of five.

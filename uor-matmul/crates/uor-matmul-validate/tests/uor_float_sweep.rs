@@ -761,8 +761,8 @@ fn integer_control() {
         fill: uor_matmul_validate::float_corpus::FloatFill::InverseGauge,
         seed: 0xC621_1001,
     };
-    let fill = |len: usize, salt: u64| {
-        let mut state = case.seed ^ salt;
+    let fill = |len: usize, twist: u64| {
+        let mut state = case.seed ^ twist;
         (0..len)
             .map(|_| {
                 state ^= state << 13;

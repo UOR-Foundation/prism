@@ -56,8 +56,8 @@ fn best(mut run: impl FnMut() -> f64) -> f64 {
     }
 }
 
-fn fill(len: usize, salt: u64) -> Vec<u64> {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+fn fill(len: usize, twist: u64) -> Vec<u64> {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;
@@ -74,8 +74,8 @@ fn fill(len: usize, salt: u64) -> Vec<u64> {
 /// the scaled lane admits a panel only where `24 + span <= 31`: a wider fill
 /// is declined by design, and this instrument exists to make the table run,
 /// not to probe the decline.
-fn symbols(len: usize, salt: u64) -> Vec<f32> {
-    fill(len, salt)
+fn symbols(len: usize, twist: u64) -> Vec<f32> {
+    fill(len, twist)
         .into_iter()
         .map(|x| {
             // [2^-4, 4): exponents -4 through 1, a span of five.

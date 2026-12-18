@@ -113,9 +113,9 @@ pub const BOUND1_REDUCED: Bound1Corpus = Bound1Corpus {
 };
 
 /// Deterministic fill, into the caller's buffer. A recorded generator rather
-/// than a crate, so a failure reproduces from the salt alone.
-pub fn fill_into<T>(buf: &mut [T], salt: u64, map: impl Fn(i64) -> T) {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+/// than a crate, so a failure reproduces from the twist alone.
+pub fn fill_into<T>(buf: &mut [T], twist: u64, map: impl Fn(i64) -> T) {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     for x in buf {
         s ^= s << 13;
         s ^= s >> 7;
@@ -242,11 +242,11 @@ pub fn trop_fill_max(v: i64) -> i16 {
     trop_fill(v, TROP_I16_MAX_BOUND as i64)
 }
 
-/// One leg of the tropical sweep: the two panel salts, and the fill that
+/// One leg of the tropical sweep: the two panel twists, and the fill that
 /// realizes one declared bound.
 pub type TropSweep = ((u64, u64), fn(i64) -> i16);
 
-/// The declared bounds `CB-13` sweeps, each with its salts and its fill.
+/// The declared bounds `CB-13` sweeps, each with its twists and its fill.
 ///
 /// One list, read by both harnesses, so the host sweep and the Cortex-M sweep
 /// cannot come to walk different alphabets while reporting the same ID --- the
@@ -325,7 +325,7 @@ pub fn tile_parity<E: Copy, L: Copy + Default + PartialEq + core::fmt::Debug>(
     check: &'static str,
     specs: impl Iterator<Item = KernelSpec<E, L>>,
     corpus: &[usize],
-    salts: (u64, u64),
+    twists: (u64, u64),
     maps: FillMaps<E>,
     dot: fn(&[E], &[E]) -> L,
     scratch: &mut TileScratch<'_, E, L>,
@@ -356,8 +356,8 @@ pub fn tile_parity<E: Copy, L: Copy + Default + PartialEq + core::fmt::Debug>(
                 "{check}: the harness undersized the scratch for {:?} at kc={kc}",
                 spec.backend
             );
-            fill_into(&mut pa[..spec.mr * kc], kc as u64 ^ salts.0, maps.0);
-            fill_into(&mut pb[..spec.nr * kc], kc as u64 ^ salts.1, maps.1);
+            fill_into(&mut pa[..spec.mr * kc], kc as u64 ^ twists.0, maps.0);
+            fill_into(&mut pb[..spec.nr * kc], kc as u64 ^ twists.1, maps.1);
             let acc = &mut acc[..spec.mr * spec.nr];
             acc.fill(L::default());
             spec.mac_tile(kc, &pa[..spec.mr * kc], &pb[..spec.nr * kc], acc);
@@ -404,7 +404,7 @@ pub fn reduce_parity<E: Copy, L: Copy + Default + PartialEq + core::fmt::Debug>(
     check: &'static str,
     specs: impl Iterator<Item = KernelSpec<E, L>>,
     corpus: &[usize],
-    salts: (u64, u64),
+    twists: (u64, u64),
     maps: FillMaps<E>,
     dot: fn(&[E], &[E]) -> L,
     scratch: &mut ReduceScratch<'_, E, L>,
@@ -425,8 +425,8 @@ pub fn reduce_parity<E: Copy, L: Copy + Default + PartialEq + core::fmt::Debug>(
                 "{check}: the harness undersized the scratch for {:?} at kc={kc}",
                 spec.backend
             );
-            fill_into(&mut pa[..spec.mr * kc], kc as u64 ^ salts.0, maps.0);
-            fill_into(&mut pb[..kc], kc as u64 ^ salts.1, maps.1);
+            fill_into(&mut pa[..spec.mr * kc], kc as u64 ^ twists.0, maps.0);
+            fill_into(&mut pb[..kc], kc as u64 ^ twists.1, maps.1);
             let acc = &mut acc[..spec.mr];
             acc.fill(L::default());
             spec.mac_tile(kc, &pa[..spec.mr * kc], &pb[..kc], acc);
@@ -673,7 +673,7 @@ pub fn table_parity<E, L, R, I>(
     available: impl Fn(usize, usize) -> I,
     corpus: &TableCorpus,
     ops: &ModelOps<E, L, R>,
-    salts: (u64, u64),
+    twists: (u64, u64),
     map: fn(i64) -> E,
     stack_map: fn(i64) -> R,
     sentinels: (R, R),
@@ -703,9 +703,9 @@ where
     let mut compared = 0;
     for &space in corpus.spaces {
         for &block in corpus.blocks {
-            fill_into(&mut book[..space * block], salts.0 ^ space as u64, map);
+            fill_into(&mut book[..space * block], twists.0 ^ space as u64, map);
             for &rows in corpus.rows {
-                fill_into(&mut flat[..rows * block], salts.1 ^ rows as u64, map);
+                fill_into(&mut flat[..rows * block], twists.1 ^ rows as u64, map);
                 for &group in corpus.groups {
                     let mut specs = available(rows, group);
                     let reference = specs
@@ -1006,7 +1006,7 @@ pub fn table_bound1<E, L, R, I>(
     available: impl Fn(usize, usize) -> I,
     corpus: &Bound1Corpus,
     ops: &ModelOps<E, L, R>,
-    salts: (u64, u64),
+    twists: (u64, u64),
     map: fn(i64) -> E,
     scratch: &mut TableScratch<'_, E, L>,
 ) -> usize
@@ -1030,9 +1030,9 @@ where
     } = scratch;
     let mut compared = 0;
     for &(space, block) in corpus.pairs {
-        fill_into(&mut book[..space * block], salts.0 ^ space as u64, map);
+        fill_into(&mut book[..space * block], twists.0 ^ space as u64, map);
         for &rows in corpus.rows {
-            fill_into(&mut flat[..rows * block], salts.1 ^ rows as u64, map);
+            fill_into(&mut flat[..rows * block], twists.1 ^ rows as u64, map);
             for &group in corpus.groups {
                 let mut specs = available(rows, group);
                 let reference = specs

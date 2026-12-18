@@ -2196,8 +2196,8 @@ mod tests {
         c
     }
 
-    fn fill<T, F: Fn(i64) -> T>(len: usize, salt: u64, map: F) -> Vec<T> {
-        let mut s = 0x9E37_79B9_7F4A_7C15u64 ^ salt;
+    fn fill<T, F: Fn(i64) -> T>(len: usize, twist: u64, map: F) -> Vec<T> {
+        let mut s = 0x9E37_79B9_7F4A_7C15u64 ^ twist;
         (0..len)
             .map(|_| {
                 s ^= s << 13;

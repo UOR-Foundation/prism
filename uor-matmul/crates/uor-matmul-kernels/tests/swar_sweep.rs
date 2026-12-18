@@ -26,8 +26,8 @@ use uor_matmul_core::{as_alphabet_full, dot_ref};
 use uor_matmul_kernels::{packed_slot, portable_i8, KernelSpec};
 
 /// Deterministic fill, the same recorded generator the parity tests use.
-fn fill<T, F: Fn(i64) -> T>(len: usize, salt: u64, map: F) -> Vec<T> {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+fn fill<T, F: Fn(i64) -> T>(len: usize, twist: u64, map: F) -> Vec<T> {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;
@@ -57,7 +57,7 @@ fn reference(spec: &KernelSpec<i8, i32>, kc: usize, pa: &[i8], pb: &[i8]) -> Vec
 }
 
 /// Pack the dense fills into one spec's panel layout, at one alphabet.
-fn pack(spec: &KernelSpec<i8, i32>, kc: usize, bound7: bool, salt: u64) -> (Vec<i8>, Vec<i8>) {
+fn pack(spec: &KernelSpec<i8, i32>, kc: usize, bound7: bool, twist: u64) -> (Vec<i8>, Vec<i8>) {
     let map = move |v: i64| {
         if bound7 {
             ((v as u8 % 15) as i8) - 7
@@ -66,10 +66,10 @@ fn pack(spec: &KernelSpec<i8, i32>, kc: usize, bound7: bool, salt: u64) -> (Vec<
         }
     };
     let rows: Vec<Vec<i8>> = (0..spec.mr)
-        .map(|i| fill(kc, salt ^ i as u64, map))
+        .map(|i| fill(kc, twist ^ i as u64, map))
         .collect();
     let cols: Vec<Vec<i8>> = (0..spec.nr)
-        .map(|j| fill(kc, salt ^ 0x5A ^ j as u64, map))
+        .map(|j| fill(kc, twist ^ 0x5A ^ j as u64, map))
         .collect();
     let mut pa = vec![0i8; spec.mr * kc];
     let mut pb = vec![0i8; spec.nr * kc];

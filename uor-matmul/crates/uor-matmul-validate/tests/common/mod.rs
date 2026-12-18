@@ -6,8 +6,8 @@
 use std::time::Instant;
 
 /// Deterministic fill, the same recorded generator the other harnesses use.
-pub fn fill<T, F: Fn(u64) -> T>(len: usize, salt: u64, map: F) -> Vec<T> {
-    let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+pub fn fill<T, F: Fn(u64) -> T>(len: usize, twist: u64, map: F) -> Vec<T> {
+    let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
     (0..len)
         .map(|_| {
             s ^= s << 13;
@@ -42,8 +42,8 @@ pub fn best(mut run: impl FnMut()) -> f64 {
 /// A fill whose decoded exponent span is exactly `span` binades, as the bridge
 /// sweep's: significands drawn from `[2^23, 2^24)`, so the decode does not add
 /// a bit of its own.
-pub fn spanned(len: usize, salt: u64, span: i32) -> Vec<f32> {
-    fill(len, salt, |v| {
+pub fn spanned(len: usize, twist: u64, span: i32) -> Vec<f32> {
+    fill(len, twist, |v| {
         let s = if span == 0 {
             0
         } else {
@@ -62,8 +62,8 @@ pub fn spanned(len: usize, salt: u64, span: i32) -> Vec<f32> {
 /// The `CG-14` sweep's fill: eighteen binades of span, which neither the lane
 /// nor the bridge admits. Both decline it; the fill is here so the report
 /// shows the boundary rather than silently measuring only the admitted case.
-pub fn wide(len: usize, salt: u64) -> Vec<f32> {
-    fill(len, salt, |v| {
+pub fn wide(len: usize, twist: u64) -> Vec<f32> {
+    fill(len, twist, |v| {
         (v % 2048) as f32 * 2.0f32.powi((v % 19) as i32 - 9)
     })
 }

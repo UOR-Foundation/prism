@@ -346,8 +346,8 @@ fn throughput_against_degeneracy_cg_09() {
     // A recorded generator rather than an arithmetic pattern: an arithmetic one
     // repeats, and a sweep over degeneracy whose operand has its own accidental
     // degeneracy measures nothing.
-    let fill = |len: usize, salt: u64| -> Vec<i8> {
-        let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+    let fill = |len: usize, twist: u64| -> Vec<i8> {
+        let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
         (0..len)
             .map(|_| {
                 s ^= s << 13;
@@ -490,8 +490,8 @@ fn tabulation_census_and_throughput_cg_10() {
         distinct as f64 / space as f64
     );
 
-    let fill = |len: usize, salt: u64| -> Vec<u64> {
-        let mut s = 0x243F_6A88_85A3_08D3u64 ^ salt;
+    let fill = |len: usize, twist: u64| -> Vec<u64> {
+        let mut s = 0x243F_6A88_85A3_08D3u64 ^ twist;
         (0..len)
             .map(|_| {
                 s ^= s << 13;
