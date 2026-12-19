@@ -42,32 +42,16 @@ A check of this page shows that the pattern's own examples reproduce under uor-a
 
 ## When two results apply
 
-Use this order: REFUSE, then NOT EVALUABLE, then STALE, then ALLOW. A withheld salt in an old report is NOT EVALUABLE, because refreshing the date would not make the che
+Use this order: REFUSE, then NOT EVALUABLE, then STALE, then ALLOW. A withheld salt in an old report is NOT EVALUABLE, because refreshing the date would not make the check runnable. A proven mismatch in an old report stays REFUSE. A match in a report past its freshness rule is STALE, never quietly ALLOW.
 
+## What a mismatch proves
 
+A mismatch proves only that the supplied payload and salt do not reproduce the address. Unless the payload is independently fixed, the report should not claim that the salt was the wrong part. The same salt with a changed payload also refuses: `{"payee":"alice","salt":"9f3a1c0b5d7e42a8c41e07b3d5a6f812"}`, with `"alice"` in lower case, gives `sha256:4161a749f8040010800902ffa9501a6aadac39df0bae417ae98cc712edf4cd78`, and `{"payee":"Alice ","salt":"9f3a1c0b5d7e42a8c41e07b3d5a6f812"}`, with a trailing space after Alice, gives `sha256:51102d4addaae89e429a5da76cb3c7bcca64dba44b364114d953729565a26560`.
 
+## Credit
 
+The result values, the priority order, the empty salt control and the rule that the salt holder is named and the salt is never recorded come from Xinghua Zhao (SynomosAI, https://github.com/SynomosAI/open-review-bench). Thomas Lancaster raised the correlation and guessing question on public-credentials.
 
+## Limits
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+This is a reporting pattern, a documentation page and not a feature. It does not make the address private by itself, and it does not give a salted mode in uor-addr 0.4.0.
