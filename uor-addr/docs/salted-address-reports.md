@@ -20,7 +20,9 @@ Check with `pip install uor-addr==0.4.0`, then:
 ```python
 from uor_addr import kappa, HASH_SHA256
 
-kappa.json_address_with_hash(payload_bytes, HASH_SHA256)
+payload_bytes = b'{"payee":"Alice","salt":"9f3a1c0b5d7e42a8c41e07b3d5a6f812"}'
+expected = "sha256:fdccc7932eac4ef7b74f876233c93c10d495d4015be74f865bbb625d9f449a19"
+assert kappa.json_address_with_hash(payload_bytes, HASH_SHA256) == expected
 ```
 
 For these ASCII payloads, which are already in canonical form, `printf '%s' '<payload>' | sha256sum` gives the same digest. That shortcut is not a general RFC 8785 implementation: number formatting and Unicode differ. For anything beyond these examples, use uor-addr.
