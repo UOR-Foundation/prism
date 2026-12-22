@@ -1,0 +1,188 @@
+\begin{lexlean}{Uorc.Search.Residual}
+\importmodule{Uorc.Core.Graph}
+\importmodule{Uorc.Core.Types}
+\importmodule{Uorc.Search.Effort}
+\importmodule{Uorc.Search.Charts}
+\title{Parameters}
+\begin{semanticmodule}
+inductive{
+  name: Error,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: lengthMismatch, fields: []},
+    {name: invalidCursor, fields: []},
+    {name: coordinateOverflow, fields: []}
+  ]
+}
+
+structure{
+  name: Exception,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: coordinate, type: UInt64}, {name: value, type: UInt8}]
+}
+
+structure{
+  name: CollectCursor,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: target, type: Bytes},
+    {name: prediction, type: Bytes},
+    {name: offset, type: Nat},
+    {name: exceptionsReversed, type: (List Exception)},
+    {name: bytesCompared, type: Nat}
+  ]
+}
+
+inductive{
+  name: CollectStep,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: pending, fields: [CollectCursor]},
+    {name: done, fields: [(List Exception), Nat]},
+    {name: rejected, fields: [Error]}
+  ]
+}
+
+structure{
+  name: Build,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: generator, type: Uorc.Core.Graph::Block},
+    {name: count, type: UInt64},
+    {name: remaining, type: (List Exception)},
+    {name: reversedInstructions, type: (List Uorc.Core.Graph::Instruction)},
+    {name: slots, type: Nat},
+    {name: presenceSlot, type: Nat},
+    {name: valueSlot, type: Nat}
+  ]
+}
+
+inductive{
+  name: Finish,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: building, fields: [Build]},
+    {
+      name: reversing,
+      fields: [
+        Uorc.Core.Graph::Block,
+        (List Uorc.Core.Graph::Instruction),
+        (List Uorc.Core.Graph::Instruction)
+      ]
+    },
+    {name: done, fields: [Uorc.Core.Graph::Graph]}
+  ]
+}
+
+definition{
+  name: beginCollect,
+  parameters: [target : Bytes, prediction : Bytes],
+  result: CollectStep,
+  body: (if ((prim length target : Nat) =? (prim length prediction : Nat)) then (ctor CollectStep.pending (record CollectCursor {target := target, prediction := prediction, offset := 0, exceptionsReversed := (nil Exception), bytesCompared := 0})) else (ctor CollectStep.rejected (ctor Error.lengthMismatch)))
+}
+
+definition{
+  name: collectStep,
+  parameters: [cursor : CollectCursor],
+  result: CollectStep,
+  body: (if ((prim length (project cursor target) : Nat) =? (prim length (project cursor prediction) : Nat)) then (if ((project cursor offset) <? (prim length (project cursor target) : Nat)) then (match (prim index (project cursor target) (project cursor offset) : (Option UInt8))
+    | Option.none => (ctor CollectStep.rejected (ctor Error.invalidCursor))
+    | Option.some targetByte => (match (prim index (project cursor prediction) (project cursor offset) : (Option UInt8))
+      | Option.none => (ctor CollectStep.rejected (ctor Error.invalidCursor))
+      | Option.some predictedByte => (if (prim equal targetByte predictedByte : Bool) then (ctor CollectStep.pending (record CollectCursor {target := (project cursor target), prediction := (project cursor prediction), offset := ((project cursor offset) + 1), exceptionsReversed := (project cursor exceptionsReversed), bytesCompared := ((project cursor bytesCompared) + 1)})) else (match (Uorc.Search.Effort::checkedU64 (project cursor offset))
+        | Result.error coordinateError => (ctor CollectStep.rejected (ctor Error.coordinateOverflow))
+        | Result.ok coordinate => (ctor CollectStep.pending (record CollectCursor {target := (project cursor target), prediction := (project cursor prediction), offset := ((project cursor offset) + 1), exceptionsReversed := (cons (record Exception {coordinate := coordinate, value := targetByte}) (project cursor exceptionsReversed)), bytesCompared := ((project cursor bytesCompared) + 1)})))))) else (if ((project cursor offset) =? (prim length (project cursor target) : Nat)) then (ctor CollectStep.done (project cursor exceptionsReversed) (project cursor bytesCompared)) else (ctor CollectStep.rejected (ctor Error.invalidCursor)))) else (ctor CollectStep.rejected (ctor Error.lengthMismatch))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: runCollect,
+  parameters: [fuel : Nat, state : CollectStep],
+  result: CollectStep,
+  body: (match fuel
+    | Nat.zero => state
+    | Nat.succ restFuel => (match state
+      | CollectStep.pending cursor => (runCollect restFuel (collectStep cursor))
+      | CollectStep.done exceptions compared => (ctor CollectStep.done exceptions compared)
+      | CollectStep.rejected error => (ctor CollectStep.rejected error))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: repairBlock,
+  parameters: [],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.store) (cons (ctor Uorc.Core.Types::ValueType.store) (nil Uorc.Core.Types::ValueType)))), result := (ctor Uorc.Core.Types::ValueType.byte), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (let slotE : Nat := (slotD + 1); (let slotF : Nat := (slotE + 1); (let slotG : Nat := (slotF + 1); (let slotH : Nat := (slotG + 1); (let slotI : Nat := (slotH + 1); (cons (ctor Uorc.Core.Graph::Instruction.byteConstant (0 : UInt8)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract slotE slotB : Nat) (prim subtract slotE slotA : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteEqual (prim subtract slotF slotE : Nat) (prim subtract slotF slotD : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract slotG slotC : Nat) (prim subtract slotG slotA : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.apply 1 (cons (prim subtract slotH slotA : Nat) (nil Nat))) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract slotI slotF : Nat) (prim subtract slotI slotH : Nat) (prim subtract slotI slotG : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))))))))), returnDistance := 1})
+}
+
+definition{
+  name: beginBuild,
+  parameters: [generator : Uorc.Core.Graph::Block, count : UInt64, exceptions : (List Exception)],
+  result: Finish,
+  body: (ctor Finish.building (record Build {generator := generator, count := count, remaining := exceptions, reversedInstructions := (cons (ctor Uorc.Core.Graph::Instruction.storeNew 2) (cons (ctor Uorc.Core.Graph::Instruction.storeNew 1) (cons (ctor Uorc.Core.Graph::Instruction.byteConstant (0 : UInt8)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant count) (nil Uorc.Core.Graph::Instruction))))), slots := 4, presenceSlot := 2, valueSlot := 3}))
+}
+
+definition{
+  name: buildStep,
+  parameters: [build : Build],
+  result: Finish,
+  body: (match (project build remaining)
+    | List.nil => (ctor Finish.reversing (project build generator) (cons (ctor Uorc.Core.Graph::Instruction.tabulate (project build slots) 1 (cons (prim subtract (project build slots) (project build presenceSlot) : Nat) (cons (prim subtract (project build slots) (project build valueSlot) : Nat) (nil Nat)))) (project build reversedInstructions)) (nil Uorc.Core.Graph::Instruction))
+    | List.cons exception rest => (ctor Finish.building (record Build {generator := (project build generator), count := (project build count), remaining := rest, reversedInstructions := (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract ((project build slots) + 4) (project build valueSlot) : Nat) 4 1) (cons (ctor Uorc.Core.Graph::Instruction.byteConstant (project exception value)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract ((project build slots) + 2) (project build presenceSlot) : Nat) 2 1) (cons (ctor Uorc.Core.Graph::Instruction.byteConstant (1 : UInt8)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (project exception coordinate)) (project build reversedInstructions)))))), slots := ((project build slots) + 5), presenceSlot := ((project build slots) + 2), valueSlot := ((project build slots) + 4)})))
+}
+
+definition{
+  name: stepFinish,
+  parameters: [finish : Finish],
+  result: Finish,
+  body: (match finish
+    | Finish.building build => (buildStep build)
+    | Finish.reversing generator remaining forward => (match remaining
+      | List.nil => (ctor Finish.done (record Uorc.Core.Graph::Graph {blocks := (cons generator (cons (repairBlock) (cons (record Uorc.Core.Graph::Block {parameters := (nil Uorc.Core.Types::ValueType), result := (ctor Uorc.Core.Types::ValueType.sequence), instructions := forward, returnDistance := 1}) (nil Uorc.Core.Graph::Block)))), entry := 2}))
+      | List.cons instruction rest => (ctor Finish.reversing generator rest (cons instruction forward)))
+    | Finish.done graph => (ctor Finish.done graph))
+}
+
+definition{
+  name: runBuild,
+  parameters: [fuel : Nat, finish : Finish],
+  result: Finish,
+  body: (match fuel
+    | Nat.zero => finish
+    | Nat.succ restFuel => (runBuild restFuel (stepFinish finish))),
+  recursive_argument: fuel
+}
+
+theorem{
+  name: residual_records_ff_and_zero_exactly,
+  parameters: [],
+  statement: ((runCollect 8 (beginCollect 0x00ff0200 0x00010203)) = (ctor CollectStep.done (cons (record Exception {coordinate := (3 : UInt64), value := (0 : UInt8)}) (cons (record Exception {coordinate := (1 : UInt64), value := (255 : UInt8)}) (nil Exception))) 4)),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: residual_length_mismatch_is_not_repairable,
+  parameters: [],
+  statement: ((beginCollect 0x0102 0x01) = (ctor CollectStep.rejected (ctor Error.lengthMismatch))),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: residual_is_fully_explicit_typed_store_program,
+  parameters: [],
+  statement: ((match (runBuild 50 (beginBuild (Uorc.Search.Charts::affineBlock (record Uorc.Search.Charts::AffineParameters {base := (0 : UInt64), slope := (1 : UInt64)})) (4 : UInt64) (cons (record Exception {coordinate := (1 : UInt64), value := (255 : UInt8)}) (cons (record Exception {coordinate := (3 : UInt64), value := (0 : UInt8)}) (nil Exception)))))
+    | Finish.building unfinished => (ctor Result.error [Unit, Uorc.Core.Types::StaticError] (ctor Uorc.Core.Types::StaticError.returnMismatch))
+    | Finish.reversing generator remaining forward => (ctor Result.error [Unit, Uorc.Core.Types::StaticError] (ctor Uorc.Core.Types::StaticError.returnMismatch))
+    | Finish.done graph => (Uorc.Core.Graph::validateGraph graph)) = (ctor Result.ok [Unit, Uorc.Core.Types::StaticError] ())),
+  proof: reflexivity{}
+}
+\end{semanticmodule}
+\end{lexlean}

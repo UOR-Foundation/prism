@@ -1,0 +1,22 @@
+# @generated from the UORC LexLean authority graph by `cargo xtask check-model --write`.
+# Do not edit: this is the generated authority projection for the current LexLean authority slice.
+
+spec = "template/1"
+
+[[authority]]
+id = "NIST-SHA256-SHORT"
+name = "NIST CAVP SHA-256 short byte-oriented known-answer data"
+citation = "NIST CAVS 11.0, 2011-03-15; SHA256ShortMsg.rsp from https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip; acquired from existing public mirror https://github.com/mad4j/rusted-sha256/blob/0f7d17484d5d77c06f2f2f3e4d61745ce23a0c58/shabytetestvectors.zip; NIST public-information terms: https://www.nist.gov/copyrights-disclaimers"
+checksum = "sha256:75e1cb83994638481808e225b9eb0c1ebd0c232d952ac42b61abce6363be283c"
+checksum_reason = "The committed response bytes have the SHA-256 checksum shown here."
+statement = "Independent expected digest oracle only, attributed to NIST. Unmodified response file is committed at standards/nist-sha256/SHA256ShortMsg.rsp. Passing its finite cases is neither CAVP certification nor a universal correctness or collision-freedom proof."
+realized_by = ["UC-SHA-01"]
+
+[[authority]]
+id = "NIST-SHA256-LONG"
+name = "NIST CAVP SHA-256 long byte-oriented known-answer data"
+citation = "NIST CAVS 11.0, 2011-03-15; SHA256LongMsg.rsp from https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/shs/shabytetestvectors.zip; acquired from existing public mirror https://github.com/mad4j/rusted-sha256/blob/0f7d17484d5d77c06f2f2f3e4d61745ce23a0c58/shabytetestvectors.zip; NIST public-information terms: https://www.nist.gov/copyrights-disclaimers"
+checksum = "sha256:6fac36f37360bcf74ffcf4465c18e30d6d5a04cc90885b901fc3130c16060974"
+checksum_reason = "The committed response bytes have the SHA-256 checksum shown here."
+statement = "Independent expected digest oracle only, attributed to NIST. Unmodified response file is committed at standards/nist-sha256/SHA256LongMsg.rsp. Passing its finite cases is neither CAVP certification nor a universal correctness or collision-freedom proof."
+realized_by = ["UC-SHA-01"]

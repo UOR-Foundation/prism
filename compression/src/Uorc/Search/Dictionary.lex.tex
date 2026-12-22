@@ -1,0 +1,62 @@
+\begin{lexlean}{Uorc.Search.Dictionary}
+\importmodule{Uorc.Wire.Domains}
+\importmodule{Uorc.Core.Graph}
+\importmodule{Uorc.Core.Types}
+\importmodule{Uorc.Core.Bytes}
+\title{Parameters}
+\begin{semanticmodule}
+definition{
+  name: indexFold,
+  parameters: [],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.sequence) (nil Uorc.Core.Types::ValueType))))), result := (ctor Uorc.Core.Types::ValueType.natural), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (let slotE : Nat := (slotD + 1); (let slotF : Nat := (slotE + 1); (let slotG : Nat := (slotF + 1); (let slotH : Nat := (slotG + 1); (let slotI : Nat := (slotH + 1); (let slotJ : Nat := (slotI + 1); (let slotK : Nat := (slotJ + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract slotE slotC : Nat) (prim subtract slotE slotA : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract slotF slotD : Nat) (prim subtract slotF slotE : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract slotG slotF : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalMultiply (prim subtract slotI slotA : Nat) (prim subtract slotI slotH : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract slotJ slotG : Nat) (prim subtract slotJ slotI : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract slotK slotB : Nat) (prim subtract slotK slotJ : Nat)) (nil Uorc.Core.Graph::Instruction))))))))))))))))))), returnDistance := 1})
+}
+
+definition{
+  name: lookupBlock,
+  parameters: [
+    width : UInt64,
+    codeBytes : UInt64,
+    codes : Uorc.Core.Bytes::Rope,
+    dictionary : Uorc.Core.Bytes::Rope
+  ],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType)), result := (ctor Uorc.Core.Types::ValueType.byte), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (let slotE : Nat := (slotD + 1); (let slotF : Nat := (slotE + 1); (let slotG : Nat := (slotF + 1); (let slotH : Nat := (slotG + 1); (let slotI : Nat := (slotH + 1); (let slotJ : Nat := (slotI + 1); (let slotK : Nat := (slotJ + 1); (let slotL : Nat := (slotK + 1); (let slotM : Nat := (slotL + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant width) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant codeBytes) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract slotD slotA : Nat) (prim subtract slotD slotB : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalRemainder (prim subtract slotE slotA : Nat) (prim subtract slotE slotB : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalMultiply (prim subtract slotF slotD : Nat) (prim subtract slotF slotC : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant codes) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant dictionary) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.fold (prim subtract slotJ slotC : Nat) (prim subtract slotJ slotI : Nat) 1 (cons (prim subtract slotJ slotF : Nat) (cons (prim subtract slotJ slotG : Nat) (nil Nat)))) (cons (ctor Uorc.Core.Graph::Instruction.naturalMultiply (prim subtract slotK slotJ : Nat) (prim subtract slotK slotB : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract slotL slotK : Nat) (prim subtract slotL slotE : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract slotM slotH : Nat) (prim subtract slotM slotL : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))))))))))))))))))), returnDistance := 1})
+}
+
+definition{
+  name: program,
+  parameters: [
+    count : UInt64,
+    width : UInt64,
+    codeBytes : UInt64,
+    codes : Uorc.Core.Bytes::Rope,
+    dictionary : Uorc.Core.Bytes::Rope,
+    tail : Uorc.Core.Bytes::Rope
+  ],
+  result: Uorc.Core.Graph::Graph,
+  body: (record Uorc.Core.Graph::Graph {blocks := (cons (indexFold) (cons (lookupBlock width codeBytes codes dictionary) (cons (record Uorc.Core.Graph::Block {parameters := (nil Uorc.Core.Types::ValueType), result := (ctor Uorc.Core.Types::ValueType.sequence), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant count) (cons (ctor Uorc.Core.Graph::Instruction.tabulate (prim subtract slotB slotA : Nat) 1 (nil Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant tail) (cons (ctor Uorc.Core.Graph::Instruction.sequenceConcat (prim subtract slotD slotB : Nat) (prim subtract slotD slotC : Nat)) (nil Uorc.Core.Graph::Instruction))))))))), returnDistance := 1}) (nil Uorc.Core.Graph::Block)))), entry := 2})
+}
+
+definition{
+  name: indexWidth,
+  parameters: [maximumCode : Nat],
+  result: Nat,
+  body: (if (maximumCode <? (Uorc.Wire.Domains::byteBase)) then 1 else (if (maximumCode <? (Uorc.Wire.Domains::bytePlace2)) then 2 else (if (maximumCode <? (Uorc.Wire.Domains::bytePlace3)) then 3 else (if (maximumCode <? (Uorc.Wire.Domains::bytePlace4)) then 4 else (if (maximumCode <? (Uorc.Wire.Domains::bytePlace5)) then 5 else (if (maximumCode <? (Uorc.Wire.Domains::bytePlace6)) then 6 else (if (maximumCode <? (Uorc.Wire.Domains::bytePlace7)) then 7 else 8)))))))
+}
+
+theorem{
+  name: index_width_expands_before_collision,
+  parameters: [],
+  statement: ((indexWidth 256) = 2),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: full_word_dictionary_indices_are_representable,
+  parameters: [],
+  statement: ((indexWidth 18446744073709551615) = 8),
+  proof: reflexivity{}
+}
+\end{semanticmodule}
+\end{lexlean}

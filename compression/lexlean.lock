@@ -1,0 +1,37 @@
+spec = "lexlean/lock/2"
+language = "1.2"
+compiler_semantics = "75b3d9e78fc27199a7d4e9ec85a5aabb6cb0955510d728de97d33f8592144ad3"
+project_config_sha256 = "4a0ccab2eb627fd932df7a458687759e4154c512f6d2e867f02459cd55e3eedb"
+lean_toolchain = "leanprover/lean4:v4.32.1"
+
+[[workspace_file]]
+path = "lake-manifest.json"
+sha256 = "7bd051c282eca7ece0d657e38be7a1e1621ae799cda43ce6597d55bd90c86e2f"
+
+[[workspace_file]]
+path = "lakefile.toml"
+sha256 = "331a2d3808e052253f1c66330c8229a602d666a978defedc0ca40f40e10e1dc2"
+
+[[workspace_file]]
+path = "lean-toolchain"
+sha256 = "8e3538e0ab5f81a3ee04927d8838c8c674e0e112838b4b3ce87ec218143276af"
+
+[[package]]
+id = "lexlean.core"
+version = "1.2.0"
+kind = "builtin"
+source = "embedded"
+revision = "compiler-semantics"
+tree_sha256 = "827317cae68c162f3a96c8a8de4e53ab348e7d3724fd2b834fa85ecde1a1b392"
+manifest_sha256 = "271079763d269cc873531f515e56da960cd6321393b9460ff0e617666fa01d71"
+imports = []
+
+[[package]]
+id = "lexlean.std.bool"
+version = "1.2.0"
+kind = "builtin"
+source = "embedded"
+revision = "compiler-semantics"
+tree_sha256 = "3bc0fb09d706ffa7d5a1363302ea87c049acc7c7dcafde63c62682620c11be9b"
+manifest_sha256 = "de58de2cf18a7a5a62d8c20649139d6dfe1f7b16b3130c75f150fbac5440a71e"
+imports = ["lexlean.core@1.2.0"]

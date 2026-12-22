@@ -1,0 +1,54 @@
+# The codec's coordinates, searched by outcome over a κ-named corpus (written by
+# `uorc-engine tick`; see crates/engine/src/coordinates.rs). Every value measured is
+# a closed claim in frontier.toml under its κ.
+
+schema = "uorc/coordinates/1"
+corpus = "9b781bfc9840425743140cf728a8fbdd2f9f35253eef45371ad328e43662bffd"
+
+[[coordinate]]
+name = "plasticityFloor"
+status = "per-input"
+standard = 24
+standard_bytes = 574441
+best = 24
+best_bytes = 574441
+distance = 4
+measured = [24, 0, 1, 2, 4, 8, 16, 20, 22, 23]
+
+[coordinate.family_best]
+other = 24
+small = 20
+text = 24
+tiny = 22
+
+[[coordinate]]
+name = "plasticityGain"
+status = "per-input"
+standard = 104
+standard_bytes = 574441
+best = 104
+best_bytes = 574441
+distance = 36
+measured = [104, 0, 1, 2, 4, 8, 16, 32, 64, 84, 94, 99, 101, 102, 103]
+
+[coordinate.family_best]
+other = 104
+small = 4
+text = 104
+tiny = 94
+
+[[coordinate]]
+name = "plasticityHalfLife"
+status = "per-input"
+standard = 4096
+standard_bytes = 574441
+best = 19912
+best_bytes = 574296
+distance = 94
+measured = [4096, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 8192, 16384, 32768, 24576, 12288, 20480, 14336, 18432, 17408, 19456, 18944, 19968, 19712, 20224, 19840, 20096, 19904, 19872, 19936, 19888, 19920, 19896, 19912, 19908, 19916, 19910, 19914, 19911, 19913]
+
+[coordinate.family_best]
+other = 24576
+small = 64
+text = 8192
+tiny = 19968

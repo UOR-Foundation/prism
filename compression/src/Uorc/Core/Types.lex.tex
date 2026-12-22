@@ -1,0 +1,615 @@
+\begin{lexlean}{Uorc.Core.Types}
+\importmodule{Uorc.Wire.Domains}
+\importmodule{Uorc.Core.Store}
+\importmodule{Uorc.Core.Bytes}
+\title{Parameters}
+\begin{semanticmodule}
+inductive{
+  name: SemanticError,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: divisionByZero, fields: []},
+    {name: arithmeticOverflow, fields: []},
+    {name: negativeDifference, fields: []},
+    {name: byteOutOfRange, fields: []},
+    {name: shiftOutOfRange, fields: []},
+    {name: indexOutOfBounds, fields: []},
+    {name: sliceOutOfBounds, fields: []},
+    {name: basisOutOfBounds, fields: []},
+    {name: sequenceLengthOverflow, fields: []},
+    {name: outputMismatch, fields: []}
+  ]
+}
+
+inductive{
+  name: StaticError,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: invalidLocalReference, fields: []},
+    {name: invalidBlockReference, fields: []},
+    {name: typeMismatch, fields: []},
+    {name: arityMismatch, fields: []},
+    {name: returnMismatch, fields: []},
+    {name: entrySignatureMismatch, fields: []},
+    {name: emptyGraph, fields: []},
+    {name: invalidTypeTag, fields: []},
+    {name: undefinedOpcode, fields: []},
+    {name: unresolvedWireProfile, fields: []},
+    {name: invalidSequenceRope, fields: []},
+    {name: addressSpaceExhausted, fields: []}
+  ]
+}
+
+inductive{
+  name: ValueType,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: natural, fields: []},
+    {name: byte, fields: []},
+    {name: predicate, fields: []},
+    {name: sequence, fields: []},
+    {name: store, fields: []}
+  ]
+}
+
+inductive{
+  name: Value,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: natural, fields: [UInt64]},
+    {name: byte, fields: [UInt8]},
+    {name: predicate, fields: [Bool]},
+    {name: sequence, fields: [Bytes]},
+    {name: store, fields: [Uorc.Core.Store::Store]},
+    {name: segmentedSequence, fields: [Uorc.Core.Bytes::Rope]}
+  ]
+}
+
+definition{
+  name: typeOf,
+  parameters: [value : Value],
+  result: ValueType,
+  body: (match value
+    | Value.natural payload => (ctor ValueType.natural)
+    | Value.byte payload => (ctor ValueType.byte)
+    | Value.predicate payload => (ctor ValueType.predicate)
+    | Value.sequence payload => (ctor ValueType.sequence)
+    | Value.store payload => (ctor ValueType.store)
+    | Value.segmentedSequence payload => (ctor ValueType.sequence))
+}
+
+definition{
+  name: sameType,
+  parameters: [left : ValueType, right : ValueType],
+  result: Bool,
+  body: (match left
+    | ValueType.natural => (match right
+      | ValueType.natural => true
+      | ValueType.byte => false
+      | ValueType.predicate => false
+      | ValueType.sequence => false
+      | ValueType.store => false)
+    | ValueType.byte => (match right
+      | ValueType.natural => false
+      | ValueType.byte => true
+      | ValueType.predicate => false
+      | ValueType.sequence => false
+      | ValueType.store => false)
+    | ValueType.predicate => (match right
+      | ValueType.natural => false
+      | ValueType.byte => false
+      | ValueType.predicate => true
+      | ValueType.sequence => false
+      | ValueType.store => false)
+    | ValueType.sequence => (match right
+      | ValueType.natural => false
+      | ValueType.byte => false
+      | ValueType.predicate => false
+      | ValueType.sequence => true
+      | ValueType.store => false)
+    | ValueType.store => (match right
+      | ValueType.natural => false
+      | ValueType.byte => false
+      | ValueType.predicate => false
+      | ValueType.sequence => false
+      | ValueType.store => true))
+}
+
+definition{
+  name: wordToNatAux,
+  parameters: [depth : Nat, value : UInt64],
+  result: Nat,
+  body: (match depth
+    | Nat.zero => 0
+    | Nat.succ remaining => ((if (Uorc.Core.Store::lowBit value) then 1 else 0) + (prim multiply (Uorc.Wire.Domains::radix) (wordToNatAux remaining (Uorc.Core.Store::nextKey value)) : Nat))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: wordToNat,
+  parameters: [value : UInt64],
+  result: Nat,
+  body: (wordToNatAux (Uorc.Wire.Domains::wordBits) value),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: wordOfNatAux,
+  parameters: [depth : Nat, value : Nat],
+  result: (Option UInt64),
+  body: (match depth
+    | Nat.zero => (if (value =? 0) then (ctor Option.some [UInt64] (0 : UInt64)) else (ctor Option.none [UInt64]))
+    | Nat.succ remaining => (match (wordOfNatAux remaining (prim quotient value (Uorc.Wire.Domains::radix) 0 : Nat))
+      | Option.none => (ctor Option.none [UInt64])
+      | Option.some upper => (match (prim checked_multiply upper (2 : UInt64) : (Option UInt64))
+        | Option.none => (ctor Option.none [UInt64])
+        | Option.some doubled => (prim checked_add doubled (if ((prim remainder value (Uorc.Wire.Domains::radix) 0 : Nat) =? 0) then (0 : UInt64) else (1 : UInt64)) : (Option UInt64))))),
+  axioms: [Quot.sound, propext],
+  executable: true,
+  recursive_argument: depth
+}
+
+definition{
+  name: wordOfNat,
+  parameters: [value : Nat],
+  result: (Option UInt64),
+  body: (wordOfNatAux (Uorc.Wire.Domains::wordBits) value),
+  axioms: [Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: wordLess,
+  parameters: [left : UInt64, right : UInt64],
+  result: Bool,
+  body: (match (prim checked_subtract left right : (Option UInt64))
+    | Option.none => true
+    | Option.some difference => false),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: byteLess,
+  parameters: [left : UInt8, right : UInt8],
+  result: Bool,
+  body: (match (prim checked_subtract left right : (Option UInt8))
+    | Option.none => true
+    | Option.some difference => false),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: checkedAdd,
+  parameters: [left : UInt64, right : UInt64],
+  result: (Result UInt64 SemanticError),
+  body: (match (prim checked_add left right : (Option UInt64))
+    | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.arithmeticOverflow))
+    | Option.some sum => (ctor Result.ok [UInt64, SemanticError] sum)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: checkedSubtract,
+  parameters: [left : UInt64, right : UInt64],
+  result: (Result UInt64 SemanticError),
+  body: (match (prim checked_subtract left right : (Option UInt64))
+    | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.negativeDifference))
+    | Option.some difference => (ctor Result.ok [UInt64, SemanticError] difference)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: checkedMultiply,
+  parameters: [left : UInt64, right : UInt64],
+  result: (Result UInt64 SemanticError),
+  body: (match (prim checked_multiply left right : (Option UInt64))
+    | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.arithmeticOverflow))
+    | Option.some product => (ctor Result.ok [UInt64, SemanticError] product)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: checkedDivide,
+  parameters: [left : UInt64, right : UInt64],
+  result: (Result UInt64 SemanticError),
+  body: (if (prim equal right (0 : UInt64) : Bool) then (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.divisionByZero)) else (match (prim checked_quotient left right : (Option UInt64))
+    | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.arithmeticOverflow))
+    | Option.some quotient => (ctor Result.ok [UInt64, SemanticError] quotient))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: checkedRemainder,
+  parameters: [left : UInt64, right : UInt64],
+  result: (Result UInt64 SemanticError),
+  body: (match (checkedDivide left right)
+    | Result.error error => (ctor Result.error [UInt64, SemanticError] error)
+    | Result.ok value => (match (checkedMultiply value right)
+      | Result.error productError => (ctor Result.error [UInt64, SemanticError] productError)
+      | Result.ok productValue => (checkedSubtract left productValue))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: naturalToByte,
+  parameters: [value : UInt64],
+  result: (Result UInt8 SemanticError),
+  body: (match (prim checked_convert value : (Option UInt8))
+    | Option.none => (ctor Result.error [UInt8, SemanticError] (ctor SemanticError.byteOutOfRange))
+    | Option.some converted => (ctor Result.ok [UInt8, SemanticError] converted)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: byteToNatural,
+  parameters: [value : UInt8],
+  result: UInt64,
+  body: (match (prim checked_convert value : (Option UInt64))
+    | Option.none => (0 : UInt64)
+    | Option.some converted => converted),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: checkedShiftLeft,
+  parameters: [value : UInt64, count : UInt64],
+  result: (Result UInt64 SemanticError),
+  body: (match (prim checked_convert count : (Option UInt32))
+    | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.shiftOutOfRange))
+    | Option.some converted => (match (prim shift_left value converted : (Option UInt64))
+      | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.shiftOutOfRange))
+      | Option.some shifted => (ctor Result.ok [UInt64, SemanticError] shifted))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: checkedShiftRight,
+  parameters: [value : UInt64, count : UInt64],
+  result: (Result UInt64 SemanticError),
+  body: (match (prim checked_convert count : (Option UInt32))
+    | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.shiftOutOfRange))
+    | Option.some converted => (match (prim shift_right value converted : (Option UInt64))
+      | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.shiftOutOfRange))
+      | Option.some shifted => (ctor Result.ok [UInt64, SemanticError] shifted))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: sequenceLength,
+  parameters: [value : Bytes],
+  result: (Result UInt64 SemanticError),
+  body: (match (wordOfNat (prim length value : Nat))
+    | Option.none => (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.sequenceLengthOverflow))
+    | Option.some length => (ctor Result.ok [UInt64, SemanticError] length)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: sequenceIndex,
+  parameters: [value : Bytes, index : UInt64],
+  result: (Result UInt8 SemanticError),
+  body: (match (prim index value (wordToNat index) : (Option UInt8))
+    | Option.none => (ctor Result.error [UInt8, SemanticError] (ctor SemanticError.indexOutOfBounds))
+    | Option.some selected => (ctor Result.ok [UInt8, SemanticError] selected)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: sequenceSlice,
+  parameters: [value : Bytes, start : UInt64, count : UInt64],
+  result: (Result Bytes SemanticError),
+  body: (match (prim slice value (wordToNat start) (wordToNat count) : (Option Bytes))
+    | Option.none => (ctor Result.error [Bytes, SemanticError] (ctor SemanticError.sliceOutOfBounds))
+    | Option.some selected => (ctor Result.ok [Bytes, SemanticError] selected)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: singletons,
+  parameters: [],
+  result: (List Bytes),
+  body: (prim append (prim append (prim append (prim append (cons 0x00 (cons 0x01 (cons 0x02 (cons 0x03 (cons 0x04 (cons 0x05 (cons 0x06 (cons 0x07 (cons 0x08 (cons 0x09 (cons 0x0a (cons 0x0b (cons 0x0c (cons 0x0d (cons 0x0e (cons 0x0f (nil Bytes))))))))))))))))) (cons 0x10 (cons 0x11 (cons 0x12 (cons 0x13 (cons 0x14 (cons 0x15 (cons 0x16 (cons 0x17 (cons 0x18 (cons 0x19 (cons 0x1a (cons 0x1b (cons 0x1c (cons 0x1d (cons 0x1e (cons 0x1f (nil Bytes))))))))))))))))) : (List Bytes)) (prim append (cons 0x20 (cons 0x21 (cons 0x22 (cons 0x23 (cons 0x24 (cons 0x25 (cons 0x26 (cons 0x27 (cons 0x28 (cons 0x29 (cons 0x2a (cons 0x2b (cons 0x2c (cons 0x2d (cons 0x2e (cons 0x2f (nil Bytes))))))))))))))))) (cons 0x30 (cons 0x31 (cons 0x32 (cons 0x33 (cons 0x34 (cons 0x35 (cons 0x36 (cons 0x37 (cons 0x38 (cons 0x39 (cons 0x3a (cons 0x3b (cons 0x3c (cons 0x3d (cons 0x3e (cons 0x3f (nil Bytes))))))))))))))))) : (List Bytes)) : (List Bytes)) (prim append (prim append (cons 0x40 (cons 0x41 (cons 0x42 (cons 0x43 (cons 0x44 (cons 0x45 (cons 0x46 (cons 0x47 (cons 0x48 (cons 0x49 (cons 0x4a (cons 0x4b (cons 0x4c (cons 0x4d (cons 0x4e (cons 0x4f (nil Bytes))))))))))))))))) (cons 0x50 (cons 0x51 (cons 0x52 (cons 0x53 (cons 0x54 (cons 0x55 (cons 0x56 (cons 0x57 (cons 0x58 (cons 0x59 (cons 0x5a (cons 0x5b (cons 0x5c (cons 0x5d (cons 0x5e (cons 0x5f (nil Bytes))))))))))))))))) : (List Bytes)) (prim append (cons 0x60 (cons 0x61 (cons 0x62 (cons 0x63 (cons 0x64 (cons 0x65 (cons 0x66 (cons 0x67 (cons 0x68 (cons 0x69 (cons 0x6a (cons 0x6b (cons 0x6c (cons 0x6d (cons 0x6e (cons 0x6f (nil Bytes))))))))))))))))) (cons 0x70 (cons 0x71 (cons 0x72 (cons 0x73 (cons 0x74 (cons 0x75 (cons 0x76 (cons 0x77 (cons 0x78 (cons 0x79 (cons 0x7a (cons 0x7b (cons 0x7c (cons 0x7d (cons 0x7e (cons 0x7f (nil Bytes))))))))))))))))) : (List Bytes)) : (List Bytes)) : (List Bytes)) (prim append (prim append (prim append (cons 0x80 (cons 0x81 (cons 0x82 (cons 0x83 (cons 0x84 (cons 0x85 (cons 0x86 (cons 0x87 (cons 0x88 (cons 0x89 (cons 0x8a (cons 0x8b (cons 0x8c (cons 0x8d (cons 0x8e (cons 0x8f (nil Bytes))))))))))))))))) (cons 0x90 (cons 0x91 (cons 0x92 (cons 0x93 (cons 0x94 (cons 0x95 (cons 0x96 (cons 0x97 (cons 0x98 (cons 0x99 (cons 0x9a (cons 0x9b (cons 0x9c (cons 0x9d (cons 0x9e (cons 0x9f (nil Bytes))))))))))))))))) : (List Bytes)) (prim append (cons 0xa0 (cons 0xa1 (cons 0xa2 (cons 0xa3 (cons 0xa4 (cons 0xa5 (cons 0xa6 (cons 0xa7 (cons 0xa8 (cons 0xa9 (cons 0xaa (cons 0xab (cons 0xac (cons 0xad (cons 0xae (cons 0xaf (nil Bytes))))))))))))))))) (cons 0xb0 (cons 0xb1 (cons 0xb2 (cons 0xb3 (cons 0xb4 (cons 0xb5 (cons 0xb6 (cons 0xb7 (cons 0xb8 (cons 0xb9 (cons 0xba (cons 0xbb (cons 0xbc (cons 0xbd (cons 0xbe (cons 0xbf (nil Bytes))))))))))))))))) : (List Bytes)) : (List Bytes)) (prim append (prim append (cons 0xc0 (cons 0xc1 (cons 0xc2 (cons 0xc3 (cons 0xc4 (cons 0xc5 (cons 0xc6 (cons 0xc7 (cons 0xc8 (cons 0xc9 (cons 0xca (cons 0xcb (cons 0xcc (cons 0xcd (cons 0xce (cons 0xcf (nil Bytes))))))))))))))))) (cons 0xd0 (cons 0xd1 (cons 0xd2 (cons 0xd3 (cons 0xd4 (cons 0xd5 (cons 0xd6 (cons 0xd7 (cons 0xd8 (cons 0xd9 (cons 0xda (cons 0xdb (cons 0xdc (cons 0xdd (cons 0xde (cons 0xdf (nil Bytes))))))))))))))))) : (List Bytes)) (prim append (cons 0xe0 (cons 0xe1 (cons 0xe2 (cons 0xe3 (cons 0xe4 (cons 0xe5 (cons 0xe6 (cons 0xe7 (cons 0xe8 (cons 0xe9 (cons 0xea (cons 0xeb (cons 0xec (cons 0xed (cons 0xee (cons 0xef (nil Bytes))))))))))))))))) (cons 0xf0 (cons 0xf1 (cons 0xf2 (cons 0xf3 (cons 0xf4 (cons 0xf5 (cons 0xf6 (cons 0xf7 (cons 0xf8 (cons 0xf9 (cons 0xfa (cons 0xfb (cons 0xfc (cons 0xfd (cons 0xfe (cons 0xff (nil Bytes))))))))))))))))) : (List Bytes)) : (List Bytes)) : (List Bytes)) : (List Bytes))
+}
+
+definition{
+  name: byteCell,
+  parameters: [value : UInt8],
+  result: (Option Bytes),
+  body: (prim update 0x00 0 value : (Option Bytes)),
+  axioms: []
+}
+
+definition{
+  name: singletonCell,
+  parameters: [cell : (Option Bytes)],
+  result: Bytes,
+  body: (match cell | Option.none => 0x | Option.some single => single),
+  axioms: []
+}
+
+definition{
+  name: singletonSequence,
+  parameters: [value : UInt8],
+  result: Bytes,
+  body: (singletonCell (byteCell value)),
+  axioms: []
+}
+
+theorem{
+  name: word_nat_vector_0,
+  parameters: [],
+  statement: ((wordToNat (0 : UInt64)) = 0),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_0,
+  parameters: [],
+  statement: ((wordOfNat 0) = (ctor Option.some [UInt64] (0 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_1,
+  parameters: [],
+  statement: ((wordToNat (1 : UInt64)) = 1),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_1,
+  parameters: [],
+  statement: ((wordOfNat 1) = (ctor Option.some [UInt64] (1 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_127,
+  parameters: [],
+  statement: ((wordToNat (127 : UInt64)) = 127),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_127,
+  parameters: [],
+  statement: ((wordOfNat 127) = (ctor Option.some [UInt64] (127 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_128,
+  parameters: [],
+  statement: ((wordToNat (128 : UInt64)) = 128),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_128,
+  parameters: [],
+  statement: ((wordOfNat 128) = (ctor Option.some [UInt64] (128 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_255,
+  parameters: [],
+  statement: ((wordToNat (255 : UInt64)) = 255),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_255,
+  parameters: [],
+  statement: ((wordOfNat 255) = (ctor Option.some [UInt64] (255 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_256,
+  parameters: [],
+  statement: ((wordToNat (256 : UInt64)) = 256),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_256,
+  parameters: [],
+  statement: ((wordOfNat 256) = (ctor Option.some [UInt64] (256 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_4096,
+  parameters: [],
+  statement: ((wordToNat (4096 : UInt64)) = 4096),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_4096,
+  parameters: [],
+  statement: ((wordOfNat 4096) = (ctor Option.some [UInt64] (4096 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_4294967295,
+  parameters: [],
+  statement: ((wordToNat (4294967295 : UInt64)) = 4294967295),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_4294967295,
+  parameters: [],
+  statement: ((wordOfNat 4294967295) = (ctor Option.some [UInt64] (4294967295 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_9223372036854775808,
+  parameters: [],
+  statement: ((wordToNat (9223372036854775808 : UInt64)) = 9223372036854775808),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_9223372036854775808,
+  parameters: [],
+  statement: ((wordOfNat 9223372036854775808) = (ctor Option.some [UInt64] (9223372036854775808 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: word_nat_vector_18446744073709551615,
+  parameters: [],
+  statement: ((wordToNat (18446744073709551615 : UInt64)) = 18446744073709551615),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_vector_18446744073709551615,
+  parameters: [],
+  statement: ((wordOfNat 18446744073709551615) = (ctor Option.some [UInt64] (18446744073709551615 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_overflow_18446744073709551616,
+  parameters: [],
+  statement: ((wordOfNat 18446744073709551616) = (ctor Option.none [UInt64])),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: nat_word_overflow_1208925819614629174706176,
+  parameters: [],
+  statement: ((wordOfNat 1208925819614629174706176) = (ctor Option.none [UInt64])),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: add_overflow,
+  parameters: [],
+  statement: ((checkedAdd (18446744073709551615 : UInt64) (1 : UInt64)) = (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.arithmeticOverflow))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: subtract_underflow,
+  parameters: [],
+  statement: ((checkedSubtract (0 : UInt64) (1 : UInt64)) = (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.negativeDifference))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: multiply_overflow,
+  parameters: [],
+  statement: ((checkedMultiply (9223372036854775808 : UInt64) (2 : UInt64)) = (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.arithmeticOverflow))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: divide_zero,
+  parameters: [],
+  statement: ((checkedDivide (1 : UInt64) (0 : UInt64)) = (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.divisionByZero))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: remainder_zero,
+  parameters: [],
+  statement: ((checkedRemainder (1 : UInt64) (0 : UInt64)) = (ctor Result.error [UInt64, SemanticError] (ctor SemanticError.divisionByZero))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: remainder_value,
+  parameters: [],
+  statement: ((checkedRemainder (17 : UInt64) (5 : UInt64)) = (ctor Result.ok [UInt64, SemanticError] (2 : UInt64))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: byte_overflow,
+  parameters: [],
+  statement: ((naturalToByte (256 : UInt64)) = (ctor Result.error [UInt8, SemanticError] (ctor SemanticError.byteOutOfRange))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: index_end,
+  parameters: [],
+  statement: ((sequenceIndex 0x00ff (2 : UInt64)) = (ctor Result.error [UInt8, SemanticError] (ctor SemanticError.indexOutOfBounds))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: slice_end_empty,
+  parameters: [],
+  statement: ((sequenceSlice 0x00ff (2 : UInt64) (0 : UInt64)) = (ctor Result.ok [Bytes, SemanticError] 0x)),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: slice_overrun,
+  parameters: [],
+  statement: ((sequenceSlice 0x00ff (1 : UInt64) (2 : UInt64)) = (ctor Result.error [Bytes, SemanticError] (ctor SemanticError.sliceOutOfBounds))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: slice_arithmetic_no_wrap,
+  parameters: [],
+  statement: ((sequenceSlice 0x00ff (18446744073709551615 : UInt64) (2 : UInt64)) = (ctor Result.error [Bytes, SemanticError] (ctor SemanticError.sliceOutOfBounds))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: singleton_non_utf8,
+  parameters: [],
+  statement: ((singletonSequence (255 : UInt8)) = 0xff),
+  proof: evaluation{},
+  axioms: []
+}
+\end{semanticmodule}
+\end{lexlean}

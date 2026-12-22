@@ -1,0 +1,437 @@
+\begin{lexlean}{Uorc.Core.ByteBuilder}
+\importmodule{Uorc.Wire.Domains}
+\importmodule{Uorc.Core.Bytes}
+\importmodule{Uorc.Core.Types}
+\importmodule{Uorc.Core.Resources}
+\title{Parameters}
+\begin{semanticmodule}
+inductive{
+  name: Error,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: invalidState, fields: []},
+    {name: addressSpaceExhausted, fields: []},
+    {name: rope, fields: [Uorc.Core.Bytes::RopeError]},
+    {name: zeroBlockSize, fields: []}
+  ]
+}
+
+structure{
+  name: Builder,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: completed, type: Uorc.Core.Bytes::Rope},
+    {name: bins, type: (List (Option Bytes))},
+    {name: buffered, type: Nat},
+    {name: capacity, type: Nat}
+  ]
+}
+
+inductive{
+  name: Work,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: beginByte, fields: [Builder, UInt8]},
+    {name: merging, fields: [Uorc.Core.Bytes::Rope, Bytes, (List (Option Bytes)), Nat, Nat, Nat]},
+    {name: rebuilding, fields: [Uorc.Core.Bytes::Rope, (List (Option Bytes)), Nat, Nat, Nat]},
+    {name: flushing, fields: [Uorc.Core.Bytes::Work, Nat]},
+    {name: tail, fields: [Uorc.Core.Bytes::Rope, (List (Option Bytes)), Bytes]},
+    {name: tailFlushing, fields: [Uorc.Core.Bytes::Work]}
+  ]
+}
+
+inductive{
+  name: Event,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: advanced, fields: [Work]},
+    {name: appended, fields: [Builder]},
+    {name: finished, fields: [Uorc.Core.Bytes::Rope]},
+    {name: failed, fields: [Error]}
+  ]
+}
+
+definition{name: blockSize, parameters: [], result: Nat, body: 4096}
+
+definition{
+  name: empty,
+  parameters: [],
+  result: Builder,
+  body: (record Builder {completed := (ctor Uorc.Core.Bytes::Rope.empty), bins := (nil (Option Bytes)), buffered := 0, capacity := 4096})
+}
+
+definition{
+  name: chooseCapacity,
+  parameters: [depth : Nat, current : Nat, limit : Nat],
+  result: Nat,
+  body: (match depth
+    | Nat.zero => current
+    | Nat.succ remainingDepth => (if (current <=? 2048) then (if ((prim multiply (Uorc.Wire.Domains::radix) current : Nat) <=? limit) then (chooseCapacity remainingDepth (prim multiply (Uorc.Wire.Domains::radix) current : Nat) limit) else current) else current)),
+  recursive_argument: depth
+}
+
+definition{
+  name: start,
+  parameters: [maxLeafBytes : Nat],
+  result: (Result Builder Error),
+  body: (if (maxLeafBytes =? 0) then (ctor Result.error [Builder, Error] (ctor Error.zeroBlockSize)) else (ctor Result.ok [Builder, Error] (record Builder {completed := (ctor Uorc.Core.Bytes::Rope.empty), bins := (nil (Option Bytes)), buffered := 0, capacity := (chooseCapacity 12 1 maxLeafBytes)})))
+}
+
+definition{
+  name: appendByte,
+  parameters: [builder : Builder, value : UInt8],
+  result: Work,
+  body: (ctor Work.beginByte builder value)
+}
+
+definition{
+  name: finish,
+  parameters: [builder : Builder],
+  result: Work,
+  body: (ctor Work.tail (project builder completed) (project builder bins) 0x)
+}
+
+definition{
+  name: eventWork,
+  parameters: [workValue : Work],
+  result: Nat,
+  body: (match workValue
+    | Work.beginByte builder value => 9
+    | Work.merging completed carry remainingBins zeros count capacity => (match remainingBins
+      | List.nil => 1
+      | List.cons headBin restBins => (match headBin
+        | Option.none => 1
+        | Option.some oldBlock => (if (((prim length oldBlock : Nat) <=? 4096) && ((prim length carry : Nat) <=? 4096)) then (1 + ((prim length oldBlock : Nat) + (prim length carry : Nat))) else 1)))
+    | Work.rebuilding completed bins zeros count capacity => 1
+    | Work.flushing ropeWork capacity => 1
+    | Work.tail completed remainingBins tailBytes => (match remainingBins
+      | List.nil => 1
+      | List.cons headBin restBins => (match headBin
+        | Option.none => 1
+        | Option.some oldBlock => (if ((prim length tailBytes : Nat) =? 0) then 1 else (if (((prim length oldBlock : Nat) <=? 4096) && ((prim length tailBytes : Nat) <=? 4096)) then (1 + ((prim length oldBlock : Nat) + (prim length tailBytes : Nat))) else 1))))
+    | Work.tailFlushing ropeWork => 1),
+  executable: true
+}
+
+definition{
+  name: byteSlice,
+  parameters: [value : UInt8],
+  result: (Option Bytes),
+  body: (Uorc.Core.Types::byteCell value),
+  axioms: []
+}
+
+definition{
+  name: step,
+  parameters: [workValue : Work],
+  result: Event,
+  body: (match workValue
+    | Work.beginByte builder value => (if ((project builder buffered) <? (project builder capacity)) then (match (byteSlice value)
+      | Option.none => (ctor Event.failed (ctor Error.invalidState))
+      | Option.some singleByte => (ctor Event.advanced (ctor Work.merging (project builder completed) singleByte (project builder bins) 0 ((project builder buffered) + 1) (project builder capacity)))) else (ctor Event.failed (ctor Error.invalidState)))
+    | Work.merging completed carry remainingBins zeros count capacity => (if ((0 <? capacity) && (capacity <=? 4096)) then (if ((prim length carry : Nat) =? capacity) then (match remainingBins
+      | List.nil => (if (count =? capacity) then (if (Uorc.Core.Resources::fitsAddition (Uorc.Wire.Domains::wordLast) (Uorc.Core.Bytes::length completed) (prim length carry : Nat)) then (ctor Event.advanced (ctor Work.flushing (Uorc.Core.Bytes::startJoin completed (Uorc.Core.Bytes::fromBytes carry)) capacity)) else (ctor Event.failed (ctor Error.addressSpaceExhausted))) else (ctor Event.failed (ctor Error.invalidState)))
+      | List.cons headBin restBins => (ctor Event.failed (ctor Error.invalidState))) else (if ((0 <? (prim length carry : Nat)) && ((prim length carry : Nat) <? capacity)) then (match remainingBins
+      | List.nil => (ctor Event.advanced (ctor Work.rebuilding completed (cons (ctor Option.some [Bytes] carry) (nil (Option Bytes))) zeros count capacity))
+      | List.cons headBin restBins => (match headBin
+        | Option.none => (ctor Event.advanced (ctor Work.rebuilding completed (cons (ctor Option.some [Bytes] carry) restBins) zeros count capacity))
+        | Option.some oldBlock => (if (((prim length oldBlock : Nat) =? (prim length carry : Nat)) && ((prim length carry : Nat) <=? (prim quotient capacity (Uorc.Wire.Domains::radix) 0 : Nat))) then (ctor Event.advanced (ctor Work.merging completed (prim append oldBlock carry : Bytes) restBins (zeros + 1) count capacity)) else (ctor Event.failed (ctor Error.invalidState))))) else (ctor Event.failed (ctor Error.invalidState)))) else (ctor Event.failed (ctor Error.invalidState)))
+    | Work.rebuilding completed bins zeros count capacity => (match zeros
+      | Nat.zero => (ctor Event.appended (record Builder {completed := completed, bins := bins, buffered := count, capacity := capacity}))
+      | Nat.succ remainingZeros => (ctor Event.advanced (ctor Work.rebuilding completed (cons (ctor Option.none [Bytes]) bins) remainingZeros count capacity)))
+    | Work.flushing ropeWork capacity => (match (Uorc.Core.Bytes::workStep ropeWork)
+      | Uorc.Core.Bytes::WorkEvent.advanced nextWork => (ctor Event.advanced (ctor Work.flushing nextWork capacity))
+      | Uorc.Core.Bytes::WorkEvent.sequenceDone completedRope => (ctor Event.appended (record Builder {completed := completedRope, bins := (nil (Option Bytes)), buffered := 0, capacity := capacity}))
+      | Uorc.Core.Bytes::WorkEvent.byteDone resultByte => (ctor Event.failed (ctor Error.invalidState))
+      | Uorc.Core.Bytes::WorkEvent.failed ropeError => (ctor Event.failed (ctor Error.rope ropeError)))
+    | Work.tail completed remainingBins tailBytes => (match remainingBins
+      | List.nil => (if ((prim length tailBytes : Nat) =? 0) then (ctor Event.finished completed) else (if (Uorc.Core.Resources::fitsAddition (Uorc.Wire.Domains::wordLast) (Uorc.Core.Bytes::length completed) (prim length tailBytes : Nat)) then (ctor Event.advanced (ctor Work.tailFlushing (Uorc.Core.Bytes::startJoin completed (Uorc.Core.Bytes::fromBytes tailBytes)))) else (ctor Event.failed (ctor Error.addressSpaceExhausted))))
+      | List.cons headBin restBins => (match headBin
+        | Option.none => (ctor Event.advanced (ctor Work.tail completed restBins tailBytes))
+        | Option.some oldBlock => (if (((prim length oldBlock : Nat) <=? 4096) && ((prim length tailBytes : Nat) <=? (prim subtract 4096 (prim length oldBlock : Nat) : Nat))) then (ctor Event.advanced (ctor Work.tail completed restBins (if ((prim length tailBytes : Nat) =? 0) then oldBlock else (prim append oldBlock tailBytes : Bytes)))) else (ctor Event.failed (ctor Error.invalidState)))))
+    | Work.tailFlushing ropeWork => (match (Uorc.Core.Bytes::workStep ropeWork)
+      | Uorc.Core.Bytes::WorkEvent.advanced nextWork => (ctor Event.advanced (ctor Work.tailFlushing nextWork))
+      | Uorc.Core.Bytes::WorkEvent.sequenceDone completedRope => (ctor Event.finished completedRope)
+      | Uorc.Core.Bytes::WorkEvent.byteDone resultByte => (ctor Event.failed (ctor Error.invalidState))
+      | Uorc.Core.Bytes::WorkEvent.failed ropeError => (ctor Event.failed (ctor Error.rope ropeError)))),
+  axioms: []
+}
+
+definition{
+  name: runEvents,
+  parameters: [fuel : Nat, workValue : Work],
+  result: Event,
+  body: (match fuel
+    | Nat.zero => (ctor Event.advanced workValue)
+    | Nat.succ remainingFuel => (match (step workValue)
+      | Event.advanced nextWork => (runEvents remainingFuel nextWork)
+      | Event.appended builder => (ctor Event.appended builder)
+      | Event.finished rope => (ctor Event.finished rope)
+      | Event.failed error => (ctor Event.failed error))),
+  axioms: [],
+  recursive_argument: fuel
+}
+
+definition{
+  name: binsMeaning,
+  parameters: [bins : (List (Option Bytes))],
+  result: Uorc.Core.Bytes::Rope,
+  body: (match bins
+    | List.nil => (ctor Uorc.Core.Bytes::Rope.empty)
+    | List.cons headBin restBins => (match headBin
+      | Option.none => (binsMeaning restBins)
+      | Option.some chunk => (Uorc.Core.Bytes::join (binsMeaning restBins) (Uorc.Core.Bytes::fromBytes chunk)))),
+  recursive_argument: bins
+}
+
+definition{
+  name: meaning,
+  parameters: [builder : Builder],
+  result: Uorc.Core.Bytes::Rope,
+  body: (Uorc.Core.Bytes::join (project builder completed) (binsMeaning (project builder bins)))
+}
+
+theorem{
+  name: default_builder_leaf_size_is_4096,
+  parameters: [],
+  statement: ((blockSize) = 4096),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: empty_builder_finishes_without_payload_copy,
+  parameters: [],
+  statement: ((step (finish (empty))) = (ctor Event.finished (ctor Uorc.Core.Bytes::Rope.empty))),
+  proof: evaluation{},
+  axioms: []
+}
+
+theorem{
+  name: one_byte_append_has_nine_initial_work_units,
+  parameters: [],
+  statement: ((eventWork (appendByte (empty) (255 : UInt8))) = 9),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: equal_blocks_copy_both_inputs,
+  parameters: [],
+  statement: ((eventWork (ctor Work.merging (ctor Uorc.Core.Bytes::Rope.empty) 0x3344 (cons (ctor Option.some [Bytes] 0x1122) (nil (Option Bytes))) 1 4 4096)) = 5),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: zero_builder_events_preserves_work,
+  parameters: [workValue : Work],
+  statement: ((runEvents 0 workValue) = (ctor Event.advanced workValue)),
+  proof: reflexivity{},
+  axioms: []
+}
+
+theorem{
+  name: zero_leaf_policy_is_typed,
+  parameters: [],
+  statement: ((start 0) = (ctor Result.error [Builder, Error] (ctor Error.zeroBlockSize))),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: positive_nonpower_policy_selects_bounded_leaf,
+  parameters: [],
+  statement: ((match (start 3000)
+    | Result.error error => 0
+    | Result.ok builder => (project builder capacity)) = 2048),
+  proof: reflexivity{}
+}
+
+definition{
+  name: binsSize,
+  parameters: [bins : (List (Option Bytes))],
+  result: Nat,
+  body: (match bins
+    | List.nil => 0
+    | List.cons headBin restBins => (match headBin
+      | Option.none => (binsSize restBins)
+      | Option.some chunk => ((prim length chunk : Nat) + (binsSize restBins)))),
+  recursive_argument: bins
+}
+
+definition{
+  name: validBins,
+  parameters: [levels : Nat, expectedSize : Nat, bins : (List (Option Bytes))],
+  result: Bool,
+  body: (match levels
+    | Nat.zero => (match bins | List.nil => true | List.cons headBin restBins => false)
+    | Nat.succ remainingLevels => (match bins
+      | List.nil => true
+      | List.cons headBin restBins => ((match headBin
+        | Option.none => true
+        | Option.some chunk => ((prim length chunk : Nat) =? expectedSize)) && (validBins remainingLevels (prim multiply (Uorc.Wire.Domains::radix) expectedSize : Nat) restBins)))),
+  recursive_argument: levels
+}
+
+definition{
+  name: valid,
+  parameters: [builder : Builder],
+  result: Bool,
+  body: (((0 <? (project builder capacity)) && ((project builder capacity) <=? 4096)) && (((chooseCapacity 12 1 (project builder capacity)) =? (project builder capacity)) && (((project builder buffered) <? (project builder capacity)) && (((binsSize (project builder bins)) =? (project builder buffered)) && (validBins 12 1 (project builder bins))))))
+}
+
+theorem{
+  name: default_empty_builder_is_valid,
+  parameters: [],
+  statement: ((valid (empty)) = true),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: three_byte_carry_bins_are_valid,
+  parameters: [],
+  statement: ((valid (record Builder {completed := (ctor Uorc.Core.Bytes::Rope.empty), bins := (cons (ctor Option.some [Bytes] 0x33) (cons (ctor Option.some [Bytes] 0x1122) (nil (Option Bytes)))), buffered := 3, capacity := 4096})) = true),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: finishing_bins_preserves_byte_order,
+  parameters: [],
+  statement: ((runEvents 20 (finish (record Builder {completed := (ctor Uorc.Core.Bytes::Rope.empty), bins := (cons (ctor Option.some [Bytes] 0x33) (cons (ctor Option.some [Bytes] 0x1122) (nil (Option Bytes)))), buffered := 3, capacity := 4096}))) = (ctor Event.finished (ctor Uorc.Core.Bytes::Rope.leaf 0x112233))),
+  proof: evaluation{},
+  axioms: []
+}
+
+theorem{
+  name: full_leaf_coalesces_and_drops_singleton_bins,
+  parameters: [],
+  statement: ((runEvents 20 (appendByte (record Builder {completed := (ctor Uorc.Core.Bytes::Rope.empty), bins := (cons (ctor Option.some [Bytes] 0x11) (nil (Option Bytes))), buffered := 1, capacity := 2}) (34 : UInt8))) = (ctor Event.appended (record Builder {completed := (ctor Uorc.Core.Bytes::Rope.leaf 0x1122), bins := (nil (Option Bytes)), buffered := 0, capacity := 2}))),
+  proof: evaluation{},
+  axioms: []
+}
+
+theorem{
+  name: vacant_bin_preserves_payload_order,
+  parameters: [olderBins : (List (Option Bytes))],
+  statement: ((binsMeaning (cons (ctor Option.none [Bytes]) olderBins)) = (binsMeaning olderBins)),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: occupied_bin_follows_every_older_bin,
+  parameters: [newerBlock : Bytes, olderBins : (List (Option Bytes))],
+  statement: ((binsMeaning (cons (ctor Option.some [Bytes] newerBlock) olderBins)) = (Uorc.Core.Bytes::join (binsMeaning olderBins) (Uorc.Core.Bytes::fromBytes newerBlock))),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: two_occupied_bins_keep_oldest_first,
+  parameters: [newerBlock : Bytes, olderBlock : Bytes, olderBins : (List (Option Bytes))],
+  statement: ((binsMeaning (cons (ctor Option.some [Bytes] newerBlock) (cons (ctor Option.some [Bytes] olderBlock) olderBins))) = (Uorc.Core.Bytes::join (Uorc.Core.Bytes::join (binsMeaning olderBins) (Uorc.Core.Bytes::fromBytes olderBlock)) (Uorc.Core.Bytes::fromBytes newerBlock))),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: tail_vacant_bin_advances_without_copy,
+  parameters: [
+    completed : Uorc.Core.Bytes::Rope,
+    olderBins : (List (Option Bytes)),
+    tailBytes : Bytes
+  ],
+  statement: ((step (ctor Work.tail completed (cons (ctor Option.none [Bytes]) olderBins) tailBytes)) = (ctor Event.advanced (ctor Work.tail completed olderBins tailBytes))),
+  proof: reflexivity{},
+  axioms: []
+}
+
+theorem{
+  name: rebuilding_zero_commits_exact_bin_order,
+  parameters: [
+    completed : Uorc.Core.Bytes::Rope,
+    bins : (List (Option Bytes)),
+    count : Nat,
+    capacity : Nat
+  ],
+  statement: ((step (ctor Work.rebuilding completed bins 0 count capacity)) = (ctor Event.appended (record Builder {completed := completed, bins := bins, buffered := count, capacity := capacity}))),
+  proof: reflexivity{},
+  axioms: []
+}
+
+theorem{
+  name: finished_empty_tail_retains_completed_rope,
+  parameters: [completed : Uorc.Core.Bytes::Rope],
+  statement: ((step (ctor Work.tail completed (nil (Option Bytes)) 0x)) = (ctor Event.finished completed)),
+  proof: reflexivity{},
+  axioms: []
+}
+
+definition{
+  name: vacantPrefix,
+  parameters: [vacancies : Nat, binValues : (List (Option Bytes))],
+  result: (List (Option Bytes)),
+  body: (match vacancies
+    | Nat.zero => binValues
+    | Nat.succ remainingVacancies => (vacantPrefix remainingVacancies (cons (ctor Option.none [Bytes]) binValues))),
+  recursive_argument: vacancies
+}
+
+theorem{
+  name: vacant_prefix_preserves_every_payload,
+  parameters: [vacancies : Nat, binValues : (List (Option Bytes))],
+  statement: ((binsMeaning (vacantPrefix vacancies binValues)) = (binsMeaning binValues)),
+  proof: induction{
+    branches: [
+      {proof: reflexivity{}, binders: [], constructor: zero},
+      {
+        proof: simplify{definitions: [binsMeaning, ih, vacantPrefix]},
+        binders: [remainingVacancies, ih],
+        constructor: succ
+      }
+    ],
+    generalizing: [binValues],
+    scrutinee: vacancies
+  },
+  axioms: [propext]
+}
+
+theorem{
+  name: one_event_advances_one_rebuilding_vacancy,
+  parameters: [
+    fuel : Nat,
+    vacancies : Nat,
+    binValues : (List (Option Bytes)),
+    completed : Uorc.Core.Bytes::Rope,
+    count : Nat,
+    capacity : Nat
+  ],
+  statement: ((runEvents (fuel + 1) (ctor Work.rebuilding completed binValues (vacancies + 1) count capacity)) = (runEvents fuel (ctor Work.rebuilding completed (cons (ctor Option.none [Bytes]) binValues) vacancies count capacity))),
+  proof: reflexivity{},
+  axioms: []
+}
+
+theorem{
+  name: rebuilding_commits_all_vacancies_in_exact_event_count,
+  parameters: [
+    vacancies : Nat,
+    binValues : (List (Option Bytes)),
+    completed : Uorc.Core.Bytes::Rope,
+    count : Nat,
+    capacity : Nat
+  ],
+  statement: ((runEvents (vacancies + 1) (ctor Work.rebuilding completed binValues vacancies count capacity)) = (ctor Event.appended (record Builder {completed := completed, bins := (vacantPrefix vacancies binValues), buffered := count, capacity := capacity}))),
+  proof: induction{
+    branches: [
+      {proof: reflexivity{}, binders: [], constructor: zero},
+      {
+        proof: simplify{definitions: [ih, one_event_advances_one_rebuilding_vacancy, vacantPrefix]},
+        binders: [remainingVacancies, ih],
+        constructor: succ
+      }
+    ],
+    generalizing: [binValues],
+    scrutinee: vacancies
+  },
+  axioms: [propext]
+}
+\end{semanticmodule}
+\end{lexlean}

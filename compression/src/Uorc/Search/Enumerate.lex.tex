@@ -1,0 +1,179 @@
+\begin{lexlean}{Uorc.Search.Enumerate}
+\importmodule{Uorc.Wire.Domains}
+\importmodule{Uorc.Core.Types}
+\title{Parameters}
+\begin{semanticmodule}
+structure{
+  name: Word,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: reversedDigits, type: (List Nat)}, {name: length, type: Nat}]
+}
+
+inductive{
+  name: Cursor,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: ready, fields: [Word]},
+    {name: carry, fields: [(List Nat), (List Nat), Nat]},
+    {name: restore, fields: [(List Nat), (List Nat), Nat]},
+    {name: finished, fields: []}
+  ]
+}
+
+inductive{
+  name: Step,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: pending, fields: [Cursor]},
+    {name: word, fields: [Word, Cursor]},
+    {name: finished, fields: []},
+    {name: invalidDigit, fields: []}
+  ]
+}
+
+inductive{
+  name: Build,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: reverse, fields: [(List Nat), (List Nat)]},
+    {name: emit, fields: [(List Nat), Bytes]},
+    {name: done, fields: [Bytes]},
+    {name: invalidDigit, fields: []}
+  ]
+}
+
+definition{
+  name: initial,
+  parameters: [],
+  result: Cursor,
+  body: (ctor Cursor.ready (record Word {reversedDigits := (nil Nat), length := 0}))
+}
+
+definition{
+  name: alphabet,
+  parameters: [],
+  result: Bytes,
+  body: 0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+}
+
+definition{
+  name: step,
+  parameters: [maximumLength : Nat, cursor : Cursor],
+  result: Step,
+  body: (match cursor
+    | Cursor.ready word => (if ((project word length) <=? maximumLength) then (ctor Step.word word (ctor Cursor.carry (project word reversedDigits) (nil Nat) (project word length))) else (ctor Step.finished))
+    | Cursor.carry rest zeroPrefix wordLength => (match rest
+      | List.nil => (if (wordLength <? maximumLength) then (ctor Step.pending (ctor Cursor.ready (record Word {reversedDigits := (cons 0 zeroPrefix), length := (wordLength + 1)}))) else (ctor Step.finished))
+      | List.cons digit tail => (if (digit <? (Uorc.Wire.Domains::byteLast)) then (ctor Step.pending (ctor Cursor.restore zeroPrefix (cons (digit + 1) tail) wordLength)) else (if (digit =? (Uorc.Wire.Domains::byteLast)) then (ctor Step.pending (ctor Cursor.carry tail (cons 0 zeroPrefix) wordLength)) else (ctor Step.invalidDigit))))
+    | Cursor.restore zeroPrefix suffix wordLength => (match zeroPrefix
+      | List.nil => (ctor Step.pending (ctor Cursor.ready (record Word {reversedDigits := suffix, length := wordLength})))
+      | List.cons zero tail => (ctor Step.pending (ctor Cursor.restore tail (cons zero suffix) wordLength)))
+    | Cursor.finished => (ctor Step.finished))
+}
+
+definition{
+  name: beginBuild,
+  parameters: [word : Word],
+  result: Build,
+  body: (ctor Build.reverse (project word reversedDigits) (nil Nat))
+}
+
+definition{
+  name: octetCell,
+  parameters: [octet : (Option UInt8)],
+  result: (Option Bytes),
+  body: (match octet
+    | Option.none => (ctor Option.none [Bytes])
+    | Option.some byte => (Uorc.Core.Types::byteCell byte)),
+  axioms: []
+}
+
+definition{
+  name: digitCell,
+  parameters: [digit : (Option UInt64)],
+  result: (Option Bytes),
+  body: (match digit
+    | Option.none => (ctor Option.none [Bytes])
+    | Option.some word => (octetCell (prim checked_convert word : (Option UInt8)))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: natByteSlice,
+  parameters: [n : Nat],
+  result: (Option Bytes),
+  body: (digitCell (Uorc.Core.Types::wordOfNat n)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: buildStep,
+  parameters: [build : Build],
+  result: Build,
+  body: (match build
+    | Build.reverse rest forward => (match rest
+      | List.nil => (ctor Build.emit forward 0x)
+      | List.cons digit tail => (if (digit <? (Uorc.Wire.Domains::byteBase)) then (ctor Build.reverse tail (cons digit forward)) else (ctor Build.invalidDigit)))
+    | Build.emit rest output => (match rest
+      | List.nil => (ctor Build.done output)
+      | List.cons digit tail => (if (digit <? (Uorc.Wire.Domains::byteBase)) then (match (natByteSlice digit)
+        | Option.none => (ctor Build.invalidDigit)
+        | Option.some singleton => (ctor Build.emit tail (prim append output singleton : Bytes))) else (ctor Build.invalidDigit)))
+    | Build.done output => (ctor Build.done output)
+    | Build.invalidDigit => (ctor Build.invalidDigit)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: runBuild,
+  parameters: [fuel : Nat, build : Build],
+  result: Build,
+  body: (match fuel
+    | Nat.zero => build
+    | Nat.succ restFuel => (runBuild restFuel (buildStep build))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+theorem{
+  name: empty_word_is_included,
+  parameters: [],
+  statement: ((step 0 (initial)) = (ctor Step.word (record Word {reversedDigits := (nil Nat), length := 0}) (ctor Cursor.carry (nil Nat) (nil Nat) 0))),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: zero_length_bound_finishes_after_terminal_word,
+  parameters: [],
+  statement: ((step 0 (ctor Cursor.carry (nil Nat) (nil Nat) 0)) = (ctor Step.finished)),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: length_transition_255_to_00_00,
+  parameters: [],
+  statement: ((step 2 (ctor Cursor.carry (nil Nat) (cons 0 (nil Nat)) 1)) = (ctor Step.pending (ctor Cursor.ready (record Word {reversedDigits := (cons 0 (cons 0 (nil Nat))), length := 2})))),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: word_materialization_is_unsigned_big_endian,
+  parameters: [],
+  statement: ((runBuild 20 (beginBuild (record Word {reversedDigits := (cons 255 (cons 128 (cons 0 (nil Nat)))), length := 3}))) = (ctor Build.done 0x0080ff)),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: bad_digit_is_not_syntax_rejection,
+  parameters: [],
+  statement: ((buildStep (ctor Build.emit (cons 256 (nil Nat)) 0x)) = (ctor Build.invalidDigit)),
+  proof: reflexivity{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

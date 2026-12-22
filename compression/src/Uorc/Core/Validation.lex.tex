@@ -1,0 +1,1018 @@
+\begin{lexlean}{Uorc.Core.Validation}
+\importmodule{Uorc.Wire.Domains}
+\importmodule{Uorc.Core.Graph}
+\importmodule{Uorc.Core.Types}
+\importmodule{Uorc.Core.Store}
+\importmodule{Uorc.Core.Bytes}
+\importmodule{Uorc.Core.Lifetime}
+\title{Parameters}
+\begin{semanticmodule}
+inductive{
+  name: TableError,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: invalidReference, fields: []},
+    {name: releasedCell, fields: []},
+    {name: addressSpaceExhausted, fields: []}
+  ]
+}
+
+inductive{
+  name: TypeTrie,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: empty, fields: []},
+    {name: leaf, fields: [(Option Uorc.Core.Types::ValueType)]},
+    {name: branch, fields: [TypeTrie, TypeTrie]}
+  ]
+}
+
+structure{
+  name: TypeTable,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: length, type: Nat}, {name: root, type: TypeTrie}]
+}
+
+definition{
+  name: typeEmpty,
+  parameters: [],
+  result: TypeTable,
+  body: (record TypeTable {length := 0, root := (ctor TypeTrie.empty)})
+}
+
+definition{
+  name: typeLeft,
+  parameters: [tree : TypeTrie],
+  result: TypeTrie,
+  body: (match tree
+    | TypeTrie.empty => (ctor TypeTrie.empty)
+    | TypeTrie.leaf leafValue => (ctor TypeTrie.empty)
+    | TypeTrie.branch leftTree rightTree => leftTree)
+}
+
+definition{
+  name: typeRight,
+  parameters: [tree : TypeTrie],
+  result: TypeTrie,
+  body: (match tree
+    | TypeTrie.empty => (ctor TypeTrie.empty)
+    | TypeTrie.leaf leafValue => (ctor TypeTrie.empty)
+    | TypeTrie.branch leftTree rightTree => rightTree)
+}
+
+definition{
+  name: typeReadTrie,
+  parameters: [depth : Nat, tree : TypeTrie, key : UInt64],
+  result: (Option Uorc.Core.Types::ValueType),
+  body: (match depth
+    | Nat.zero => (match tree
+      | TypeTrie.empty => (ctor Option.none [Uorc.Core.Types::ValueType])
+      | TypeTrie.leaf leafValue => leafValue
+      | TypeTrie.branch leftTree rightTree => (ctor Option.none [Uorc.Core.Types::ValueType]))
+    | Nat.succ remaining => (match tree
+      | TypeTrie.empty => (ctor Option.none [Uorc.Core.Types::ValueType])
+      | TypeTrie.leaf leafValue => (ctor Option.none [Uorc.Core.Types::ValueType])
+      | TypeTrie.branch leftTree rightTree => (typeReadTrie remaining (if (Uorc.Core.Store::lowBit key) then rightTree else leftTree) (Uorc.Core.Store::nextKey key)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: typeWriteTrie,
+  parameters: [
+    depth : Nat,
+    tree : TypeTrie,
+    key : UInt64,
+    value : (Option Uorc.Core.Types::ValueType)
+  ],
+  result: TypeTrie,
+  body: (match depth
+    | Nat.zero => (ctor TypeTrie.leaf value)
+    | Nat.succ remaining => (if (Uorc.Core.Store::lowBit key) then (ctor TypeTrie.branch (typeLeft tree) (typeWriteTrie remaining (typeRight tree) (Uorc.Core.Store::nextKey key) value)) else (ctor TypeTrie.branch (typeWriteTrie remaining (typeLeft tree) (Uorc.Core.Store::nextKey key) value) (typeRight tree)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: typeAppend,
+  parameters: [table : TypeTable, value : Uorc.Core.Types::ValueType],
+  result: (Result TypeTable TableError),
+  body: (if ((Uorc.Wire.Domains::wordLast) <=? (project table length)) then (ctor Result.error [TypeTable, TableError] (ctor TableError.addressSpaceExhausted)) else (match (Uorc.Core.Types::wordOfNat (project table length))
+    | Option.none => (ctor Result.error [TypeTable, TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (ctor Result.ok [TypeTable, TableError] (record TypeTable {length := ((project table length) + 1), root := (typeWriteTrie (Uorc.Wire.Domains::wordBits) (project table root) key (ctor Option.some [Uorc.Core.Types::ValueType] value))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: typeAtIndex,
+  parameters: [table : TypeTable, index : Nat],
+  result: (Result Uorc.Core.Types::ValueType TableError),
+  body: (if (index <? (project table length)) then (match (Uorc.Core.Types::wordOfNat index)
+    | Option.none => (ctor Result.error [Uorc.Core.Types::ValueType, TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (match (typeReadTrie (Uorc.Wire.Domains::wordBits) (project table root) key)
+      | Option.none => (ctor Result.error [Uorc.Core.Types::ValueType, TableError] (ctor TableError.releasedCell))
+      | Option.some selected => (ctor Result.ok [Uorc.Core.Types::ValueType, TableError] selected))) else (ctor Result.error [Uorc.Core.Types::ValueType, TableError] (ctor TableError.invalidReference))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: typeByDistance,
+  parameters: [table : TypeTable, distance : Nat],
+  result: (Result Uorc.Core.Types::ValueType TableError),
+  body: (if (distance =? 0) then (ctor Result.error [Uorc.Core.Types::ValueType, TableError] (ctor TableError.invalidReference)) else (if ((project table length) <? distance) then (ctor Result.error [Uorc.Core.Types::ValueType, TableError] (ctor TableError.invalidReference)) else (typeAtIndex table (prim subtract (project table length) distance : Nat)))),
+  axioms: [Quot.sound, propext]
+}
+
+structure{
+  name: Signature,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: parameters, type: TypeTable}, {name: result, type: Uorc.Core.Types::ValueType}]
+}
+
+inductive{
+  name: BlockTrie,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: empty, fields: []},
+    {name: leaf, fields: [(Option Signature)]},
+    {name: branch, fields: [BlockTrie, BlockTrie]}
+  ]
+}
+
+structure{
+  name: BlockTable,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: length, type: Nat}, {name: root, type: BlockTrie}]
+}
+
+definition{
+  name: blockEmpty,
+  parameters: [],
+  result: BlockTable,
+  body: (record BlockTable {length := 0, root := (ctor BlockTrie.empty)})
+}
+
+definition{
+  name: blockLeft,
+  parameters: [tree : BlockTrie],
+  result: BlockTrie,
+  body: (match tree
+    | BlockTrie.empty => (ctor BlockTrie.empty)
+    | BlockTrie.leaf leafValue => (ctor BlockTrie.empty)
+    | BlockTrie.branch leftTree rightTree => leftTree)
+}
+
+definition{
+  name: blockRight,
+  parameters: [tree : BlockTrie],
+  result: BlockTrie,
+  body: (match tree
+    | BlockTrie.empty => (ctor BlockTrie.empty)
+    | BlockTrie.leaf leafValue => (ctor BlockTrie.empty)
+    | BlockTrie.branch leftTree rightTree => rightTree)
+}
+
+definition{
+  name: blockReadTrie,
+  parameters: [depth : Nat, tree : BlockTrie, key : UInt64],
+  result: (Option Signature),
+  body: (match depth
+    | Nat.zero => (match tree
+      | BlockTrie.empty => (ctor Option.none [Signature])
+      | BlockTrie.leaf leafValue => leafValue
+      | BlockTrie.branch leftTree rightTree => (ctor Option.none [Signature]))
+    | Nat.succ remaining => (match tree
+      | BlockTrie.empty => (ctor Option.none [Signature])
+      | BlockTrie.leaf leafValue => (ctor Option.none [Signature])
+      | BlockTrie.branch leftTree rightTree => (blockReadTrie remaining (if (Uorc.Core.Store::lowBit key) then rightTree else leftTree) (Uorc.Core.Store::nextKey key)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: blockWriteTrie,
+  parameters: [depth : Nat, tree : BlockTrie, key : UInt64, value : (Option Signature)],
+  result: BlockTrie,
+  body: (match depth
+    | Nat.zero => (ctor BlockTrie.leaf value)
+    | Nat.succ remaining => (if (Uorc.Core.Store::lowBit key) then (ctor BlockTrie.branch (blockLeft tree) (blockWriteTrie remaining (blockRight tree) (Uorc.Core.Store::nextKey key) value)) else (ctor BlockTrie.branch (blockWriteTrie remaining (blockLeft tree) (Uorc.Core.Store::nextKey key) value) (blockRight tree)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: blockAppend,
+  parameters: [table : BlockTable, value : Signature],
+  result: (Result BlockTable TableError),
+  body: (if ((Uorc.Wire.Domains::wordLast) <=? (project table length)) then (ctor Result.error [BlockTable, TableError] (ctor TableError.addressSpaceExhausted)) else (match (Uorc.Core.Types::wordOfNat (project table length))
+    | Option.none => (ctor Result.error [BlockTable, TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (ctor Result.ok [BlockTable, TableError] (record BlockTable {length := ((project table length) + 1), root := (blockWriteTrie (Uorc.Wire.Domains::wordBits) (project table root) key (ctor Option.some [Signature] value))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: blockAtIndex,
+  parameters: [table : BlockTable, index : Nat],
+  result: (Result Signature TableError),
+  body: (if (index <? (project table length)) then (match (Uorc.Core.Types::wordOfNat index)
+    | Option.none => (ctor Result.error [Signature, TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (match (blockReadTrie (Uorc.Wire.Domains::wordBits) (project table root) key)
+      | Option.none => (ctor Result.error [Signature, TableError] (ctor TableError.releasedCell))
+      | Option.some selected => (ctor Result.ok [Signature, TableError] selected))) else (ctor Result.error [Signature, TableError] (ctor TableError.invalidReference))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: blockByDistance,
+  parameters: [table : BlockTable, distance : Nat],
+  result: (Result Signature TableError),
+  body: (if (distance =? 0) then (ctor Result.error [Signature, TableError] (ctor TableError.invalidReference)) else (if ((project table length) <? distance) then (ctor Result.error [Signature, TableError] (ctor TableError.invalidReference)) else (blockAtIndex table (prim subtract (project table length) distance : Nat)))),
+  axioms: [Quot.sound, propext]
+}
+
+inductive{
+  name: ScheduleTrie,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: empty, fields: []},
+    {name: leaf, fields: [(Option (List (List Nat)))]},
+    {name: branch, fields: [ScheduleTrie, ScheduleTrie]}
+  ]
+}
+
+structure{
+  name: ScheduleTable,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: length, type: Nat}, {name: root, type: ScheduleTrie}]
+}
+
+definition{
+  name: scheduleEmpty,
+  parameters: [],
+  result: ScheduleTable,
+  body: (record ScheduleTable {length := 0, root := (ctor ScheduleTrie.empty)})
+}
+
+definition{
+  name: scheduleLeft,
+  parameters: [tree : ScheduleTrie],
+  result: ScheduleTrie,
+  body: (match tree
+    | ScheduleTrie.empty => (ctor ScheduleTrie.empty)
+    | ScheduleTrie.leaf leafValue => (ctor ScheduleTrie.empty)
+    | ScheduleTrie.branch leftTree rightTree => leftTree)
+}
+
+definition{
+  name: scheduleRight,
+  parameters: [tree : ScheduleTrie],
+  result: ScheduleTrie,
+  body: (match tree
+    | ScheduleTrie.empty => (ctor ScheduleTrie.empty)
+    | ScheduleTrie.leaf leafValue => (ctor ScheduleTrie.empty)
+    | ScheduleTrie.branch leftTree rightTree => rightTree)
+}
+
+definition{
+  name: scheduleReadTrie,
+  parameters: [depth : Nat, tree : ScheduleTrie, key : UInt64],
+  result: (Option (List (List Nat))),
+  body: (match depth
+    | Nat.zero => (match tree
+      | ScheduleTrie.empty => (ctor Option.none [(List (List Nat))])
+      | ScheduleTrie.leaf leafValue => leafValue
+      | ScheduleTrie.branch leftTree rightTree => (ctor Option.none [(List (List Nat))]))
+    | Nat.succ remaining => (match tree
+      | ScheduleTrie.empty => (ctor Option.none [(List (List Nat))])
+      | ScheduleTrie.leaf leafValue => (ctor Option.none [(List (List Nat))])
+      | ScheduleTrie.branch leftTree rightTree => (scheduleReadTrie remaining (if (Uorc.Core.Store::lowBit key) then rightTree else leftTree) (Uorc.Core.Store::nextKey key)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: scheduleWriteTrie,
+  parameters: [depth : Nat, tree : ScheduleTrie, key : UInt64, value : (Option (List (List Nat)))],
+  result: ScheduleTrie,
+  body: (match depth
+    | Nat.zero => (ctor ScheduleTrie.leaf value)
+    | Nat.succ remaining => (if (Uorc.Core.Store::lowBit key) then (ctor ScheduleTrie.branch (scheduleLeft tree) (scheduleWriteTrie remaining (scheduleRight tree) (Uorc.Core.Store::nextKey key) value)) else (ctor ScheduleTrie.branch (scheduleWriteTrie remaining (scheduleLeft tree) (Uorc.Core.Store::nextKey key) value) (scheduleRight tree)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: scheduleAppend,
+  parameters: [table : ScheduleTable, value : (List (List Nat))],
+  result: (Result ScheduleTable TableError),
+  body: (if ((Uorc.Wire.Domains::wordLast) <=? (project table length)) then (ctor Result.error [ScheduleTable, TableError] (ctor TableError.addressSpaceExhausted)) else (match (Uorc.Core.Types::wordOfNat (project table length))
+    | Option.none => (ctor Result.error [ScheduleTable, TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (ctor Result.ok [ScheduleTable, TableError] (record ScheduleTable {length := ((project table length) + 1), root := (scheduleWriteTrie (Uorc.Wire.Domains::wordBits) (project table root) key (ctor Option.some [(List (List Nat))] value))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: scheduleAtIndex,
+  parameters: [table : ScheduleTable, index : Nat],
+  result: (Result (List (List Nat)) TableError),
+  body: (if (index <? (project table length)) then (match (Uorc.Core.Types::wordOfNat index)
+    | Option.none => (ctor Result.error [(List (List Nat)), TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (match (scheduleReadTrie (Uorc.Wire.Domains::wordBits) (project table root) key)
+      | Option.none => (ctor Result.error [(List (List Nat)), TableError] (ctor TableError.releasedCell))
+      | Option.some selected => (ctor Result.ok [(List (List Nat)), TableError] selected))) else (ctor Result.error [(List (List Nat)), TableError] (ctor TableError.invalidReference))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: scheduleByDistance,
+  parameters: [table : ScheduleTable, distance : Nat],
+  result: (Result (List (List Nat)) TableError),
+  body: (if (distance =? 0) then (ctor Result.error [(List (List Nat)), TableError] (ctor TableError.invalidReference)) else (if ((project table length) <? distance) then (ctor Result.error [(List (List Nat)), TableError] (ctor TableError.invalidReference)) else (scheduleAtIndex table (prim subtract (project table length) distance : Nat)))),
+  axioms: [Quot.sound, propext]
+}
+
+inductive{
+  name: BodyTrie,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: empty, fields: []},
+    {name: leaf, fields: [(Option Uorc.Core.Graph::Block)]},
+    {name: branch, fields: [BodyTrie, BodyTrie]}
+  ]
+}
+
+structure{
+  name: BodyTable,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: length, type: Nat}, {name: root, type: BodyTrie}]
+}
+
+definition{
+  name: bodyEmpty,
+  parameters: [],
+  result: BodyTable,
+  body: (record BodyTable {length := 0, root := (ctor BodyTrie.empty)})
+}
+
+definition{
+  name: bodyLeft,
+  parameters: [tree : BodyTrie],
+  result: BodyTrie,
+  body: (match tree
+    | BodyTrie.empty => (ctor BodyTrie.empty)
+    | BodyTrie.leaf leafValue => (ctor BodyTrie.empty)
+    | BodyTrie.branch leftTree rightTree => leftTree)
+}
+
+definition{
+  name: bodyRight,
+  parameters: [tree : BodyTrie],
+  result: BodyTrie,
+  body: (match tree
+    | BodyTrie.empty => (ctor BodyTrie.empty)
+    | BodyTrie.leaf leafValue => (ctor BodyTrie.empty)
+    | BodyTrie.branch leftTree rightTree => rightTree)
+}
+
+definition{
+  name: bodyReadTrie,
+  parameters: [depth : Nat, tree : BodyTrie, key : UInt64],
+  result: (Option Uorc.Core.Graph::Block),
+  body: (match depth
+    | Nat.zero => (match tree
+      | BodyTrie.empty => (ctor Option.none [Uorc.Core.Graph::Block])
+      | BodyTrie.leaf leafValue => leafValue
+      | BodyTrie.branch leftTree rightTree => (ctor Option.none [Uorc.Core.Graph::Block]))
+    | Nat.succ remaining => (match tree
+      | BodyTrie.empty => (ctor Option.none [Uorc.Core.Graph::Block])
+      | BodyTrie.leaf leafValue => (ctor Option.none [Uorc.Core.Graph::Block])
+      | BodyTrie.branch leftTree rightTree => (bodyReadTrie remaining (if (Uorc.Core.Store::lowBit key) then rightTree else leftTree) (Uorc.Core.Store::nextKey key)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: bodyWriteTrie,
+  parameters: [depth : Nat, tree : BodyTrie, key : UInt64, value : (Option Uorc.Core.Graph::Block)],
+  result: BodyTrie,
+  body: (match depth
+    | Nat.zero => (ctor BodyTrie.leaf value)
+    | Nat.succ remaining => (if (Uorc.Core.Store::lowBit key) then (ctor BodyTrie.branch (bodyLeft tree) (bodyWriteTrie remaining (bodyRight tree) (Uorc.Core.Store::nextKey key) value)) else (ctor BodyTrie.branch (bodyWriteTrie remaining (bodyLeft tree) (Uorc.Core.Store::nextKey key) value) (bodyRight tree)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: depth
+}
+
+definition{
+  name: bodyAppend,
+  parameters: [table : BodyTable, value : Uorc.Core.Graph::Block],
+  result: (Result BodyTable TableError),
+  body: (if ((Uorc.Wire.Domains::wordLast) <=? (project table length)) then (ctor Result.error [BodyTable, TableError] (ctor TableError.addressSpaceExhausted)) else (match (Uorc.Core.Types::wordOfNat (project table length))
+    | Option.none => (ctor Result.error [BodyTable, TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (ctor Result.ok [BodyTable, TableError] (record BodyTable {length := ((project table length) + 1), root := (bodyWriteTrie (Uorc.Wire.Domains::wordBits) (project table root) key (ctor Option.some [Uorc.Core.Graph::Block] value))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: bodyAtIndex,
+  parameters: [table : BodyTable, index : Nat],
+  result: (Result Uorc.Core.Graph::Block TableError),
+  body: (if (index <? (project table length)) then (match (Uorc.Core.Types::wordOfNat index)
+    | Option.none => (ctor Result.error [Uorc.Core.Graph::Block, TableError] (ctor TableError.addressSpaceExhausted))
+    | Option.some key => (match (bodyReadTrie (Uorc.Wire.Domains::wordBits) (project table root) key)
+      | Option.none => (ctor Result.error [Uorc.Core.Graph::Block, TableError] (ctor TableError.releasedCell))
+      | Option.some selected => (ctor Result.ok [Uorc.Core.Graph::Block, TableError] selected))) else (ctor Result.error [Uorc.Core.Graph::Block, TableError] (ctor TableError.invalidReference))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: bodyByDistance,
+  parameters: [table : BodyTable, distance : Nat],
+  result: (Result Uorc.Core.Graph::Block TableError),
+  body: (if (distance =? 0) then (ctor Result.error [Uorc.Core.Graph::Block, TableError] (ctor TableError.invalidReference)) else (if ((project table length) <? distance) then (ctor Result.error [Uorc.Core.Graph::Block, TableError] (ctor TableError.invalidReference)) else (bodyAtIndex table (prim subtract (project table length) distance : Nat)))),
+  axioms: [Quot.sound, propext]
+}
+
+inductive{
+  name: Mode,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: blocks, fields: []},
+    {name: parameters, fields: []},
+    {name: instructions, fields: []},
+    {name: checking, fields: []},
+    {name: returnValue, fields: []},
+    {name: lifetimeInit, fields: []},
+    {name: lifetime, fields: []},
+    {name: lifetimeCommit, fields: []},
+    {name: bodyCommit, fields: []},
+    {name: commitBlock, fields: []},
+    {name: entry, fields: []}
+  ]
+}
+
+inductive{
+  name: Task,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: expectLocal, fields: [Nat, Uorc.Core.Types::ValueType]},
+    {name: bindLocal, fields: [Nat]},
+    {name: expectBoundLocal, fields: [Nat]},
+    {name: lookupBlock, fields: [Nat]},
+    {name: expectResult, fields: [Uorc.Core.Types::ValueType]},
+    {name: expectBoundResult, fields: []},
+    {name: bindResult, fields: []},
+    {name: prefix, fields: [Uorc.Core.Types::ValueType]},
+    {name: boundPrefix, fields: []},
+    {name: arguments, fields: [(List Nat)]},
+    {name: endSignature, fields: []},
+    {name: output, fields: [Uorc.Core.Types::ValueType]},
+    {name: outputBound, fields: []},
+    {name: validRope, fields: [Uorc.Core.Bytes::Rope]}
+  ]
+}
+
+structure{
+  name: CheckedGraph,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: graph, type: Uorc.Core.Graph::Graph},
+    {name: schedules, type: ScheduleTable},
+    {name: bodies, type: BodyTable},
+    {name: blocksValidated, type: Nat},
+    {name: validationEvents, type: Nat},
+    {name: slotVisits, type: Nat},
+    {name: logicalWork, type: Nat}
+  ]
+}
+
+structure{
+  name: Cursor,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: graph, type: Uorc.Core.Graph::Graph},
+    {name: mode, type: Mode},
+    {name: remainingBlocks, type: (List Uorc.Core.Graph::Block)},
+    {name: currentBlock, type: (Option Uorc.Core.Graph::Block)},
+    {name: remainingParameters, type: (List Uorc.Core.Types::ValueType)},
+    {name: remainingInstructions, type: (List Uorc.Core.Graph::Instruction)},
+    {name: types, type: TypeTable},
+    {name: blocks, type: BlockTable},
+    {name: signatureTypes, type: TypeTable},
+    {name: tasks, type: (List Task)},
+    {name: boundType, type: (Option Uorc.Core.Types::ValueType)},
+    {name: activeSignature, type: (Option Signature)},
+    {name: signatureIndex, type: Nat},
+    {name: parameterCount, type: Nat},
+    {name: instructionCount, type: Nat},
+    {name: schedules, type: ScheduleTable},
+    {name: bodies, type: BodyTable},
+    {name: lifetimeCursor, type: (Option Uorc.Core.Lifetime::Cursor)},
+    {name: pendingSchedule, type: (Option (List (List Nat)))},
+    {name: eventCredit, type: Nat},
+    {name: logicalWork, type: Nat},
+    {name: blocksValidated, type: Nat},
+    {name: validationEvents, type: Nat},
+    {name: slotVisits, type: Nat}
+  ]
+}
+
+inductive{
+  name: Step,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: pending, fields: [Cursor]},
+    {name: validated, fields: [CheckedGraph]},
+    {name: rejected, fields: [Uorc.Core.Types::StaticError, Nat, Nat]},
+    {name: tableFailure, fields: [TableError, Nat, Nat]}
+  ]
+}
+
+definition{
+  name: start,
+  parameters: [graph : Uorc.Core.Graph::Graph],
+  result: Cursor,
+  body: (record Cursor {graph := graph, mode := (ctor Mode.blocks), remainingBlocks := (project graph blocks), currentBlock := (ctor Option.none [Uorc.Core.Graph::Block]), remainingParameters := (nil Uorc.Core.Types::ValueType), remainingInstructions := (nil Uorc.Core.Graph::Instruction), types := (typeEmpty), blocks := (blockEmpty), signatureTypes := (typeEmpty), tasks := (nil Task), boundType := (ctor Option.none [Uorc.Core.Types::ValueType]), activeSignature := (ctor Option.none [Signature]), signatureIndex := 0, parameterCount := 0, instructionCount := 0, schedules := (scheduleEmpty), bodies := (bodyEmpty), lifetimeCursor := (ctor Option.none [Uorc.Core.Lifetime::Cursor]), pendingSchedule := (ctor Option.none [(List (List Nat))]), eventCredit := 0, logicalWork := 0, blocksValidated := 0, validationEvents := 0, slotVisits := 0})
+}
+
+definition{
+  name: eventWork,
+  parameters: [cursor : Cursor],
+  result: Nat,
+  body: (match (project cursor mode)
+    | Mode.blocks => 1
+    | Mode.parameters => (match (project cursor remainingParameters)
+      | List.nil => 1
+      | List.cons parameter remaining => 129)
+    | Mode.instructions => 1
+    | Mode.checking => (match (project cursor tasks)
+      | List.nil => 1
+      | List.cons nextTask otherTasks => (match nextTask
+        | Task.expectLocal taskOperand0 taskOperand1 => 129
+        | Task.bindLocal taskOperand0 => 129
+        | Task.expectBoundLocal taskOperand0 => 129
+        | Task.lookupBlock taskOperand0 => 129
+        | Task.expectResult taskOperand0 => 1
+        | Task.expectBoundResult => 1
+        | Task.bindResult => 1
+        | Task.prefix taskOperand0 => 129
+        | Task.boundPrefix => 129
+        | Task.arguments taskOperand0 => (match taskOperand0
+          | List.nil => 1
+          | List.cons reference remainingArguments => 129)
+        | Task.endSignature => 1
+        | Task.output taskOperand0 => 129
+        | Task.outputBound => 129
+        | Task.validRope taskOperand0 => 1))
+    | Mode.returnValue => 129
+    | Mode.lifetimeInit => 1
+    | Mode.lifetime => (match (project cursor lifetimeCursor)
+      | Option.none => 1
+      | Option.some lifetimeValue => (Uorc.Core.Lifetime::eventWork lifetimeValue))
+    | Mode.lifetimeCommit => 129
+    | Mode.bodyCommit => 129
+    | Mode.commitBlock => 129
+    | Mode.entry => 129)
+}
+
+definition{
+  name: resourceProfile,
+  parameters: [],
+  result: String,
+  body: "uorc/archive-format/2/machine-profile/1: fixed64 typed validation tables; per-event credits; exact lifetime-work partitions"
+}
+
+definition{
+  name: instructionTasks,
+  parameters: [instruction : Uorc.Core.Graph::Instruction],
+  result: (List Task),
+  body: (match instruction
+    | Uorc.Core.Graph::Instruction.naturalConstant operand0 => (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))
+    | Uorc.Core.Graph::Instruction.byteConstant operand0 => (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.byte)) (nil Task))
+    | Uorc.Core.Graph::Instruction.predicateConstant operand0 => (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))
+    | Uorc.Core.Graph::Instruction.sequenceConstant operand0 => (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task))
+    | Uorc.Core.Graph::Instruction.naturalAdd operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalSubtract operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalMultiply operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalDivide operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalRemainder operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalAnd operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalOr operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalXor operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalNot operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.naturalShiftLeft operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalShiftRight operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalEqual operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalLess operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.byteEqual operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.byteLess operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.naturalToByte operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.byte)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.byteToNatural operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.predicateNot operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.predicate)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.predicateAnd operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.predicate)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.predicate)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.predicateOr operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.predicate)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.predicate)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.sequenceLength operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.sequence)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.natural)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.sequenceIndex operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.sequence)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.byte)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.sequenceSlice operand0 operand1 operand2 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.sequence)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand2 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task)))))
+    | Uorc.Core.Graph::Instruction.sequenceConcat operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.sequence)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.sequence)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.sequenceEqual operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.sequence)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.sequence)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.predicate)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.singletonSequence operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.basisGet operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.storeNew operand0 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.store)) (nil Task)))
+    | Uorc.Core.Graph::Instruction.storeRead operand0 operand1 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.store)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.byte)) (nil Task))))
+    | Uorc.Core.Graph::Instruction.storeWrite operand0 operand1 operand2 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.store)) (cons (ctor Task.expectLocal operand1 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.expectLocal operand2 (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.store)) (nil Task)))))
+    | Uorc.Core.Graph::Instruction.choose operand0 operand1 operand2 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.predicate)) (cons (ctor Task.bindLocal operand1) (cons (ctor Task.expectBoundLocal operand2) (cons (ctor Task.outputBound) (nil Task)))))
+    | Uorc.Core.Graph::Instruction.apply operand0 operand1 => (cons (ctor Task.lookupBlock operand0) (cons (ctor Task.bindResult) (cons (ctor Task.arguments operand1) (cons (ctor Task.endSignature) (cons (ctor Task.outputBound) (nil Task))))))
+    | Uorc.Core.Graph::Instruction.tabulate operand0 operand1 operand2 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.lookupBlock operand1) (cons (ctor Task.expectResult (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.prefix (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.arguments operand2) (cons (ctor Task.endSignature) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task))))))))
+    | Uorc.Core.Graph::Instruction.fold operand0 operand1 operand2 operand3 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.bindLocal operand1) (cons (ctor Task.lookupBlock operand2) (cons (ctor Task.expectBoundResult) (cons (ctor Task.prefix (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.boundPrefix) (cons (ctor Task.arguments operand3) (cons (ctor Task.endSignature) (cons (ctor Task.outputBound) (nil Task))))))))))
+    | Uorc.Core.Graph::Instruction.scan operand0 operand1 operand2 operand3 operand4 operand5 => (cons (ctor Task.expectLocal operand0 (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.bindLocal operand1) (cons (ctor Task.lookupBlock operand2) (cons (ctor Task.expectResult (ctor Uorc.Core.Types::ValueType.byte)) (cons (ctor Task.prefix (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.boundPrefix) (cons (ctor Task.arguments operand3) (cons (ctor Task.endSignature) (cons (ctor Task.lookupBlock operand4) (cons (ctor Task.expectBoundResult) (cons (ctor Task.prefix (ctor Uorc.Core.Types::ValueType.natural)) (cons (ctor Task.boundPrefix) (cons (ctor Task.arguments operand5) (cons (ctor Task.endSignature) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task))))))))))))))))
+    | Uorc.Core.Graph::Instruction.sequenceRopeConstant operand0 => (cons (ctor Task.validRope operand0) (cons (ctor Task.output (ctor Uorc.Core.Types::ValueType.sequence)) (nil Task))))
+}
+
+definition{
+  name: checkingStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor tasks)
+    | List.nil => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.instructions), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+    | List.cons task restTasks => (match task
+      | Task.expectLocal distance expected => (match (typeByDistance (project cursor types) distance)
+        | Result.error tableError => (match tableError
+          | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+        | Result.ok actualType => (if (Uorc.Core.Types::sameType actualType expected) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))))
+      | Task.bindLocal distance => (match (typeByDistance (project cursor types) distance)
+        | Result.error tableError => (match tableError
+          | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+        | Result.ok actualType => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (ctor Option.some [Uorc.Core.Types::ValueType] actualType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})))
+      | Task.expectBoundLocal distance => (match (project cursor boundType)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some bound => (match (typeByDistance (project cursor types) distance)
+          | Result.error tableError => (match tableError
+            | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+            | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+            | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+          | Result.ok actualType => (if (Uorc.Core.Types::sameType actualType bound) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))))
+      | Task.lookupBlock distance => (match (blockByDistance (project cursor blocks) distance)
+        | Result.error tableError => (match tableError
+          | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+        | Result.ok signature => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (ctor Option.some [Signature] signature), signatureIndex := 0, parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})))
+      | Task.expectResult expected => (match (project cursor activeSignature)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some signature => (if (Uorc.Core.Types::sameType (project signature result) expected) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))))
+      | Task.expectBoundResult => (match (project cursor boundType)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some bound => (match (project cursor activeSignature)
+          | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+          | Option.some signature => (if (Uorc.Core.Types::sameType (project signature result) bound) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0)))))
+      | Task.bindResult => (match (project cursor activeSignature)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some signature => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (ctor Option.some [Uorc.Core.Types::ValueType] (project signature result)), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})))
+      | Task.prefix expected => (match (project cursor activeSignature)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some signature => (match (typeAtIndex (project signature parameters) (project cursor signatureIndex))
+          | Result.error parameterError => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.arityMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | Result.ok parameterType => (if (Uorc.Core.Types::sameType parameterType expected) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := ((project cursor signatureIndex) + 1), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))))
+      | Task.boundPrefix => (match (project cursor boundType)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some bound => (match (project cursor activeSignature)
+          | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+          | Option.some signature => (match (typeAtIndex (project signature parameters) (project cursor signatureIndex))
+            | Result.error parameterError => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.arityMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+            | Result.ok parameterType => (if (Uorc.Core.Types::sameType parameterType bound) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := ((project cursor signatureIndex) + 1), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))))))
+      | Task.arguments references => (match references
+        | List.nil => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+        | List.cons reference remainingArguments => (match (typeByDistance (project cursor types) reference)
+          | Result.error tableError => (match tableError
+            | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+            | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+            | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+          | Result.ok actualType => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (cons (ctor Task.prefix actualType) (cons (ctor Task.arguments remainingArguments) restTasks)), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))}))))
+      | Task.endSignature => (match (project cursor activeSignature)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some signature => (if ((project cursor signatureIndex) =? (project (project signature parameters) length)) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.arityMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))))
+      | Task.output outputType => (match (typeAppend (project cursor types) outputType)
+        | Result.error tableError => (match tableError
+          | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+          | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+        | Result.ok nextTypes => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := nextTypes, blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})))
+      | Task.outputBound => (match (project cursor boundType)
+        | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.typeMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Option.some bound => (match (typeAppend (project cursor types) bound)
+          | Result.error tableError => (match tableError
+            | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+            | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+            | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+          | Result.ok nextTypes => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := nextTypes, blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))}))))
+      | Task.validRope rope => (match (Uorc.Core.Bytes::checkNode rope)
+        | Uorc.Core.Bytes::NodeStatus.valid => (match rope
+          | Uorc.Core.Bytes::Rope.empty => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+          | Uorc.Core.Bytes::Rope.leaf chunk => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+          | Uorc.Core.Bytes::Rope.view backing viewOffset viewLength => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := restTasks, boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+          | Uorc.Core.Bytes::Rope.branch cachedLength cachedHeight leftTree rightTree => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (cons (ctor Task.validRope leftTree) (cons (ctor Task.validRope rightTree) restTasks)), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})))
+        | Uorc.Core.Bytes::NodeStatus.invalid => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidSequenceRope) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+        | Uorc.Core.Bytes::NodeStatus.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) (project cursor slotVisits))))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: blocksStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor remainingBlocks)
+    | List.nil => (if ((project (project cursor blocks) length) =? 0) then (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.emptyGraph) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0)) else (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.entry), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})))
+    | List.cons block remainingBlocks => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.parameters), remainingBlocks := remainingBlocks, currentBlock := (ctor Option.some [Uorc.Core.Graph::Block] block), remainingParameters := (project block parameters), remainingInstructions := (project block instructions), types := (typeEmpty), blocks := (project cursor blocks), signatureTypes := (typeEmpty), tasks := (nil Task), boundType := (ctor Option.none [Uorc.Core.Types::ValueType]), activeSignature := (ctor Option.none [Signature]), signatureIndex := 0, parameterCount := 0, instructionCount := 0, schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (ctor Option.none [Uorc.Core.Lifetime::Cursor]), pendingSchedule := (ctor Option.none [(List (List Nat))]), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})))
+}
+
+definition{
+  name: parametersStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor remainingParameters)
+    | List.nil => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.instructions), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor types), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project (project cursor types) length), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+    | List.cons parameter remainingParameters => (match (typeAppend (project cursor types) parameter)
+      | Result.error tableError => (match tableError
+        | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+      | Result.ok nextTypes => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := remainingParameters, remainingInstructions := (project cursor remainingInstructions), types := nextTypes, blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: instructionsStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor remainingInstructions)
+    | List.nil => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.returnValue), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+    | List.cons instruction remainingInstructions => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.checking), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := remainingInstructions, types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (instructionTasks instruction), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := ((project cursor instructionCount) + 1), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})))
+}
+
+definition{
+  name: returnStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor currentBlock)
+    | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+    | Option.some block => (match (typeByDistance (project cursor types) (project block returnDistance))
+      | Result.error tableError => (match tableError
+        | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidLocalReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+      | Result.ok returnedType => (if (Uorc.Core.Types::sameType returnedType (project block result)) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.lifetimeInit), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: lifetimeInitStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor currentBlock)
+    | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+    | Option.some block => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.lifetime), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (ctor Option.some [Uorc.Core.Lifetime::Cursor] (Uorc.Core.Lifetime::startKnown block (project cursor parameterCount) (project cursor instructionCount))), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)})))
+}
+
+definition{
+  name: lifetimeStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor lifetimeCursor)
+    | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+    | Option.some lifetimeValue => (match (Uorc.Core.Lifetime::step lifetimeValue)
+      | Result.error lifetimeError => (ctor Step.rejected lifetimeError ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+      | Result.ok event => (match event
+        | Uorc.Core.Lifetime::CursorEvent.advanced nextLifetime => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (ctor Option.some [Uorc.Core.Lifetime::Cursor] nextLifetime), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))
+        | Uorc.Core.Lifetime::CursorEvent.complete schedule => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.lifetimeCommit), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (ctor Option.none [Uorc.Core.Lifetime::Cursor]), pendingSchedule := (ctor Option.some [(List (List Nat))] schedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + 0)}))))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: lifetimeCommitStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor pendingSchedule)
+    | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+    | Option.some schedule => (match (scheduleAppend (project cursor schedules) schedule)
+      | Result.error tableError => (match tableError
+        | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+      | Result.ok nextSchedules => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.bodyCommit), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := nextSchedules, bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (ctor Option.none [(List (List Nat))]), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: bodyCommitStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor currentBlock)
+    | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+    | Option.some block => (match (bodyAppend (project cursor bodies) block)
+      | Result.error tableError => (match tableError
+        | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+      | Result.ok nextBodies => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.commitBlock), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := nextBodies, lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: commitStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor currentBlock)
+    | Option.none => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.returnMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + 0))
+    | Option.some block => (match (blockAppend (project cursor blocks) (record Signature {parameters := (project cursor signatureTypes), result := (project block result)}))
+      | Result.error tableError => (match tableError
+        | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+        | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+      | Result.ok nextBlocks => (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (ctor Mode.blocks), remainingBlocks := (project cursor remainingBlocks), currentBlock := (ctor Option.none [Uorc.Core.Graph::Block]), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := nextBlocks, signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := 0, logicalWork := ((project cursor logicalWork) + (eventWork cursor)), blocksValidated := ((project cursor blocksValidated) + 1), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))})))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: entryStep,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (blockAtIndex (project cursor blocks) (project (project cursor graph) entry))
+    | Result.error tableError => (match tableError
+      | TableError.invalidReference => (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.invalidBlockReference) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+      | TableError.releasedCell => (ctor Step.tableFailure (ctor TableError.releasedCell) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)))
+      | TableError.addressSpaceExhausted => (ctor Step.tableFailure (ctor TableError.addressSpaceExhausted) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))
+    | Result.ok signature => (if (((project (project signature parameters) length) =? 0) && (Uorc.Core.Types::sameType (project signature result) (ctor Uorc.Core.Types::ValueType.sequence))) then (ctor Step.validated (record CheckedGraph {graph := (project cursor graph), schedules := (project cursor schedules), bodies := (project cursor bodies), blocksValidated := (project cursor blocksValidated), validationEvents := ((project cursor validationEvents) + 1), slotVisits := ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits)), logicalWork := ((project cursor logicalWork) + (eventWork cursor))})) else (ctor Step.rejected (ctor Uorc.Core.Types::StaticError.entrySignatureMismatch) ((project cursor validationEvents) + 1) ((project cursor slotVisits) + (Uorc.Wire.Domains::wordBits))))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: step,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor mode)
+    | Mode.blocks => (blocksStep cursor)
+    | Mode.parameters => (parametersStep cursor)
+    | Mode.instructions => (instructionsStep cursor)
+    | Mode.checking => (checkingStep cursor)
+    | Mode.returnValue => (returnStep cursor)
+    | Mode.lifetimeInit => (lifetimeInitStep cursor)
+    | Mode.lifetime => (lifetimeStep cursor)
+    | Mode.lifetimeCommit => (lifetimeCommitStep cursor)
+    | Mode.bodyCommit => (bodyCommitStep cursor)
+    | Mode.commitBlock => (commitStep cursor)
+    | Mode.entry => (entryStep cursor)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: run,
+  parameters: [fuel : Nat, state : Step],
+  result: Step,
+  body: (match fuel
+    | Nat.zero => state
+    | Nat.succ restFuel => match{
+      branches: [
+        {body: (run restFuel (step cursor)), binders: [cursor], constructor: Step.pending},
+        {
+          body: (ctor Step.validated var{name: checked}),
+          binders: [checked],
+          constructor: Step.validated
+        },
+        {
+          body: (ctor Step.rejected error events visits),
+          binders: [error, events, visits],
+          constructor: Step.rejected
+        },
+        {
+          body: (ctor Step.tableFailure error events visits),
+          binders: [error, events, visits],
+          constructor: Step.tableFailure
+        }
+      ],
+      scrutinee: state
+    }),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: tick,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (if (((project cursor eventCredit) + 1) <? (eventWork cursor)) then (ctor Step.pending (record Cursor {graph := (project cursor graph), mode := (project cursor mode), remainingBlocks := (project cursor remainingBlocks), currentBlock := (project cursor currentBlock), remainingParameters := (project cursor remainingParameters), remainingInstructions := (project cursor remainingInstructions), types := (project cursor types), blocks := (project cursor blocks), signatureTypes := (project cursor signatureTypes), tasks := (project cursor tasks), boundType := (project cursor boundType), activeSignature := (project cursor activeSignature), signatureIndex := (project cursor signatureIndex), parameterCount := (project cursor parameterCount), instructionCount := (project cursor instructionCount), schedules := (project cursor schedules), bodies := (project cursor bodies), lifetimeCursor := (project cursor lifetimeCursor), pendingSchedule := (project cursor pendingSchedule), eventCredit := ((project cursor eventCredit) + 1), logicalWork := (project cursor logicalWork), blocksValidated := (project cursor blocksValidated), validationEvents := (project cursor validationEvents), slotVisits := (project cursor slotVisits)})) else (step cursor)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: runWork,
+  parameters: [work : Nat, state : Step],
+  result: Step,
+  body: (match work
+    | Nat.zero => state
+    | Nat.succ remainingWork => match{
+      branches: [
+        {body: (runWork remainingWork (tick cursor)), binders: [cursor], constructor: Step.pending},
+        {
+          body: (ctor Step.validated var{name: checked}),
+          binders: [checked],
+          constructor: Step.validated
+        },
+        {
+          body: (ctor Step.rejected error events visits),
+          binders: [error, events, visits],
+          constructor: Step.rejected
+        },
+        {
+          body: (ctor Step.tableFailure error events visits),
+          binders: [error, events, visits],
+          constructor: Step.tableFailure
+        }
+      ],
+      scrutinee: state
+    }),
+  axioms: [Quot.sound, propext],
+  recursive_argument: work
+}
+
+definition{
+  name: workPrefix,
+  parameters: [cursor : Cursor],
+  result: Nat,
+  body: ((project cursor logicalWork) + (project cursor eventCredit))
+}
+
+definition{
+  name: scheduleAt,
+  parameters: [checked : CheckedGraph, index : Nat],
+  result: (Result (List (List Nat)) TableError),
+  body: (scheduleAtIndex (project var{name: checked} schedules) index),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: bodyAt,
+  parameters: [checked : CheckedGraph, index : Nat],
+  result: (Result Uorc.Core.Graph::Block TableError),
+  body: (bodyAtIndex (project var{name: checked} bodies) index),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: accepted,
+  parameters: [state : Step],
+  result: Bool,
+  body: match{
+    branches: [
+      {body: false, binders: [cursor], constructor: Step.pending},
+      {body: true, binders: [checked], constructor: Step.validated},
+      {body: false, binders: [error, events, visits], constructor: Step.rejected},
+      {body: false, binders: [error, events, visits], constructor: Step.tableFailure}
+    ],
+    scrutinee: state
+  }
+}
+
+theorem{
+  name: literal_graph_checked_incrementally,
+  parameters: [],
+  statement: ((accepted (run 500 (ctor Step.pending (start (Uorc.Core.Graph::literalGraph 0x00ff))))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: zero_validation_effort_never_accepts,
+  parameters: [],
+  statement: ((accepted (run 0 (ctor Step.pending (start (Uorc.Core.Graph::literalGraph 0x00ff))))) = false),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: empty_graph_rejected,
+  parameters: [],
+  statement: ((accepted (run 500 (ctor Step.pending (start (record Uorc.Core.Graph::Graph {blocks := (nil Uorc.Core.Graph::Block), entry := 0}))))) = false),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

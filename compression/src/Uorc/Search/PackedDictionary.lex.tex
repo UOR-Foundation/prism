@@ -1,0 +1,154 @@
+\begin{lexlean}{Uorc.Search.PackedDictionary}
+\importmodule{Uorc.Wire.Domains}
+\importmodule{Uorc.Core.Graph}
+\importmodule{Uorc.Core.Types}
+\importmodule{Uorc.Core.Bytes}
+\title{Parameters}
+\begin{semanticmodule}
+definition{
+  name: indexFold,
+  parameters: [],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.sequence) (nil Uorc.Core.Types::ValueType))))), result := (ctor Uorc.Core.Types::ValueType.natural), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (let slotE : Nat := (slotD + 1); (let slotF : Nat := (slotE + 1); (let slotG : Nat := (slotF + 1); (let slotH : Nat := (slotG + 1); (let slotI : Nat := (slotH + 1); (let slotJ : Nat := (slotI + 1); (let slotK : Nat := (slotJ + 1); (let slotL : Nat := (slotK + 1); (let slotM : Nat := (slotL + 1); (let slotN : Nat := (slotM + 1); (let slotO : Nat := (slotN + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract slotE slotC : Nat) (prim subtract slotE slotA : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract slotG slotE : Nat) (prim subtract slotG slotF : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalRemainder (prim subtract slotH slotE : Nat) (prim subtract slotH slotF : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract slotI slotD : Nat) (prim subtract slotI slotG : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract slotJ slotI : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract slotK slotJ : Nat) (prim subtract slotK slotH : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract slotM slotK : Nat) (prim subtract slotM slotL : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract slotN slotM : Nat) (prim subtract slotN slotA : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract slotO slotB : Nat) (prim subtract slotO slotN : Nat)) (nil Uorc.Core.Graph::Instruction))))))))))))))))))))))))))), returnDistance := 1})
+}
+
+definition{
+  name: lookupBlock,
+  parameters: [
+    width : UInt64,
+    bits : UInt64,
+    codes : Uorc.Core.Bytes::Rope,
+    dictionary : Uorc.Core.Bytes::Rope
+  ],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType)), result := (ctor Uorc.Core.Types::ValueType.byte), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (let slotE : Nat := (slotD + 1); (let slotF : Nat := (slotE + 1); (let slotG : Nat := (slotF + 1); (let slotH : Nat := (slotG + 1); (let slotI : Nat := (slotH + 1); (let slotJ : Nat := (slotI + 1); (let slotK : Nat := (slotJ + 1); (let slotL : Nat := (slotK + 1); (let slotM : Nat := (slotL + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant width) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant bits) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract slotD slotA : Nat) (prim subtract slotD slotB : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalRemainder (prim subtract slotE slotA : Nat) (prim subtract slotE slotB : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalMultiply (prim subtract slotF slotD : Nat) (prim subtract slotF slotC : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant codes) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant dictionary) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.fold (prim subtract slotJ slotC : Nat) (prim subtract slotJ slotI : Nat) 1 (cons (prim subtract slotJ slotF : Nat) (cons (prim subtract slotJ slotG : Nat) (nil Nat)))) (cons (ctor Uorc.Core.Graph::Instruction.naturalMultiply (prim subtract slotK slotJ : Nat) (prim subtract slotK slotB : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract slotL slotK : Nat) (prim subtract slotL slotE : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract slotM slotH : Nat) (prim subtract slotM slotL : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))))))))))))))))))), returnDistance := 1})
+}
+
+definition{
+  name: foldProgram,
+  parameters: [
+    count : UInt64,
+    width : UInt64,
+    bits : UInt64,
+    codes : Uorc.Core.Bytes::Rope,
+    dictionary : Uorc.Core.Bytes::Rope,
+    tail : Uorc.Core.Bytes::Rope
+  ],
+  result: Uorc.Core.Graph::Graph,
+  body: (record Uorc.Core.Graph::Graph {blocks := (cons (indexFold) (cons (lookupBlock width bits codes dictionary) (cons (record Uorc.Core.Graph::Block {parameters := (nil Uorc.Core.Types::ValueType), result := (ctor Uorc.Core.Types::ValueType.sequence), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant count) (cons (ctor Uorc.Core.Graph::Instruction.tabulate (prim subtract slotB slotA : Nat) 1 (nil Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant tail) (cons (ctor Uorc.Core.Graph::Instruction.sequenceConcat (prim subtract slotD slotB : Nat) (prim subtract slotD slotC : Nat)) (nil Uorc.Core.Graph::Instruction))))))))), returnDistance := 1}) (nil Uorc.Core.Graph::Block)))), entry := 2})
+}
+
+definition{
+  name: zeroBitLookup,
+  parameters: [width : UInt64, dictionary : Uorc.Core.Bytes::Rope],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType)), result := (ctor Uorc.Core.Types::ValueType.byte), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (let slotE : Nat := (slotD + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant width) (cons (ctor Uorc.Core.Graph::Instruction.naturalRemainder (prim subtract slotC slotA : Nat) (prim subtract slotC slotB : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant dictionary) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract slotE slotD : Nat) (prim subtract slotE slotC : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))), returnDistance := 1})
+}
+
+definition{
+  name: zeroBitProgram,
+  parameters: [
+    count : UInt64,
+    width : UInt64,
+    dictionary : Uorc.Core.Bytes::Rope,
+    tail : Uorc.Core.Bytes::Rope
+  ],
+  result: Uorc.Core.Graph::Graph,
+  body: (record Uorc.Core.Graph::Graph {blocks := (cons (zeroBitLookup width dictionary) (cons (record Uorc.Core.Graph::Block {parameters := (nil Uorc.Core.Types::ValueType), result := (ctor Uorc.Core.Types::ValueType.sequence), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant count) (cons (ctor Uorc.Core.Graph::Instruction.tabulate (prim subtract slotB slotA : Nat) 1 (nil Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant tail) (cons (ctor Uorc.Core.Graph::Instruction.sequenceConcat (prim subtract slotD slotB : Nat) (prim subtract slotD slotC : Nat)) (nil Uorc.Core.Graph::Instruction))))))))), returnDistance := 1}) (nil Uorc.Core.Graph::Block))), entry := 1})
+}
+
+definition{
+  name: program,
+  parameters: [
+    count : UInt64,
+    width : UInt64,
+    bits : UInt64,
+    codes : Uorc.Core.Bytes::Rope,
+    dictionary : Uorc.Core.Bytes::Rope,
+    tail : Uorc.Core.Bytes::Rope
+  ],
+  result: Uorc.Core.Graph::Graph,
+  body: (if (prim equal bits (0 : UInt64) : Bool) then (zeroBitProgram count width dictionary tail) else (foldProgram count width bits codes dictionary tail))
+}
+
+definition{
+  name: indexBitsAux,
+  parameters: [fuel : Nat, maximumCode : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => 0
+    | Nat.succ remaining => (if (maximumCode =? 0) then 0 else (1 + (indexBitsAux remaining (prim quotient maximumCode (Uorc.Wire.Domains::radix) 0 : Nat))))),
+  recursive_argument: fuel
+}
+
+definition{
+  name: indexBits,
+  parameters: [maximumCode : Nat],
+  result: Nat,
+  body: (indexBitsAux maximumCode maximumCode)
+}
+
+theorem{
+  name: alphabet_1_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 0) = 0),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_2_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 1) = 1),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_3_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 2) = 2),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_127_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 126) = 7),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_128_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 127) = 7),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_129_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 128) = 8),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_256_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 255) = 8),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_257_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 256) = 9),
+  proof: reflexivity{}
+}
+
+theorem{
+  name: alphabet_65537_has_exact_index_width,
+  parameters: [],
+  statement: ((indexBits 65536) = 17),
+  proof: reflexivity{}
+}
+\end{semanticmodule}
+\end{lexlean}
