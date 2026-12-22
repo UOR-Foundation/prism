@@ -33,6 +33,8 @@ The tags are kept out of this repository's own tag namespace on purpose.
 `v0.1.0` to `v0.4.0` already name Prism releases here, and a pushed `v*` tag
 starts the Prism release workflow. Restore them into a separate repository, as
 below.
+Releases cut from this repository use `uorc-v<version>` tags instead; see
+[`compression/RELEASING.md`](../compression/RELEASING.md).
 
 Issues, pull request discussion, releases and their assets, and workflow runs
 are not Git objects and are not in the bundle. They stay readable in the source
