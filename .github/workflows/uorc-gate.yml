@@ -1,0 +1,269 @@
+# The acceptance gate of the UORC component under compression/.
+#
+# compression/ was UOR-Foundation/compression. Its gate is `just vv`, run in
+# the SDK image its prismpm.lock pins, split into the same legs as the
+# workflow it came from (compression/.github/workflows/bootstrap.yml, which is
+# kept as a gate input but does not run here), plus the browser client's
+# acceptance (compression/.github/workflows/pages-client.yml).
+#
+# Started by hand only. It has no pull-request, push or schedule trigger, so
+# nothing in this repository starts it as a side effect. It gates the commit
+# it is dispatched on (`gh workflow run uorc-gate.yml --ref <branch or tag>`),
+# so the gated tree and the workflow definition are the same commit, and the
+# run takes no commit from an input.
+#
+# The component's scripts take the Git top level as the project root. Each job
+# therefore stands compression/ up as its own tree: one parentless commit
+# whose root tree is exactly the Git tree object of compression/ at the gated
+# commit. The job checks that equality before anything runs.
+#
+# uorc-release.yml refuses to publish unless a run of this workflow passed on
+# the same compression/ tree. It reads the `uorc-gate-subject` artifact for that.
+name: uorc gate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uorc-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  subject:
+    name: uorc gate / subject
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.subject.outputs.sha }}
+      tree: ${{ steps.subject.outputs.tree }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Name the commit and the component tree this run gates
+        id: subject
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          tree=$(git rev-parse 'HEAD:compression')
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' compression/Cargo.toml)
+          printf 'sha=%s\ntree=%s\n' "$sha" "$tree" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/subject"
+          printf '{"schema":"uorc/gate-subject/1","commit":"%s","tree":"%s","version":"%s"}\n' "$sha" "$tree" "$version" \
+            > "$RUNNER_TEMP/subject/subject.json"
+          {
+            echo "### uorc gate"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| commit | \`$sha\` |"
+            echo "| compression/ tree | \`$tree\` |"
+            echo "| workspace version | \`$version\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uorc-gate-subject
+          path: ${{ runner.temp }}/subject/subject.json
+          if-no-files-found: error
+          retention-days: 90
+
+  # The legs and their recipe lists are those of bootstrap.yml. Together they
+  # run every recipe of `vv` exactly once on the normative x86-64 host; the arm
+  # host runs the host-dependent `rest` leg. scripts/factory.mjs refuses a
+  # recipe list that differs from the one factory/graph.json declares.
+  legs:
+    name: uorc gate / ${{ matrix.leg }} / ${{ matrix.runner }}
+    needs: subject
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { leg: rest, runner: ubuntu-24.04, recipes: "lexlean-authority template-check fmt-check model lint test features bdd deny" }
+          - { leg: rest, runner: ubuntu-24.04-arm, recipes: "lexlean-authority template-check fmt-check model lint test features bdd deny" }
+          - { leg: artifacts, runner: ubuntu-24.04, recipes: "lexlean-artifacts" }
+          - { leg: claims, runner: ubuntu-24.04, recipes: "claim-dispositions formal-tests" }
+          - { leg: varint, runner: ubuntu-24.04, recipes: "varint-proofs" }
+          - { leg: reproducibility, runner: ubuntu-24.04, recipes: "reproducibility" }
+          - { leg: integrity, runner: ubuntu-24.04, recipes: "integrity" }
+          - { leg: figures, runner: ubuntu-24.04, recipes: "figures" }
+    runs-on: ${{ matrix.runner }}
+    # bootstrap.yml gives every leg 120 minutes: the rest legs take about an
+    # hour and the full verify's certificate stage about half an hour.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stand compression/ up as its own tree
+        shell: bash
+        env:
+          WANT_TREE: ${{ needs.subject.outputs.tree }}
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD:compression')
+          test "$tree" = "$WANT_TREE"
+          when=$(git log -1 --format=%cI HEAD)
+          commit=$(GIT_AUTHOR_NAME=uorc-gate GIT_AUTHOR_EMAIL=uorc-gate@users.noreply.github.com GIT_AUTHOR_DATE="$when" \
+            GIT_COMMITTER_NAME=uorc-gate GIT_COMMITTER_EMAIL=uorc-gate@users.noreply.github.com GIT_COMMITTER_DATE="$when" \
+            git commit-tree "$tree" -m "compression/ of $GITHUB_REPOSITORY@$(git rev-parse HEAD)")
+          git update-ref refs/uorc/standalone "$commit"
+          git init -q -b main "$RUNNER_TEMP/uorc"
+          git -C "$RUNNER_TEMP/uorc" config core.autocrlf false
+          git -C "$RUNNER_TEMP/uorc" fetch -q "$GITHUB_WORKSPACE" refs/uorc/standalone
+          git -C "$RUNNER_TEMP/uorc" checkout -q -B main FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/uorc" rev-parse 'HEAD^{tree}')" = "$WANT_TREE"
+          test -z "$(git -C "$RUNNER_TEMP/uorc" status --porcelain)"
+      - name: Hold the recipe list to factory/graph.json
+        id: route
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        env:
+          OBLIGATION: ${{ matrix.leg }}-${{ matrix.runner }}
+          LEG_RECIPES: ${{ matrix.recipes }}
+        run: node scripts/factory.mjs route "$OBLIGATION" --expect-run "just $LEG_RECIPES" >> "$GITHUB_OUTPUT"
+      # This repository holds no factory receipts, so every leg is observed.
+      # Anything else means the route was read from somewhere unexpected.
+      - name: Require an observed route
+        if: steps.route.outputs.route != 'observe'
+        shell: bash
+        run: exit 1
+      - name: Keep only this leg's declared inputs
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        env:
+          OBLIGATION: ${{ matrix.leg }}-${{ matrix.runner }}
+        run: node scripts/factory.mjs materialize "$OBLIGATION"
+      - name: Pull the locked SDK, retrying the registry
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        run: |
+          set -euo pipefail
+          image=$(sed -n 's/.*"sdk_image":"\([^"]*\)".*/\1/p' prismpm.lock)
+          for attempt in 1 2 3 4; do
+            if docker pull --quiet "$image"; then exit 0; fi
+            sleep $((attempt * 15))
+          done
+          exit 1
+      - name: Run this leg of the gate through the locked SDK
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        env:
+          LEG_RECIPES: ${{ matrix.recipes }}
+        run: |
+          set -euo pipefail
+          image=$(sed -n 's/.*"sdk_image":"\([^"]*\)".*/\1/p' prismpm.lock)
+          if [[ ! $image =~ ^[a-z0-9.-]+(:[0-9]{1,5})?/[a-z0-9./_-]+@sha256:[0-9a-f]{64}$ ]]; then
+            printf '%s\n' 'prismpm.lock does not select an immutable SDK image' >&2
+            exit 64
+          fi
+          docker_config=$(mktemp -d)
+          trap 'rm -rf "$docker_config"' EXIT
+          if test -f "$HOME/.docker/config.json"; then
+            cp "$HOME/.docker/config.json" "$docker_config/config.json"
+          else
+            printf '{}\n' >"$docker_config/config.json"
+          fi
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --group-add "$(stat -c '%g' /var/run/docker.sock)" \
+            --tmpfs /tmp:rw,exec,nosuid,size=2g \
+            --volume "$PWD:$PWD" \
+            --volume /var/run/docker.sock:/var/run/docker.sock \
+            --volume "$docker_config:/tmp/prismpm-home/.docker:ro" \
+            --workdir "$PWD" \
+            --env DOCKER_CONFIG=/tmp/prismpm-home/.docker \
+            --env BUILDX_CONFIG=/tmp/prismpm-buildx \
+            --env HOME=/tmp/prismpm-home \
+            --env PRISMPM_EPHEMERAL_HOME=1 \
+            --env SDK_IMAGE="$image" \
+            --env LEG_RECIPES="$LEG_RECIPES" \
+            "$image" bash -c '
+              set -euo pipefail
+              umask 077
+              docker buildx version
+              docker buildx inspect --bootstrap
+              manifest=$(docker buildx imagetools inspect "$SDK_IMAGE")
+              grep -q "linux/amd64" <<< "$manifest"
+              grep -q "linux/arm64" <<< "$manifest"
+              devcontainer --version
+              exec just $LEG_RECIPES
+            '
+      - name: Record what ran
+        if: always()
+        shell: bash
+        env:
+          OBLIGATION: ${{ matrix.leg }}-${{ matrix.runner }}
+          IDENTITY: ${{ steps.route.outputs.identity }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          echo "$OBLIGATION: $OUTCOME (factory identity \`$IDENTITY\`)" >> "$GITHUB_STEP_SUMMARY"
+
+  # UC-WEB-01, as pages-client.yml runs it: the site built as a release builds
+  # it (a stand-in benchmark page beside it), every journey of the page's
+  # product model walked in headless Chrome.
+  page:
+    name: uorc gate / page
+    needs: subject
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stand compression/ up as its own tree
+        shell: bash
+        env:
+          WANT_TREE: ${{ needs.subject.outputs.tree }}
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD:compression')
+          test "$tree" = "$WANT_TREE"
+          when=$(git log -1 --format=%cI HEAD)
+          commit=$(GIT_AUTHOR_NAME=uorc-gate GIT_AUTHOR_EMAIL=uorc-gate@users.noreply.github.com GIT_AUTHOR_DATE="$when" \
+            GIT_COMMITTER_NAME=uorc-gate GIT_COMMITTER_EMAIL=uorc-gate@users.noreply.github.com GIT_COMMITTER_DATE="$when" \
+            git commit-tree "$tree" -m "compression/ of $GITHUB_REPOSITORY@$(git rev-parse HEAD)")
+          git update-ref refs/uorc/standalone "$commit"
+          git init -q -b main "$RUNNER_TEMP/uorc"
+          git -C "$RUNNER_TEMP/uorc" config core.autocrlf false
+          git -C "$RUNNER_TEMP/uorc" fetch -q "$GITHUB_WORKSPACE" refs/uorc/standalone
+          git -C "$RUNNER_TEMP/uorc" checkout -q -B main FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/uorc" rev-parse 'HEAD^{tree}')" = "$WANT_TREE"
+          test -z "$(git -C "$RUNNER_TEMP/uorc" status --porcelain)"
+      - name: Build the site and walk every journey of the product model in Chrome
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        run: |
+          set -euo pipefail
+          cargo build --locked --release -p uorc-wasm --target wasm32-unknown-unknown
+          mkdir -p .tmp/bench
+          for f in bench.html bench.json bench.md; do printf 'benchmarks are published with each release\n' > ".tmp/bench/$f"; done
+          node scripts/site.mjs .tmp/site --wasm target/wasm32-unknown-unknown/release/uorc_wasm.wasm --version "$(git describe --tags --always)-dev" --bench .tmp/bench
+          node scripts/page-acceptance.mjs .tmp/site --chrome "$(command -v google-chrome)" --report .tmp/page-acceptance.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: uorc-page-acceptance
+          path: ${{ runner.temp }}/uorc/.tmp/page-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # One signal for the whole gate. uorc-release.yml reads the conclusion of the
+  # run, which is success only when this job passed.
+  acceptance:
+    name: uorc gate / acceptance
+    needs: [subject, legs, page]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the subject, every leg and the page
+        shell: bash
+        env:
+          SUBJECT: ${{ needs.subject.result }}
+          LEGS: ${{ needs.legs.result }}
+          PAGE: ${{ needs.page.result }}
+        run: test "$SUBJECT" = success && test "$LEGS" = success && test "$PAGE" = success

@@ -1,0 +1,293 @@
+\begin{lexlean}{Uorc.Search.PackedLayout}
+\importmodule{Uorc.Wire.Domains}
+\importmodule{Uorc.Core.Bytes}
+\importmodule{Uorc.Core.Types}
+\importmodule{Uorc.Search.Effort}
+\title{Parameters}
+\begin{semanticmodule}
+structure{
+  name: Layout,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: payload, type: Uorc.Core.Bytes::Rope},
+    {name: wordCount, type: Nat},
+    {name: bitsPerIndex, type: Nat},
+    {name: bitCount, type: Nat},
+    {name: payloadBytes, type: Nat},
+    {name: unusedHighBits, type: Nat}
+  ]
+}
+
+inductive{
+  name: Phase,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: validating, fields: [(List Uorc.Core.Bytes::Rope)]},
+    {name: reading, fields: [Uorc.Core.Bytes::Cursor]}
+  ]
+}
+
+structure{
+  name: Cursor,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: layout, type: Layout},
+    {name: phase, type: Phase},
+    {name: observedBytes, type: Nat},
+    {name: lastByte, type: (Option UInt8)},
+    {name: completedEvents, type: Nat}
+  ]
+}
+
+inductive{
+  name: Error,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: addressSpaceExhausted, fields: []},
+    {name: invalidRope, fields: []},
+    {name: invalidCursor, fields: []},
+    {name: truncatedPayload, fields: []},
+    {name: trailingPayload, fields: []},
+    {name: nonzeroPadding, fields: []},
+    {name: rope, fields: [Uorc.Core.Bytes::RopeError]}
+  ]
+}
+
+inductive{
+  name: Step,
+  type_parameters: [],
+  parameters: [],
+  constructors: [
+    {name: pending, fields: [Cursor]},
+    {name: complete, fields: [Layout, Nat]},
+    {name: rejected, fields: [Error, Nat]}
+  ]
+}
+
+definition{
+  name: start,
+  parameters: [payload : Uorc.Core.Bytes::Rope, wordCount : Nat, bitsPerIndex : Nat],
+  result: Step,
+  body: (match (Uorc.Search.Effort::checkedU64 wordCount)
+    | Result.error failure => (ctor Step.rejected (ctor Error.addressSpaceExhausted) 0)
+    | Result.ok words => (match (Uorc.Search.Effort::checkedU64 bitsPerIndex)
+      | Result.error failure => (ctor Step.rejected (ctor Error.addressSpaceExhausted) 0)
+      | Result.ok bits => (match (prim checked_multiply words bits : (Option UInt64))
+        | Option.none => (ctor Step.rejected (ctor Error.addressSpaceExhausted) 0)
+        | Option.some bitWord => (let bitCount : Nat := (Uorc.Core.Types::wordToNat bitWord); (let layoutValue : Layout := (record Layout {payload := payload, wordCount := wordCount, bitsPerIndex := bitsPerIndex, bitCount := bitCount, payloadBytes := ((prim quotient bitCount (Uorc.Wire.Domains::byteBits) 0 : Nat) + (if ((prim remainder bitCount (Uorc.Wire.Domains::byteBits) 0 : Nat) =? 0) then 0 else 1)), unusedHighBits := (if ((prim remainder bitCount (Uorc.Wire.Domains::byteBits) 0 : Nat) =? 0) then 0 else (prim subtract (Uorc.Wire.Domains::byteBits) (prim remainder bitCount (Uorc.Wire.Domains::byteBits) 0 : Nat) : Nat))}); (ctor Step.pending (record Cursor {layout := layoutValue, phase := (ctor Phase.validating (cons payload (nil Uorc.Core.Bytes::Rope))), observedBytes := 0, lastByte := (ctor Option.none [UInt8]), completedEvents := 0}))))))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: powerTwo,
+  parameters: [exponent : Nat],
+  result: Nat,
+  body: (match exponent
+    | Nat.zero => 1
+    | Nat.succ remaining => (prim multiply (Uorc.Wire.Domains::radix) (powerTwo remaining) : Nat)),
+  recursive_argument: exponent
+}
+
+definition{
+  name: step,
+  parameters: [cursor : Cursor],
+  result: Step,
+  body: (match (project cursor phase)
+    | Phase.validating remaining => (match remaining
+      | List.nil => (ctor Step.pending (record Cursor {layout := (project cursor layout), phase := (ctor Phase.reading (Uorc.Core.Bytes::cursor (project (project cursor layout) payload))), observedBytes := (project cursor observedBytes), lastByte := (project cursor lastByte), completedEvents := ((project cursor completedEvents) + 1)}))
+      | List.cons node rest => (match (Uorc.Core.Bytes::checkNode node)
+        | Uorc.Core.Bytes::NodeStatus.valid => (match node
+          | Uorc.Core.Bytes::Rope.empty => (ctor Step.pending (record Cursor {layout := (project cursor layout), phase := (ctor Phase.validating rest), observedBytes := (project cursor observedBytes), lastByte := (project cursor lastByte), completedEvents := ((project cursor completedEvents) + 1)}))
+          | Uorc.Core.Bytes::Rope.leaf leafBytes => (ctor Step.pending (record Cursor {layout := (project cursor layout), phase := (ctor Phase.validating rest), observedBytes := (project cursor observedBytes), lastByte := (project cursor lastByte), completedEvents := ((project cursor completedEvents) + 1)}))
+          | Uorc.Core.Bytes::Rope.view backing offset size => (ctor Step.pending (record Cursor {layout := (project cursor layout), phase := (ctor Phase.validating rest), observedBytes := (project cursor observedBytes), lastByte := (project cursor lastByte), completedEvents := ((project cursor completedEvents) + 1)}))
+          | Uorc.Core.Bytes::Rope.branch cachedLength cachedHeight leftChild rightChild => (ctor Step.pending (record Cursor {layout := (project cursor layout), phase := (ctor Phase.validating (cons leftChild (cons rightChild rest))), observedBytes := (project cursor observedBytes), lastByte := (project cursor lastByte), completedEvents := ((project cursor completedEvents) + 1)})))
+        | Uorc.Core.Bytes::NodeStatus.invalid => (ctor Step.rejected (ctor Error.invalidRope) ((project cursor completedEvents) + 1))
+        | Uorc.Core.Bytes::NodeStatus.addressSpaceExhausted => (ctor Step.rejected (ctor Error.addressSpaceExhausted) ((project cursor completedEvents) + 1))))
+    | Phase.reading reader => (match (Uorc.Core.Bytes::nextChunk reader 1)
+      | Result.error failure => (ctor Step.rejected (ctor Error.rope failure) ((project cursor completedEvents) + 1))
+      | Result.ok event => (match event
+        | Uorc.Core.Bytes::CursorEvent.advanced next => (ctor Step.pending (record Cursor {layout := (project cursor layout), phase := (ctor Phase.reading next), observedBytes := (project cursor observedBytes), lastByte := (project cursor lastByte), completedEvents := ((project cursor completedEvents) + 1)}))
+        | Uorc.Core.Bytes::CursorEvent.produced chunk next => (if ((prim length chunk : Nat) =? 1) then (match (prim index chunk 0 : (Option UInt8))
+          | Option.none => (ctor Step.rejected (ctor Error.invalidCursor) ((project cursor completedEvents) + 1))
+          | Option.some byte => (if ((project cursor observedBytes) <? (project (project cursor layout) payloadBytes)) then (ctor Step.pending (record Cursor {layout := (project cursor layout), phase := (ctor Phase.reading next), observedBytes := ((project cursor observedBytes) + 1), lastByte := (ctor Option.some [UInt8] byte), completedEvents := ((project cursor completedEvents) + 1)})) else (ctor Step.rejected (ctor Error.trailingPayload) ((project cursor completedEvents) + 1)))) else (ctor Step.rejected (ctor Error.invalidCursor) ((project cursor completedEvents) + 1)))
+        | Uorc.Core.Bytes::CursorEvent.done => (if ((project cursor observedBytes) <? (project (project cursor layout) payloadBytes)) then (ctor Step.rejected (ctor Error.truncatedPayload) ((project cursor completedEvents) + 1)) else (if ((project cursor observedBytes) =? (project (project cursor layout) payloadBytes)) then (if ((project (project cursor layout) unusedHighBits) =? 0) then (ctor Step.complete (project cursor layout) ((project cursor completedEvents) + 1)) else (match (project cursor lastByte)
+          | Option.none => (ctor Step.rejected (ctor Error.invalidCursor) ((project cursor completedEvents) + 1))
+          | Option.some last => (if ((Uorc.Core.Types::wordToNat (Uorc.Core.Types::byteToNatural last)) <? (powerTwo (prim subtract 8 (project (project cursor layout) unusedHighBits) : Nat))) then (ctor Step.complete (project cursor layout) ((project cursor completedEvents) + 1)) else (ctor Step.rejected (ctor Error.nonzeroPadding) ((project cursor completedEvents) + 1))))) else (ctor Step.rejected (ctor Error.trailingPayload) ((project cursor completedEvents) + 1))))))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: runWork,
+  parameters: [work : Nat, state : Step],
+  result: Step,
+  body: (match work
+    | Nat.zero => state
+    | Nat.succ remainingWork => (match state
+      | Step.pending cursor => (runWork remainingWork (step cursor))
+      | Step.complete layout events => (ctor Step.complete layout events)
+      | Step.rejected failure events => (ctor Step.rejected failure events))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: work
+}
+
+definition{
+  name: accepted,
+  parameters: [state : Step],
+  result: Bool,
+  body: (match state
+    | Step.pending cursor => false
+    | Step.complete layout events => true
+    | Step.rejected failure events => false)
+}
+
+definition{
+  name: rejection,
+  parameters: [state : Step],
+  result: (Option Error),
+  body: (match state
+    | Step.pending cursor => (ctor Option.none [Error])
+    | Step.complete layout events => (ctor Option.none [Error])
+    | Step.rejected failure events => (ctor Option.some [Error] failure))
+}
+
+theorem{
+  name: alphabet1_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x) 17 0))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet2_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x55) 8 1))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet3_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x24) 3 2))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet127_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x7e) 1 7))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet128_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x7f) 1 7))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet129_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x80) 1 8))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet256_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0xff) 1 8))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet257_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x0001) 1 9))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: alphabet65537_canonical_layout,
+  parameters: [],
+  statement: ((accepted (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x000001) 1 17))) = true),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: truncated_rejected,
+  parameters: [],
+  statement: ((rejection (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x) 1 1))) = (ctor Option.some [Error] (ctor Error.truncatedPayload))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: truncated_partial_code_rejected,
+  parameters: [],
+  statement: ((rejection (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0xff) 1 9))) = (ctor Option.some [Error] (ctor Error.truncatedPayload))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: trailing_rejected,
+  parameters: [],
+  statement: ((rejection (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x0000) 1 8))) = (ctor Option.some [Error] (ctor Error.trailingPayload))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: zero_width_nonempty_rejected,
+  parameters: [],
+  statement: ((rejection (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x00) 8 0))) = (ctor Option.some [Error] (ctor Error.trailingPayload))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: high_padding_rejected,
+  parameters: [],
+  statement: ((rejection (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x80) 1 7))) = (ctor Option.some [Error] (ctor Error.nonzeroPadding))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: partial_padding_rejected,
+  parameters: [],
+  statement: ((rejection (runWork 100 (start (Uorc.Core.Bytes::fromBytes 0x0402) 1 9))) = (ctor Option.some [Error] (ctor Error.nonzeroPadding))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: layout_resume_is_exact,
+  parameters: [],
+  statement: ((runWork 7 (runWork 3 (start (Uorc.Core.Bytes::fromBytes 0x0001) 1 9))) = (runWork 10 (start (Uorc.Core.Bytes::fromBytes 0x0001) 1 9))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: native_product_exhaustion_is_operational,
+  parameters: [],
+  statement: ((rejection (start (Uorc.Core.Bytes::fromBytes 0x) 18446744073709551615 2)) = (ctor Option.some [Error] (ctor Error.addressSpaceExhausted))),
+  proof: evaluation{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

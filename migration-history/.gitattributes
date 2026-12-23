@@ -1,0 +1,2 @@
+*.bundle binary
+*.refs text eol=lf

@@ -1,0 +1,2118 @@
+{
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.LexLeanRuntime.Collections": {
+  "wall_ms": 236,
+  "peak_rss_kib": 403032
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.LexLeanRuntime.Laws": {
+  "wall_ms": 244,
+  "peak_rss_kib": 401432
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.LexLeanRuntime.Portable": {
+  "wall_ms": 242,
+  "peak_rss_kib": 404516
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Client": {
+  "wall_ms": 265,
+  "peak_rss_kib": 443584
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.Archive": {
+  "wall_ms": 237,
+  "peak_rss_kib": 414644
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.Delta": {
+  "wall_ms": 222,
+  "peak_rss_kib": 338148
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.LzDecode": {
+  "wall_ms": 241,
+  "peak_rss_kib": 401316
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.LzEncode": {
+  "wall_ms": 247,
+  "peak_rss_kib": 399796
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.NcmDecode": {
+  "wall_ms": 355,
+  "peak_rss_kib": 414924
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.NcmEncode": {
+  "wall_ms": 351,
+  "peak_rss_kib": 413024
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.Table": {
+  "wall_ms": 238,
+  "peak_rss_kib": 400684
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Codec.X86": {
+  "wall_ms": 258,
+  "peak_rss_kib": 389828
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Basis": {
+  "wall_ms": 251,
+  "peak_rss_kib": 404240
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.ByteBuilder": {
+  "wall_ms": 210,
+  "peak_rss_kib": 330792
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Bytes": {
+  "wall_ms": 218,
+  "peak_rss_kib": 329296
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.ExecutionCredit": {
+  "wall_ms": 219,
+  "peak_rss_kib": 330308
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Graph": {
+  "wall_ms": 218,
+  "peak_rss_kib": 321608
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Lifetime": {
+  "wall_ms": 218,
+  "peak_rss_kib": 329180
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Resources": {
+  "wall_ms": 225,
+  "peak_rss_kib": 409004
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Slots": {
+  "wall_ms": 226,
+  "peak_rss_kib": 411024
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.StepMachine": {
+  "wall_ms": 262,
+  "peak_rss_kib": 404004
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Store": {
+  "wall_ms": 251,
+  "peak_rss_kib": 401760
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Types": {
+  "wall_ms": 253,
+  "peak_rss_kib": 403764
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Core.Validation": {
+  "wall_ms": 231,
+  "peak_rss_kib": 412796
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Integrity.BoundedChain": {
+  "wall_ms": 240,
+  "peak_rss_kib": 401564
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Integrity.Sha256": {
+  "wall_ms": 258,
+  "peak_rss_kib": 401176
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.AntiUnify": {
+  "wall_ms": 244,
+  "peak_rss_kib": 405328
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.ArchiveBuild": {
+  "wall_ms": 246,
+  "peak_rss_kib": 407728
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.ArchiveTrial": {
+  "wall_ms": 258,
+  "peak_rss_kib": 418716
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.BasisIdentity": {
+  "wall_ms": 231,
+  "peak_rss_kib": 411812
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Boundaries": {
+  "wall_ms": 231,
+  "peak_rss_kib": 402496
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Charts": {
+  "wall_ms": 288,
+  "peak_rss_kib": 374760
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Compose": {
+  "wall_ms": 228,
+  "peak_rss_kib": 405072
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Dictionary": {
+  "wall_ms": 261,
+  "peak_rss_kib": 400212
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.DictionaryFit": {
+  "wall_ms": 220,
+  "peak_rss_kib": 325636
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Effort": {
+  "wall_ms": 218,
+  "peak_rss_kib": 304652
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Engine": {
+  "wall_ms": 252,
+  "peak_rss_kib": 434880
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Enumerate": {
+  "wall_ms": 236,
+  "peak_rss_kib": 408520
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Expression": {
+  "wall_ms": 208,
+  "peak_rss_kib": 330504
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.FrameMeasure": {
+  "wall_ms": 215,
+  "peak_rss_kib": 316268
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.GeneralFit": {
+  "wall_ms": 217,
+  "peak_rss_kib": 330784
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.HashRope": {
+  "wall_ms": 205,
+  "peak_rss_kib": 310076
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.HuffmanFit": {
+  "wall_ms": 209,
+  "peak_rss_kib": 317104
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.HuffmanProgram": {
+  "wall_ms": 203,
+  "peak_rss_kib": 311552
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Identity": {
+  "wall_ms": 203,
+  "peak_rss_kib": 326348
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.InputModels": {
+  "wall_ms": 204,
+  "peak_rss_kib": 336792
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Lower": {
+  "wall_ms": 203,
+  "peak_rss_kib": 342684
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.LzFit": {
+  "wall_ms": 203,
+  "peak_rss_kib": 329724
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.LzProgram": {
+  "wall_ms": 214,
+  "peak_rss_kib": 333552
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.ModelFit": {
+  "wall_ms": 223,
+  "peak_rss_kib": 336352
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Normalize": {
+  "wall_ms": 228,
+  "peak_rss_kib": 405076
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.NormalizeCredit": {
+  "wall_ms": 225,
+  "peak_rss_kib": 321068
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.NormalizeObjects": {
+  "wall_ms": 234,
+  "peak_rss_kib": 405740
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Order": {
+  "wall_ms": 239,
+  "peak_rss_kib": 401072
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.OrderRope": {
+  "wall_ms": 210,
+  "peak_rss_kib": 322572
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Overlay": {
+  "wall_ms": 238,
+  "peak_rss_kib": 407632
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.PackedDictionary": {
+  "wall_ms": 244,
+  "peak_rss_kib": 400296
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.PackedFit": {
+  "wall_ms": 218,
+  "peak_rss_kib": 310572
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.PackedLayout": {
+  "wall_ms": 216,
+  "peak_rss_kib": 311324
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.PrefixModels": {
+  "wall_ms": 206,
+  "peak_rss_kib": 333252
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Ranking": {
+  "wall_ms": 207,
+  "peak_rss_kib": 332128
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Residual": {
+  "wall_ms": 214,
+  "peak_rss_kib": 326016
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.ResidualRope": {
+  "wall_ms": 230,
+  "peak_rss_kib": 324220
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.RopeBuilder": {
+  "wall_ms": 220,
+  "peak_rss_kib": 291556
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.RopeLex": {
+  "wall_ms": 203,
+  "peak_rss_kib": 314964
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.RopeQueue": {
+  "wall_ms": 247,
+  "peak_rss_kib": 400008
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.RopeWords": {
+  "wall_ms": 222,
+  "peak_rss_kib": 308296
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Schedule": {
+  "wall_ms": 250,
+  "peak_rss_kib": 398808
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Sharing": {
+  "wall_ms": 268,
+  "peak_rss_kib": 399648
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.SharingJob": {
+  "wall_ms": 288,
+  "peak_rss_kib": 380672
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.State": {
+  "wall_ms": 226,
+  "peak_rss_kib": 285252
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.StreamBuilder": {
+  "wall_ms": 224,
+  "peak_rss_kib": 327228
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Synthesis": {
+  "wall_ms": 203,
+  "peak_rss_kib": 341876
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.Verify": {
+  "wall_ms": 213,
+  "peak_rss_kib": 326620
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Search.VerifyRope": {
+  "wall_ms": 194,
+  "peak_rss_kib": 330832
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Wire.Cursor": {
+  "wall_ms": 185,
+  "peak_rss_kib": 340640
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Wire.Frame": {
+  "wall_ms": 204,
+  "peak_rss_kib": 329504
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Wire.FrameParse": {
+  "wall_ms": 215,
+  "peak_rss_kib": 327188
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Wire.GraphEmit": {
+  "wall_ms": 213,
+  "peak_rss_kib": 321832
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Wire.GraphParse": {
+  "wall_ms": 206,
+  "peak_rss_kib": 343080
+ },
+ "LexLeanAudit.A0cae2276461b421f6b0e5ce4dd2bf878.Uorc.Uorc.Wire.ObjectSplit": {
+  "wall_ms": 216,
+  "peak_rss_kib": 326516
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.LexLeanRuntime.Collections": {
+  "wall_ms": 282,
+  "peak_rss_kib": 381872
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.LexLeanRuntime.Laws": {
+  "wall_ms": 289,
+  "peak_rss_kib": 380620
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.LexLeanRuntime.Portable": {
+  "wall_ms": 285,
+  "peak_rss_kib": 390272
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Client": {
+  "wall_ms": 298,
+  "peak_rss_kib": 429044
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.Archive": {
+  "wall_ms": 300,
+  "peak_rss_kib": 384752
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.Delta": {
+  "wall_ms": 268,
+  "peak_rss_kib": 388220
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.LzDecode": {
+  "wall_ms": 246,
+  "peak_rss_kib": 397652
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.LzEncode": {
+  "wall_ms": 273,
+  "peak_rss_kib": 381048
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.NcmDecode": {
+  "wall_ms": 323,
+  "peak_rss_kib": 395544
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.NcmEncode": {
+  "wall_ms": 333,
+  "peak_rss_kib": 411028
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.Table": {
+  "wall_ms": 238,
+  "peak_rss_kib": 395248
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Codec.X86": {
+  "wall_ms": 252,
+  "peak_rss_kib": 397504
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Basis": {
+  "wall_ms": 259,
+  "peak_rss_kib": 398912
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.ByteBuilder": {
+  "wall_ms": 248,
+  "peak_rss_kib": 394416
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Bytes": {
+  "wall_ms": 224,
+  "peak_rss_kib": 406656
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.ExecutionCredit": {
+  "wall_ms": 226,
+  "peak_rss_kib": 407352
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Graph": {
+  "wall_ms": 245,
+  "peak_rss_kib": 401800
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Lifetime": {
+  "wall_ms": 237,
+  "peak_rss_kib": 400344
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Resources": {
+  "wall_ms": 267,
+  "peak_rss_kib": 386104
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Slots": {
+  "wall_ms": 217,
+  "peak_rss_kib": 318484
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.StepMachine": {
+  "wall_ms": 245,
+  "peak_rss_kib": 406828
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Store": {
+  "wall_ms": 241,
+  "peak_rss_kib": 398320
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Types": {
+  "wall_ms": 261,
+  "peak_rss_kib": 391740
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Core.Validation": {
+  "wall_ms": 249,
+  "peak_rss_kib": 404016
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Integrity.BoundedChain": {
+  "wall_ms": 239,
+  "peak_rss_kib": 398656
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Integrity.Sha256": {
+  "wall_ms": 257,
+  "peak_rss_kib": 398240
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.AntiUnify": {
+  "wall_ms": 238,
+  "peak_rss_kib": 402396
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.ArchiveBuild": {
+  "wall_ms": 236,
+  "peak_rss_kib": 405768
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.ArchiveTrial": {
+  "wall_ms": 235,
+  "peak_rss_kib": 422164
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.BasisIdentity": {
+  "wall_ms": 245,
+  "peak_rss_kib": 400364
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Boundaries": {
+  "wall_ms": 255,
+  "peak_rss_kib": 389968
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Charts": {
+  "wall_ms": 253,
+  "peak_rss_kib": 402260
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Compose": {
+  "wall_ms": 222,
+  "peak_rss_kib": 304340
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Dictionary": {
+  "wall_ms": 257,
+  "peak_rss_kib": 392928
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.DictionaryFit": {
+  "wall_ms": 249,
+  "peak_rss_kib": 405544
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Effort": {
+  "wall_ms": 253,
+  "peak_rss_kib": 395444
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Engine": {
+  "wall_ms": 237,
+  "peak_rss_kib": 438788
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Enumerate": {
+  "wall_ms": 259,
+  "peak_rss_kib": 392376
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Expression": {
+  "wall_ms": 276,
+  "peak_rss_kib": 382360
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.FrameMeasure": {
+  "wall_ms": 259,
+  "peak_rss_kib": 396412
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.GeneralFit": {
+  "wall_ms": 218,
+  "peak_rss_kib": 335088
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.HashRope": {
+  "wall_ms": 246,
+  "peak_rss_kib": 394732
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.HuffmanFit": {
+  "wall_ms": 234,
+  "peak_rss_kib": 405608
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.HuffmanProgram": {
+  "wall_ms": 257,
+  "peak_rss_kib": 395344
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Identity": {
+  "wall_ms": 238,
+  "peak_rss_kib": 404220
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.InputModels": {
+  "wall_ms": 253,
+  "peak_rss_kib": 407684
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Lower": {
+  "wall_ms": 237,
+  "peak_rss_kib": 403388
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.LzFit": {
+  "wall_ms": 231,
+  "peak_rss_kib": 403812
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.LzProgram": {
+  "wall_ms": 222,
+  "peak_rss_kib": 325100
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.ModelFit": {
+  "wall_ms": 256,
+  "peak_rss_kib": 399920
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Normalize": {
+  "wall_ms": 228,
+  "peak_rss_kib": 402204
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.NormalizeCredit": {
+  "wall_ms": 249,
+  "peak_rss_kib": 402536
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.NormalizeObjects": {
+  "wall_ms": 279,
+  "peak_rss_kib": 385424
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Order": {
+  "wall_ms": 292,
+  "peak_rss_kib": 367388
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.OrderRope": {
+  "wall_ms": 266,
+  "peak_rss_kib": 391540
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Overlay": {
+  "wall_ms": 227,
+  "peak_rss_kib": 308044
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.PackedDictionary": {
+  "wall_ms": 258,
+  "peak_rss_kib": 399880
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.PackedFit": {
+  "wall_ms": 254,
+  "peak_rss_kib": 402368
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.PackedLayout": {
+  "wall_ms": 236,
+  "peak_rss_kib": 401468
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.PrefixModels": {
+  "wall_ms": 219,
+  "peak_rss_kib": 336468
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Ranking": {
+  "wall_ms": 232,
+  "peak_rss_kib": 401496
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Residual": {
+  "wall_ms": 215,
+  "peak_rss_kib": 308432
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.ResidualRope": {
+  "wall_ms": 225,
+  "peak_rss_kib": 402936
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.RopeBuilder": {
+  "wall_ms": 237,
+  "peak_rss_kib": 402284
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.RopeLex": {
+  "wall_ms": 215,
+  "peak_rss_kib": 303468
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.RopeQueue": {
+  "wall_ms": 238,
+  "peak_rss_kib": 401076
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.RopeWords": {
+  "wall_ms": 220,
+  "peak_rss_kib": 313836
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Schedule": {
+  "wall_ms": 221,
+  "peak_rss_kib": 277712
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Sharing": {
+  "wall_ms": 227,
+  "peak_rss_kib": 406644
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.SharingJob": {
+  "wall_ms": 242,
+  "peak_rss_kib": 406900
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.State": {
+  "wall_ms": 239,
+  "peak_rss_kib": 402536
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.StreamBuilder": {
+  "wall_ms": 228,
+  "peak_rss_kib": 401452
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Synthesis": {
+  "wall_ms": 248,
+  "peak_rss_kib": 419048
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.Verify": {
+  "wall_ms": 227,
+  "peak_rss_kib": 397456
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Search.VerifyRope": {
+  "wall_ms": 240,
+  "peak_rss_kib": 400104
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Wire.Cursor": {
+  "wall_ms": 236,
+  "peak_rss_kib": 397536
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Wire.Frame": {
+  "wall_ms": 245,
+  "peak_rss_kib": 398560
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Wire.FrameParse": {
+  "wall_ms": 353,
+  "peak_rss_kib": 407420
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Wire.GraphEmit": {
+  "wall_ms": 256,
+  "peak_rss_kib": 400508
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Wire.GraphParse": {
+  "wall_ms": 247,
+  "peak_rss_kib": 402648
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Wire.ObjectSplit": {
+  "wall_ms": 281,
+  "peak_rss_kib": 376888
+ },
+ "LexLeanAudit.A21150880e73bd43477370f0a23a10ff1.Uorc.Uorc.Wire.Word": {
+  "wall_ms": 234,
+  "peak_rss_kib": 397268
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.LexLeanRuntime.Collections": {
+  "wall_ms": 203,
+  "peak_rss_kib": 341056
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.LexLeanRuntime.Laws": {
+  "wall_ms": 193,
+  "peak_rss_kib": 341840
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.LexLeanRuntime.Portable": {
+  "wall_ms": 214,
+  "peak_rss_kib": 324316
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Client": {
+  "wall_ms": 214,
+  "peak_rss_kib": 364796
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.Archive": {
+  "wall_ms": 203,
+  "peak_rss_kib": 348800
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.Delta": {
+  "wall_ms": 183,
+  "peak_rss_kib": 343380
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.LzDecode": {
+  "wall_ms": 183,
+  "peak_rss_kib": 341512
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.LzEncode": {
+  "wall_ms": 183,
+  "peak_rss_kib": 341868
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.NcmDecode": {
+  "wall_ms": 295,
+  "peak_rss_kib": 410304
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.NcmEncode": {
+  "wall_ms": 328,
+  "peak_rss_kib": 410700
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.Table": {
+  "wall_ms": 214,
+  "peak_rss_kib": 404776
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Codec.X86": {
+  "wall_ms": 203,
+  "peak_rss_kib": 330876
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Basis": {
+  "wall_ms": 194,
+  "peak_rss_kib": 339088
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.ByteBuilder": {
+  "wall_ms": 193,
+  "peak_rss_kib": 344232
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Bytes": {
+  "wall_ms": 203,
+  "peak_rss_kib": 330084
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.ExecutionCredit": {
+  "wall_ms": 193,
+  "peak_rss_kib": 343272
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Graph": {
+  "wall_ms": 203,
+  "peak_rss_kib": 330628
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Lifetime": {
+  "wall_ms": 193,
+  "peak_rss_kib": 329320
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Resources": {
+  "wall_ms": 204,
+  "peak_rss_kib": 331788
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Slots": {
+  "wall_ms": 193,
+  "peak_rss_kib": 339048
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.StepMachine": {
+  "wall_ms": 203,
+  "peak_rss_kib": 323088
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Store": {
+  "wall_ms": 203,
+  "peak_rss_kib": 301220
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Types": {
+  "wall_ms": 194,
+  "peak_rss_kib": 342488
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Core.Validation": {
+  "wall_ms": 183,
+  "peak_rss_kib": 345848
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Integrity.BoundedChain": {
+  "wall_ms": 224,
+  "peak_rss_kib": 402648
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Integrity.Sha256": {
+  "wall_ms": 203,
+  "peak_rss_kib": 341652
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.AntiUnify": {
+  "wall_ms": 193,
+  "peak_rss_kib": 345080
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.ArchiveBuild": {
+  "wall_ms": 193,
+  "peak_rss_kib": 342012
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.ArchiveTrial": {
+  "wall_ms": 193,
+  "peak_rss_kib": 357236
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.BasisIdentity": {
+  "wall_ms": 193,
+  "peak_rss_kib": 344672
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Boundaries": {
+  "wall_ms": 193,
+  "peak_rss_kib": 330520
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Charts": {
+  "wall_ms": 193,
+  "peak_rss_kib": 316236
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Compose": {
+  "wall_ms": 193,
+  "peak_rss_kib": 332932
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Dictionary": {
+  "wall_ms": 193,
+  "peak_rss_kib": 344512
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.DictionaryFit": {
+  "wall_ms": 193,
+  "peak_rss_kib": 337876
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Effort": {
+  "wall_ms": 226,
+  "peak_rss_kib": 402000
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Engine": {
+  "wall_ms": 224,
+  "peak_rss_kib": 443128
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Enumerate": {
+  "wall_ms": 193,
+  "peak_rss_kib": 331248
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Expression": {
+  "wall_ms": 204,
+  "peak_rss_kib": 320192
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.FrameMeasure": {
+  "wall_ms": 194,
+  "peak_rss_kib": 346880
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.GeneralFit": {
+  "wall_ms": 194,
+  "peak_rss_kib": 350396
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.HashRope": {
+  "wall_ms": 194,
+  "peak_rss_kib": 344036
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.HuffmanFit": {
+  "wall_ms": 224,
+  "peak_rss_kib": 408196
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.HuffmanProgram": {
+  "wall_ms": 193,
+  "peak_rss_kib": 337184
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Identity": {
+  "wall_ms": 183,
+  "peak_rss_kib": 346336
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.InputModels": {
+  "wall_ms": 183,
+  "peak_rss_kib": 352896
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Lower": {
+  "wall_ms": 193,
+  "peak_rss_kib": 345712
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.LzFit": {
+  "wall_ms": 183,
+  "peak_rss_kib": 345884
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.LzProgram": {
+  "wall_ms": 183,
+  "peak_rss_kib": 345056
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.ModelFit": {
+  "wall_ms": 215,
+  "peak_rss_kib": 318868
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Normalize": {
+  "wall_ms": 173,
+  "peak_rss_kib": 349488
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.NormalizeCredit": {
+  "wall_ms": 193,
+  "peak_rss_kib": 344640
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.NormalizeObjects": {
+  "wall_ms": 193,
+  "peak_rss_kib": 345560
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Order": {
+  "wall_ms": 183,
+  "peak_rss_kib": 341468
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.OrderRope": {
+  "wall_ms": 193,
+  "peak_rss_kib": 343156
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Overlay": {
+  "wall_ms": 203,
+  "peak_rss_kib": 333380
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.PackedDictionary": {
+  "wall_ms": 193,
+  "peak_rss_kib": 343856
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.PackedFit": {
+  "wall_ms": 194,
+  "peak_rss_kib": 323972
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.PackedLayout": {
+  "wall_ms": 204,
+  "peak_rss_kib": 319516
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.PrefixModels": {
+  "wall_ms": 204,
+  "peak_rss_kib": 310616
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Ranking": {
+  "wall_ms": 205,
+  "peak_rss_kib": 322348
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Residual": {
+  "wall_ms": 193,
+  "peak_rss_kib": 337652
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.ResidualRope": {
+  "wall_ms": 203,
+  "peak_rss_kib": 345468
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.RopeBuilder": {
+  "wall_ms": 183,
+  "peak_rss_kib": 345100
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.RopeLex": {
+  "wall_ms": 193,
+  "peak_rss_kib": 343812
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.RopeQueue": {
+  "wall_ms": 183,
+  "peak_rss_kib": 337360
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.RopeWords": {
+  "wall_ms": 214,
+  "peak_rss_kib": 339800
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Schedule": {
+  "wall_ms": 193,
+  "peak_rss_kib": 329512
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Sharing": {
+  "wall_ms": 203,
+  "peak_rss_kib": 341896
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.SharingJob": {
+  "wall_ms": 193,
+  "peak_rss_kib": 348356
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.State": {
+  "wall_ms": 224,
+  "peak_rss_kib": 406488
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.StreamBuilder": {
+  "wall_ms": 193,
+  "peak_rss_kib": 326404
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Synthesis": {
+  "wall_ms": 225,
+  "peak_rss_kib": 428256
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.Verify": {
+  "wall_ms": 193,
+  "peak_rss_kib": 340440
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Search.VerifyRope": {
+  "wall_ms": 183,
+  "peak_rss_kib": 343456
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Wire.Cursor": {
+  "wall_ms": 193,
+  "peak_rss_kib": 338932
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Wire.Frame": {
+  "wall_ms": 183,
+  "peak_rss_kib": 345284
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Wire.FrameParse": {
+  "wall_ms": 193,
+  "peak_rss_kib": 344680
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Wire.GraphEmit": {
+  "wall_ms": 215,
+  "peak_rss_kib": 325468
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Wire.GraphParse": {
+  "wall_ms": 193,
+  "peak_rss_kib": 339820
+ },
+ "LexLeanAudit.A4fdabfcfff61ea4488f91f224193f157.Uorc.Uorc.Wire.ObjectSplit": {
+  "wall_ms": 235,
+  "peak_rss_kib": 404216
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.LexLeanRuntime.Collections": {
+  "wall_ms": 478,
+  "peak_rss_kib": 394672
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.LexLeanRuntime.Laws": {
+  "wall_ms": 518,
+  "peak_rss_kib": 391192
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.LexLeanRuntime.Portable": {
+  "wall_ms": 502,
+  "peak_rss_kib": 392756
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Client": {
+  "wall_ms": 617,
+  "peak_rss_kib": 429700
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.Archive": {
+  "wall_ms": 318,
+  "peak_rss_kib": 375004
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.Delta": {
+  "wall_ms": 310,
+  "peak_rss_kib": 367232
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.LzDecode": {
+  "wall_ms": 309,
+  "peak_rss_kib": 367600
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.LzEncode": {
+  "wall_ms": 258,
+  "peak_rss_kib": 389536
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.NcmDecode": {
+  "wall_ms": 405,
+  "peak_rss_kib": 409572
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.NcmEncode": {
+  "wall_ms": 429,
+  "peak_rss_kib": 406424
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.Table": {
+  "wall_ms": 284,
+  "peak_rss_kib": 379696
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Codec.X86": {
+  "wall_ms": 267,
+  "peak_rss_kib": 385552
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Basis": {
+  "wall_ms": 281,
+  "peak_rss_kib": 392444
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.ByteBuilder": {
+  "wall_ms": 288,
+  "peak_rss_kib": 389492
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Bytes": {
+  "wall_ms": 290,
+  "peak_rss_kib": 376988
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.ExecutionCredit": {
+  "wall_ms": 289,
+  "peak_rss_kib": 382036
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Graph": {
+  "wall_ms": 255,
+  "peak_rss_kib": 392960
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Lifetime": {
+  "wall_ms": 269,
+  "peak_rss_kib": 393600
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Resources": {
+  "wall_ms": 236,
+  "peak_rss_kib": 398476
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Slots": {
+  "wall_ms": 259,
+  "peak_rss_kib": 396732
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.StepMachine": {
+  "wall_ms": 276,
+  "peak_rss_kib": 397720
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Store": {
+  "wall_ms": 281,
+  "peak_rss_kib": 381040
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Types": {
+  "wall_ms": 278,
+  "peak_rss_kib": 389572
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Core.Validation": {
+  "wall_ms": 330,
+  "peak_rss_kib": 373864
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Integrity.BoundedChain": {
+  "wall_ms": 269,
+  "peak_rss_kib": 389740
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Integrity.Sha256": {
+  "wall_ms": 270,
+  "peak_rss_kib": 389352
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.AntiUnify": {
+  "wall_ms": 280,
+  "peak_rss_kib": 390220
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.ArchiveBuild": {
+  "wall_ms": 318,
+  "peak_rss_kib": 366088
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.ArchiveTrial": {
+  "wall_ms": 278,
+  "peak_rss_kib": 407904
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.BasisIdentity": {
+  "wall_ms": 253,
+  "peak_rss_kib": 400596
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Boundaries": {
+  "wall_ms": 299,
+  "peak_rss_kib": 377244
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Charts": {
+  "wall_ms": 297,
+  "peak_rss_kib": 382908
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Compose": {
+  "wall_ms": 325,
+  "peak_rss_kib": 369836
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Dictionary": {
+  "wall_ms": 311,
+  "peak_rss_kib": 371412
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.DictionaryFit": {
+  "wall_ms": 273,
+  "peak_rss_kib": 393836
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Effort": {
+  "wall_ms": 426,
+  "peak_rss_kib": 380332
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Engine": {
+  "wall_ms": 297,
+  "peak_rss_kib": 410924
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Enumerate": {
+  "wall_ms": 286,
+  "peak_rss_kib": 381900
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Expression": {
+  "wall_ms": 256,
+  "peak_rss_kib": 390932
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.FrameMeasure": {
+  "wall_ms": 269,
+  "peak_rss_kib": 392912
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.GeneralFit": {
+  "wall_ms": 265,
+  "peak_rss_kib": 394460
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.HashRope": {
+  "wall_ms": 259,
+  "peak_rss_kib": 394444
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.HuffmanFit": {
+  "wall_ms": 303,
+  "peak_rss_kib": 375668
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.HuffmanProgram": {
+  "wall_ms": 309,
+  "peak_rss_kib": 395744
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Identity": {
+  "wall_ms": 281,
+  "peak_rss_kib": 387148
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.InputModels": {
+  "wall_ms": 262,
+  "peak_rss_kib": 405536
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Lower": {
+  "wall_ms": 310,
+  "peak_rss_kib": 373208
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.LzFit": {
+  "wall_ms": 287,
+  "peak_rss_kib": 373672
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.LzProgram": {
+  "wall_ms": 311,
+  "peak_rss_kib": 356896
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.ModelFit": {
+  "wall_ms": 331,
+  "peak_rss_kib": 347468
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Normalize": {
+  "wall_ms": 273,
+  "peak_rss_kib": 395712
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.NormalizeCredit": {
+  "wall_ms": 382,
+  "peak_rss_kib": 398284
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.NormalizeObjects": {
+  "wall_ms": 315,
+  "peak_rss_kib": 380392
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Order": {
+  "wall_ms": 258,
+  "peak_rss_kib": 391020
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.OrderRope": {
+  "wall_ms": 341,
+  "peak_rss_kib": 400704
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Overlay": {
+  "wall_ms": 250,
+  "peak_rss_kib": 403108
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.PackedDictionary": {
+  "wall_ms": 280,
+  "peak_rss_kib": 379500
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.PackedFit": {
+  "wall_ms": 293,
+  "peak_rss_kib": 385780
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.PackedLayout": {
+  "wall_ms": 320,
+  "peak_rss_kib": 371292
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.PrefixModels": {
+  "wall_ms": 262,
+  "peak_rss_kib": 402492
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Ranking": {
+  "wall_ms": 287,
+  "peak_rss_kib": 371236
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Residual": {
+  "wall_ms": 312,
+  "peak_rss_kib": 372512
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.ResidualRope": {
+  "wall_ms": 266,
+  "peak_rss_kib": 398576
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.RopeBuilder": {
+  "wall_ms": 299,
+  "peak_rss_kib": 372120
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.RopeLex": {
+  "wall_ms": 332,
+  "peak_rss_kib": 355148
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.RopeQueue": {
+  "wall_ms": 280,
+  "peak_rss_kib": 377988
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.RopeWords": {
+  "wall_ms": 299,
+  "peak_rss_kib": 370976
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Schedule": {
+  "wall_ms": 289,
+  "peak_rss_kib": 367128
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Sharing": {
+  "wall_ms": 323,
+  "peak_rss_kib": 345336
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.SharingJob": {
+  "wall_ms": 330,
+  "peak_rss_kib": 347628
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.State": {
+  "wall_ms": 263,
+  "peak_rss_kib": 393708
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.StreamBuilder": {
+  "wall_ms": 293,
+  "peak_rss_kib": 382128
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Synthesis": {
+  "wall_ms": 264,
+  "peak_rss_kib": 416888
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.Verify": {
+  "wall_ms": 297,
+  "peak_rss_kib": 365492
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Search.VerifyRope": {
+  "wall_ms": 297,
+  "peak_rss_kib": 377040
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.Cursor": {
+  "wall_ms": 288,
+  "peak_rss_kib": 378108
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.Domains": {
+  "wall_ms": 260,
+  "peak_rss_kib": 386184
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.Frame": {
+  "wall_ms": 258,
+  "peak_rss_kib": 396268
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.FrameParse": {
+  "wall_ms": 282,
+  "peak_rss_kib": 400348
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.GraphEmit": {
+  "wall_ms": 371,
+  "peak_rss_kib": 402668
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.GraphParse": {
+  "wall_ms": 325,
+  "peak_rss_kib": 360068
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.ObjectSplit": {
+  "wall_ms": 331,
+  "peak_rss_kib": 354812
+ },
+ "LexLeanAudit.Adf5e2ce558cca714ca38b5056f5cc3e8.Uorc.Uorc.Wire.Word": {
+  "wall_ms": 300,
+  "peak_rss_kib": 377884
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.LexLeanRuntime.Collections": {
+  "wall_ms": 320,
+  "peak_rss_kib": 377520
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.LexLeanRuntime.Laws": {
+  "wall_ms": 270,
+  "peak_rss_kib": 395680
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.LexLeanRuntime.Portable": {
+  "wall_ms": 288,
+  "peak_rss_kib": 397116
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Client": {
+  "wall_ms": 272,
+  "peak_rss_kib": 442076
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.Archive": {
+  "wall_ms": 291,
+  "peak_rss_kib": 400784
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.Delta": {
+  "wall_ms": 232,
+  "peak_rss_kib": 321900
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.LzDecode": {
+  "wall_ms": 310,
+  "peak_rss_kib": 352504
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.LzEncode": {
+  "wall_ms": 236,
+  "peak_rss_kib": 405804
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.NcmDecode": {
+  "wall_ms": 299,
+  "peak_rss_kib": 407312
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.NcmEncode": {
+  "wall_ms": 362,
+  "peak_rss_kib": 408928
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.Table": {
+  "wall_ms": 307,
+  "peak_rss_kib": 366860
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Codec.X86": {
+  "wall_ms": 289,
+  "peak_rss_kib": 367280
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Basis": {
+  "wall_ms": 309,
+  "peak_rss_kib": 370956
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.ByteBuilder": {
+  "wall_ms": 274,
+  "peak_rss_kib": 383864
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Bytes": {
+  "wall_ms": 249,
+  "peak_rss_kib": 395088
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.ExecutionCredit": {
+  "wall_ms": 298,
+  "peak_rss_kib": 390140
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Graph": {
+  "wall_ms": 277,
+  "peak_rss_kib": 392880
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Lifetime": {
+  "wall_ms": 253,
+  "peak_rss_kib": 400484
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Resources": {
+  "wall_ms": 271,
+  "peak_rss_kib": 394096
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Slots": {
+  "wall_ms": 228,
+  "peak_rss_kib": 407724
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.StepMachine": {
+  "wall_ms": 321,
+  "peak_rss_kib": 383632
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Store": {
+  "wall_ms": 292,
+  "peak_rss_kib": 383728
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Types": {
+  "wall_ms": 249,
+  "peak_rss_kib": 400768
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Core.Validation": {
+  "wall_ms": 321,
+  "peak_rss_kib": 373756
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Integrity.BoundedChain": {
+  "wall_ms": 308,
+  "peak_rss_kib": 368376
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Integrity.Sha256": {
+  "wall_ms": 310,
+  "peak_rss_kib": 378668
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.AntiUnify": {
+  "wall_ms": 300,
+  "peak_rss_kib": 382716
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.ArchiveBuild": {
+  "wall_ms": 259,
+  "peak_rss_kib": 403768
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.ArchiveTrial": {
+  "wall_ms": 265,
+  "peak_rss_kib": 413260
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.BasisIdentity": {
+  "wall_ms": 271,
+  "peak_rss_kib": 396076
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Boundaries": {
+  "wall_ms": 232,
+  "peak_rss_kib": 394744
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Charts": {
+  "wall_ms": 227,
+  "peak_rss_kib": 402360
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Compose": {
+  "wall_ms": 237,
+  "peak_rss_kib": 402028
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Dictionary": {
+  "wall_ms": 217,
+  "peak_rss_kib": 270388
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.DictionaryFit": {
+  "wall_ms": 256,
+  "peak_rss_kib": 399092
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Effort": {
+  "wall_ms": 198,
+  "peak_rss_kib": 309996
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Engine": {
+  "wall_ms": 262,
+  "peak_rss_kib": 436792
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Enumerate": {
+  "wall_ms": 240,
+  "peak_rss_kib": 401388
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Expression": {
+  "wall_ms": 218,
+  "peak_rss_kib": 262280
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.FrameMeasure": {
+  "wall_ms": 230,
+  "peak_rss_kib": 264016
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.GeneralFit": {
+  "wall_ms": 239,
+  "peak_rss_kib": 409896
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.HashRope": {
+  "wall_ms": 247,
+  "peak_rss_kib": 399288
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.HuffmanFit": {
+  "wall_ms": 229,
+  "peak_rss_kib": 405632
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.HuffmanProgram": {
+  "wall_ms": 239,
+  "peak_rss_kib": 402240
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Identity": {
+  "wall_ms": 300,
+  "peak_rss_kib": 381064
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.InputModels": {
+  "wall_ms": 320,
+  "peak_rss_kib": 379704
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Lower": {
+  "wall_ms": 224,
+  "peak_rss_kib": 315440
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.LzFit": {
+  "wall_ms": 230,
+  "peak_rss_kib": 406284
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.LzProgram": {
+  "wall_ms": 270,
+  "peak_rss_kib": 391432
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.ModelFit": {
+  "wall_ms": 228,
+  "peak_rss_kib": 325032
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Normalize": {
+  "wall_ms": 226,
+  "peak_rss_kib": 402224
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.NormalizeCredit": {
+  "wall_ms": 239,
+  "peak_rss_kib": 402648
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.NormalizeObjects": {
+  "wall_ms": 302,
+  "peak_rss_kib": 388284
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Order": {
+  "wall_ms": 266,
+  "peak_rss_kib": 393308
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.OrderRope": {
+  "wall_ms": 280,
+  "peak_rss_kib": 377992
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Overlay": {
+  "wall_ms": 278,
+  "peak_rss_kib": 393044
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.PackedDictionary": {
+  "wall_ms": 274,
+  "peak_rss_kib": 392892
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.PackedFit": {
+  "wall_ms": 269,
+  "peak_rss_kib": 395392
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.PackedLayout": {
+  "wall_ms": 300,
+  "peak_rss_kib": 376224
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.PrefixModels": {
+  "wall_ms": 240,
+  "peak_rss_kib": 409300
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Ranking": {
+  "wall_ms": 220,
+  "peak_rss_kib": 304084
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Residual": {
+  "wall_ms": 258,
+  "peak_rss_kib": 402284
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.ResidualRope": {
+  "wall_ms": 236,
+  "peak_rss_kib": 314400
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.RopeBuilder": {
+  "wall_ms": 267,
+  "peak_rss_kib": 391100
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.RopeLex": {
+  "wall_ms": 302,
+  "peak_rss_kib": 378912
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.RopeQueue": {
+  "wall_ms": 276,
+  "peak_rss_kib": 378608
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.RopeWords": {
+  "wall_ms": 291,
+  "peak_rss_kib": 387988
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Schedule": {
+  "wall_ms": 274,
+  "peak_rss_kib": 382264
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Sharing": {
+  "wall_ms": 268,
+  "peak_rss_kib": 386932
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.SharingJob": {
+  "wall_ms": 251,
+  "peak_rss_kib": 404520
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.State": {
+  "wall_ms": 215,
+  "peak_rss_kib": 314564
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.StreamBuilder": {
+  "wall_ms": 236,
+  "peak_rss_kib": 401596
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Synthesis": {
+  "wall_ms": 261,
+  "peak_rss_kib": 421224
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.Verify": {
+  "wall_ms": 217,
+  "peak_rss_kib": 302600
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Search.VerifyRope": {
+  "wall_ms": 207,
+  "peak_rss_kib": 306900
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Wire.Cursor": {
+  "wall_ms": 210,
+  "peak_rss_kib": 308992
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Wire.Frame": {
+  "wall_ms": 233,
+  "peak_rss_kib": 279444
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Wire.FrameParse": {
+  "wall_ms": 272,
+  "peak_rss_kib": 400596
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Wire.GraphEmit": {
+  "wall_ms": 243,
+  "peak_rss_kib": 402584
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Wire.GraphParse": {
+  "wall_ms": 330,
+  "peak_rss_kib": 407364
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Wire.ObjectSplit": {
+  "wall_ms": 245,
+  "peak_rss_kib": 398136
+ },
+ "LexLeanAudit.Afa8bb984966bdbe919a2a729424aead1.Uorc.Uorc.Wire.Word": {
+  "wall_ms": 296,
+  "peak_rss_kib": 374044
+ },
+ "LexLeanExtract.X0cae2276461b421f6b0e5ce4dd2bf878": {
+  "wall_ms": 252869,
+  "peak_rss_kib": 1966404
+ },
+ "LexLeanExtract.X21150880e73bd43477370f0a23a10ff1": {
+  "wall_ms": 207874,
+  "peak_rss_kib": 2047124
+ },
+ "LexLeanExtract.X4fdabfcfff61ea4488f91f224193f157": {
+  "wall_ms": 190528,
+  "peak_rss_kib": 2108468
+ },
+ "LexLeanExtract.Xdf5e2ce558cca714ca38b5056f5cc3e8": {
+  "wall_ms": 225991,
+  "peak_rss_kib": 2105100
+ },
+ "LexLeanExtract.Xfa8bb984966bdbe919a2a729424aead1": {
+  "wall_ms": 204729,
+  "peak_rss_kib": 2073740
+ },
+ "LexLeanIdentityProbe": {
+  "wall_ms": 3301,
+  "peak_rss_kib": 187232
+ },
+ "LexLeanPreservation.Compose": {
+  "wall_ms": 2986,
+  "peak_rss_kib": 914972
+ },
+ "LexLeanPreservation.Core": {
+  "wall_ms": 4072,
+  "peak_rss_kib": 903608
+ },
+ "LexLeanPreservation.Fixed": {
+  "wall_ms": 3297,
+  "peak_rss_kib": 883320
+ },
+ "LexLeanPreservation.Keys": {
+  "wall_ms": 4442,
+  "peak_rss_kib": 897152
+ },
+ "LexLeanPreservation.Primitives": {
+  "wall_ms": 2880,
+  "peak_rss_kib": 872976
+ },
+ "LexLeanPreservation.RustBase": {
+  "wall_ms": 4412,
+  "peak_rss_kib": 916308
+ },
+ "LexLeanPreservation.RustCorr": {
+  "wall_ms": 5593,
+  "peak_rss_kib": 1006196
+ },
+ "LexLeanPreservation.RustLemmas": {
+  "wall_ms": 39171,
+  "peak_rss_kib": 1589720
+ },
+ "LexLeanPreservation.RustMatches": {
+  "wall_ms": 8418,
+  "peak_rss_kib": 1064468
+ },
+ "LexLeanPreservation.RustSound": {
+  "wall_ms": 7408,
+  "peak_rss_kib": 1034724
+ },
+ "LexLeanPreservation.Templates": {
+  "wall_ms": 3656,
+  "peak_rss_kib": 902776
+ },
+ "LexLeanPreservation.Validate": {
+  "wall_ms": 2991,
+  "peak_rss_kib": 892172
+ },
+ "LexLeanPreservation.Values": {
+  "wall_ms": 2861,
+  "peak_rss_kib": 875044
+ },
+ "LexLeanPreserve.Audit": {
+  "wall_ms": 12646,
+  "peak_rss_kib": 2266632
+ },
+ "LexLeanPreserve.R0": {
+  "wall_ms": 1153135,
+  "peak_rss_kib": 3342064
+ },
+ "LexLeanPreserve.R0.Compose.RustStd": {
+  "wall_ms": 9814,
+  "peak_rss_kib": 1969716
+ },
+ "LexLeanPreserve.R0.RustStd": {
+  "wall_ms": 416851,
+  "peak_rss_kib": 3960488
+ },
+ "LexLeanPreserve.R1": {
+  "wall_ms": 1557206,
+  "peak_rss_kib": 4474364
+ },
+ "LexLeanPreserve.R1.Compose.RustStd": {
+  "wall_ms": 10470,
+  "peak_rss_kib": 2040908
+ },
+ "LexLeanPreserve.R1.RustStd": {
+  "wall_ms": 4659222,
+  "peak_rss_kib": 9543720
+ },
+ "LexLeanPreserve.R2": {
+  "wall_ms": 1544780,
+  "peak_rss_kib": 4556544
+ },
+ "LexLeanPreserve.R2.Compose.RustStd": {
+  "wall_ms": 7078,
+  "peak_rss_kib": 2010100
+ },
+ "LexLeanPreserve.R2.RustStd": {
+  "wall_ms": 4412836,
+  "peak_rss_kib": 8761104
+ },
+ "LexLeanProbe.P0cae2276461b421f6b0e5ce4dd2bf878": {
+  "wall_ms": 13995,
+  "peak_rss_kib": 323696
+ },
+ "LexLeanProbe.P21150880e73bd43477370f0a23a10ff1": {
+  "wall_ms": 289,
+  "peak_rss_kib": 371288
+ },
+ "LexLeanProbe.P4fdabfcfff61ea4488f91f224193f157": {
+  "wall_ms": 245,
+  "peak_rss_kib": 392200
+ },
+ "LexLeanProbe.Pdf5e2ce558cca714ca38b5056f5cc3e8": {
+  "wall_ms": 359,
+  "peak_rss_kib": 394556
+ },
+ "LexLeanProbe.Pfa8bb984966bdbe919a2a729424aead1": {
+  "wall_ms": 247,
+  "peak_rss_kib": 394560
+ },
+ "LexLeanRuntime.Collections": {
+  "wall_ms": 806,
+  "peak_rss_kib": 1440484
+ },
+ "LexLeanRuntime.Laws": {
+  "wall_ms": 849,
+  "peak_rss_kib": 1444148
+ },
+ "LexLeanRuntime.Portable": {
+  "wall_ms": 818,
+  "peak_rss_kib": 1440404
+ },
+ "LexLeanTarget.RustSemantics": {
+  "wall_ms": 1061,
+  "peak_rss_kib": 464360
+ },
+ "LexLeanTarget.RustSyntax": {
+  "wall_ms": 1068,
+  "peak_rss_kib": 459540
+ },
+ "LexLeanTarget.TargetSemantics": {
+  "wall_ms": 15004,
+  "peak_rss_kib": 555412
+ },
+ "LexLeanTarget.TargetSyntax": {
+  "wall_ms": 807,
+  "peak_rss_kib": 430844
+ },
+ "Uorc.Uorc.Client": {
+  "wall_ms": 2652,
+  "peak_rss_kib": 1514592
+ },
+ "Uorc.Uorc.Codec.Archive": {
+  "wall_ms": 23660,
+  "peak_rss_kib": 1456164
+ },
+ "Uorc.Uorc.Codec.Delta": {
+  "wall_ms": 770,
+  "peak_rss_kib": 1442452
+ },
+ "Uorc.Uorc.Codec.LzDecode": {
+  "wall_ms": 699,
+  "peak_rss_kib": 1442652
+ },
+ "Uorc.Uorc.Codec.LzEncode": {
+  "wall_ms": 801,
+  "peak_rss_kib": 1443520
+ },
+ "Uorc.Uorc.Codec.NcmDecode": {
+  "wall_ms": 754,
+  "peak_rss_kib": 1444928
+ },
+ "Uorc.Uorc.Codec.NcmEncode": {
+  "wall_ms": 894,
+  "peak_rss_kib": 1445288
+ },
+ "Uorc.Uorc.Codec.Table": {
+  "wall_ms": 739,
+  "peak_rss_kib": 1442264
+ },
+ "Uorc.Uorc.Codec.X86": {
+  "wall_ms": 609,
+  "peak_rss_kib": 1442516
+ },
+ "Uorc.Uorc.Core.Basis": {
+  "wall_ms": 2324,
+  "peak_rss_kib": 1494312
+ },
+ "Uorc.Uorc.Core.ByteBuilder": {
+  "wall_ms": 1484,
+  "peak_rss_kib": 1449144
+ },
+ "Uorc.Uorc.Core.Bytes": {
+  "wall_ms": 723,
+  "peak_rss_kib": 1447168
+ },
+ "Uorc.Uorc.Core.ExecutionCredit": {
+  "wall_ms": 1448,
+  "peak_rss_kib": 1455540
+ },
+ "Uorc.Uorc.Core.Graph": {
+  "wall_ms": 1665,
+  "peak_rss_kib": 1449824
+ },
+ "Uorc.Uorc.Core.Lifetime": {
+  "wall_ms": 2473,
+  "peak_rss_kib": 1508160
+ },
+ "Uorc.Uorc.Core.Resources": {
+  "wall_ms": 731,
+  "peak_rss_kib": 1445908
+ },
+ "Uorc.Uorc.Core.Slots": {
+  "wall_ms": 1530,
+  "peak_rss_kib": 1449160
+ },
+ "Uorc.Uorc.Core.StepMachine": {
+  "wall_ms": 2379,
+  "peak_rss_kib": 1454928
+ },
+ "Uorc.Uorc.Core.Store": {
+  "wall_ms": 2689,
+  "peak_rss_kib": 1448444
+ },
+ "Uorc.Uorc.Core.Types": {
+  "wall_ms": 2844,
+  "peak_rss_kib": 1452504
+ },
+ "Uorc.Uorc.Core.Validation": {
+  "wall_ms": 4252,
+  "peak_rss_kib": 1540136
+ },
+ "Uorc.Uorc.Integrity.BoundedChain": {
+  "wall_ms": 1111,
+  "peak_rss_kib": 1443096
+ },
+ "Uorc.Uorc.Integrity.Sha256": {
+  "wall_ms": 2930,
+  "peak_rss_kib": 1467504
+ },
+ "Uorc.Uorc.Search.AntiUnify": {
+  "wall_ms": 1577,
+  "peak_rss_kib": 1450528
+ },
+ "Uorc.Uorc.Search.ArchiveBuild": {
+  "wall_ms": 1275,
+  "peak_rss_kib": 1454032
+ },
+ "Uorc.Uorc.Search.ArchiveTrial": {
+  "wall_ms": 2030,
+  "peak_rss_kib": 1469148
+ },
+ "Uorc.Uorc.Search.BasisIdentity": {
+  "wall_ms": 1157,
+  "peak_rss_kib": 1453276
+ },
+ "Uorc.Uorc.Search.Boundaries": {
+  "wall_ms": 309,
+  "peak_rss_kib": 292392
+ },
+ "Uorc.Uorc.Search.Charts": {
+  "wall_ms": 1222,
+  "peak_rss_kib": 1450312
+ },
+ "Uorc.Uorc.Search.Compose": {
+  "wall_ms": 1127,
+  "peak_rss_kib": 1450168
+ },
+ "Uorc.Uorc.Search.Dictionary": {
+  "wall_ms": 1076,
+  "peak_rss_kib": 1449684
+ },
+ "Uorc.Uorc.Search.DictionaryFit": {
+  "wall_ms": 1994,
+  "peak_rss_kib": 1497252
+ },
+ "Uorc.Uorc.Search.Effort": {
+  "wall_ms": 1894,
+  "peak_rss_kib": 1452572
+ },
+ "Uorc.Uorc.Search.Engine": {
+  "wall_ms": 3805,
+  "peak_rss_kib": 1485912
+ },
+ "Uorc.Uorc.Search.Enumerate": {
+  "wall_ms": 1674,
+  "peak_rss_kib": 1465736
+ },
+ "Uorc.Uorc.Search.Expression": {
+  "wall_ms": 1336,
+  "peak_rss_kib": 1450004
+ },
+ "Uorc.Uorc.Search.FrameMeasure": {
+  "wall_ms": 1016,
+  "peak_rss_kib": 1453632
+ },
+ "Uorc.Uorc.Search.GeneralFit": {
+  "wall_ms": 1269,
+  "peak_rss_kib": 1458088
+ },
+ "Uorc.Uorc.Search.HashRope": {
+  "wall_ms": 1137,
+  "peak_rss_kib": 1449172
+ },
+ "Uorc.Uorc.Search.HuffmanFit": {
+  "wall_ms": 3706,
+  "peak_rss_kib": 1453180
+ },
+ "Uorc.Uorc.Search.HuffmanProgram": {
+  "wall_ms": 1275,
+  "peak_rss_kib": 1450084
+ },
+ "Uorc.Uorc.Search.Identity": {
+  "wall_ms": 1306,
+  "peak_rss_kib": 1452416
+ },
+ "Uorc.Uorc.Search.InputModels": {
+  "wall_ms": 1099,
+  "peak_rss_kib": 1459024
+ },
+ "Uorc.Uorc.Search.Lower": {
+  "wall_ms": 1339,
+  "peak_rss_kib": 1451636
+ },
+ "Uorc.Uorc.Search.LzFit": {
+  "wall_ms": 1867,
+  "peak_rss_kib": 1452052
+ },
+ "Uorc.Uorc.Search.LzProgram": {
+  "wall_ms": 1331,
+  "peak_rss_kib": 1450488
+ },
+ "Uorc.Uorc.Search.ModelFit": {
+  "wall_ms": 1203,
+  "peak_rss_kib": 1457188
+ },
+ "Uorc.Uorc.Search.Normalize": {
+  "wall_ms": 1711,
+  "peak_rss_kib": 1452500
+ },
+ "Uorc.Uorc.Search.NormalizeCredit": {
+  "wall_ms": 9952,
+  "peak_rss_kib": 1463732
+ },
+ "Uorc.Uorc.Search.NormalizeObjects": {
+  "wall_ms": 1501,
+  "peak_rss_kib": 1455216
+ },
+ "Uorc.Uorc.Search.Order": {
+  "wall_ms": 1058,
+  "peak_rss_kib": 1442524
+ },
+ "Uorc.Uorc.Search.OrderRope": {
+  "wall_ms": 1288,
+  "peak_rss_kib": 1448016
+ },
+ "Uorc.Uorc.Search.Overlay": {
+  "wall_ms": 1173,
+  "peak_rss_kib": 1453680
+ },
+ "Uorc.Uorc.Search.PackedDictionary": {
+  "wall_ms": 1072,
+  "peak_rss_kib": 1449972
+ },
+ "Uorc.Uorc.Search.PackedFit": {
+  "wall_ms": 1309,
+  "peak_rss_kib": 1455460
+ },
+ "Uorc.Uorc.Search.PackedLayout": {
+  "wall_ms": 3215,
+  "peak_rss_kib": 1459976
+ },
+ "Uorc.Uorc.Search.PrefixModels": {
+  "wall_ms": 1100,
+  "peak_rss_kib": 1458152
+ },
+ "Uorc.Uorc.Search.Ranking": {
+  "wall_ms": 1117,
+  "peak_rss_kib": 1449472
+ },
+ "Uorc.Uorc.Search.Residual": {
+  "wall_ms": 1455,
+  "peak_rss_kib": 1453104
+ },
+ "Uorc.Uorc.Search.ResidualRope": {
+  "wall_ms": 1585,
+  "peak_rss_kib": 1461512
+ },
+ "Uorc.Uorc.Search.RopeBuilder": {
+  "wall_ms": 1119,
+  "peak_rss_kib": 1450268
+ },
+ "Uorc.Uorc.Search.RopeLex": {
+  "wall_ms": 1135,
+  "peak_rss_kib": 1448316
+ },
+ "Uorc.Uorc.Search.RopeQueue": {
+  "wall_ms": 1258,
+  "peak_rss_kib": 1449168
+ },
+ "Uorc.Uorc.Search.RopeWords": {
+  "wall_ms": 1292,
+  "peak_rss_kib": 1451264
+ },
+ "Uorc.Uorc.Search.Schedule": {
+  "wall_ms": 752,
+  "peak_rss_kib": 1442680
+ },
+ "Uorc.Uorc.Search.Sharing": {
+  "wall_ms": 1116,
+  "peak_rss_kib": 1455128
+ },
+ "Uorc.Uorc.Search.SharingJob": {
+  "wall_ms": 1205,
+  "peak_rss_kib": 1455592
+ },
+ "Uorc.Uorc.Search.State": {
+  "wall_ms": 1190,
+  "peak_rss_kib": 1450784
+ },
+ "Uorc.Uorc.Search.StreamBuilder": {
+  "wall_ms": 1170,
+  "peak_rss_kib": 1449680
+ },
+ "Uorc.Uorc.Search.Synthesis": {
+  "wall_ms": 2097,
+  "peak_rss_kib": 1479728
+ },
+ "Uorc.Uorc.Search.Verify": {
+  "wall_ms": 678,
+  "peak_rss_kib": 1442284
+ },
+ "Uorc.Uorc.Search.VerifyRope": {
+  "wall_ms": 780,
+  "peak_rss_kib": 1448136
+ },
+ "Uorc.Uorc.Wire.Cursor": {
+  "wall_ms": 2047,
+  "peak_rss_kib": 1442580
+ },
+ "Uorc.Uorc.Wire.Frame": {
+  "wall_ms": 2011,
+  "peak_rss_kib": 1461632
+ },
+ "Uorc.Uorc.Wire.FrameParse": {
+  "wall_ms": 10269,
+  "peak_rss_kib": 1502828
+ },
+ "Uorc.Uorc.Wire.GraphEmit": {
+  "wall_ms": 2245,
+  "peak_rss_kib": 1454672
+ },
+ "Uorc.Uorc.Wire.GraphParse": {
+  "wall_ms": 14372,
+  "peak_rss_kib": 1472636
+ },
+ "Uorc.Uorc.Wire.ObjectSplit": {
+  "wall_ms": 1593,
+  "peak_rss_kib": 1447792
+ },
+ "Uorc.Uorc.Wire.Word": {
+  "wall_ms": 1097,
+  "peak_rss_kib": 1455136
+ }
+}

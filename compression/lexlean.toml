@@ -1,0 +1,27 @@
+spec = "lexlean/project/1"
+name = "uorc-authority"
+language = "1.2"
+module_prefix = "Uorc"
+source_roots = ["src"]
+entrypoints = ["src/Uorc/Registry.lex.tex", "src/Uorc/Specification.lex.tex"]
+build_root = ".lexlean"
+lockfile = "lexlean.lock"
+lean_workspace = "."
+lean_toolchain = "leanprover/lean4:v4.32.1"
+
+[[lexicon_source]]
+package = "lexlean.std.bool"
+kind = "builtin"
+
+[limits]
+max_file_bytes = 134217728
+max_total_source_bytes = 1073741824
+max_primitive_atoms = 2000000
+max_token_lattice_edges = 4000000
+max_parse_states = 4000000
+max_ir_nodes = 2000000
+max_scope_depth = 1024
+max_import_depth = 128
+max_diagnostics = 256
+max_child_output_bytes = 67108864
+child_timeout_ms = 1800000

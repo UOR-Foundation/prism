@@ -1,0 +1,3110 @@
+\begin{lexlean}{Uorc.Search.HuffmanProgram}
+\importmodule{Uorc.Core.Graph}
+\importmodule{Uorc.Core.Types}
+\importmodule{Uorc.Core.Bytes}
+\title{Parameters}
+\begin{semanticmodule}
+definition{
+  name: joinBoundedList0,
+  parameters: [
+    prefixValues : (List Uorc.Core.Graph::Instruction),
+    suffixValues : (List Uorc.Core.Graph::Instruction)
+  ],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (match prefixValues
+    | List.nil => suffixValues
+    | List.cons firstValue remainingValues => (cons firstValue (joinBoundedList0 remainingValues suffixValues))),
+  recursive_argument: prefixValues
+}
+
+definition{
+  name: traverseBlockSlotA,
+  parameters: [],
+  result: Nat,
+  body: 0,
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotB,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotC,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotD,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotE,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotF,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotG,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotH,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotI,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotJ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotK,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotL,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotM,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotN,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotO,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotP,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotQ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotR,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotS,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotT,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotU,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotV,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotW,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotX,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotY,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotZ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAA,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAB,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAC,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAD,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAE,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAF,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAG,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAH,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAI,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAJ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAK,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAL,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAM,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAN,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAO,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAP,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAQ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAR,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAS,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAT,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAU,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAV,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAW,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAX,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAY,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotAZ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBA,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotAZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBB,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBC,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBD,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBE,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBF,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBG,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBH,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBI,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBJ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBK,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBL,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBM,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBN,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBO,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBP,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBQ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBR,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBS,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBT,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBU,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBV,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBW,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBX,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBY,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotBZ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCA,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotBZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCB,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCC,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCD,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCE,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCF,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCG,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCH,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCI,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCJ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCK,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCL,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCM,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCN,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCO,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCP,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCQ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCR,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCS,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCT,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCU,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCV,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCW,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCX,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCY,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotCZ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDA,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotCZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDB,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDC,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDD,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDE,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDF,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDG,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDH,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDI,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDJ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDK,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDL,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDM,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDN,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDO,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDP,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDQ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDR,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDS,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDT,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDU,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDV,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDW,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDX,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDY,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotDZ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEA,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotDZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEB,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEC,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotED,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEE,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotED) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEF,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEG,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEH,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEI,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEJ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEK,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEL,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEM,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEN,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEO,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEP,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEQ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotER,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotES,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotER) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotET,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotES) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEU,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotET) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEV,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEW,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEX,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEY,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotEZ,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotFA,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotEZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotFB,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotFA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotFC,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotFB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: traverseBlockSlotFD,
+  parameters: [],
+  result: Nat,
+  body: ((traverseBlockSlotFC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: boundedListPart0,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotG) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotG) (traverseBlockSlotF) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotH) (traverseBlockSlotG) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotJ) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotJ) (traverseBlockSlotI) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotK) (traverseBlockSlotJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotM) (traverseBlockSlotK) : Nat) (prim subtract (traverseBlockSlotM) (traverseBlockSlotL) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart1,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotN) (traverseBlockSlotH) : Nat) (prim subtract (traverseBlockSlotN) (traverseBlockSlotM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (2 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotP) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotP) (traverseBlockSlotO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotQ) (traverseBlockSlotP) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (16 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotS) (traverseBlockSlotQ) : Nat) (prim subtract (traverseBlockSlotS) (traverseBlockSlotR) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotT) (traverseBlockSlotN) : Nat) (prim subtract (traverseBlockSlotT) (traverseBlockSlotS) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (3 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart2,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotV) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotV) (traverseBlockSlotU) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotW) (traverseBlockSlotV) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (24 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotY) (traverseBlockSlotW) : Nat) (prim subtract (traverseBlockSlotY) (traverseBlockSlotX) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotZ) (traverseBlockSlotT) : Nat) (prim subtract (traverseBlockSlotZ) (traverseBlockSlotY) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (4 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotAB) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotAB) (traverseBlockSlotAA) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotAC) (traverseBlockSlotAB) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart3,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (32 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotAE) (traverseBlockSlotAC) : Nat) (prim subtract (traverseBlockSlotAE) (traverseBlockSlotAD) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotAF) (traverseBlockSlotZ) : Nat) (prim subtract (traverseBlockSlotAF) (traverseBlockSlotAE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (5 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotAH) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotAH) (traverseBlockSlotAG) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotAI) (traverseBlockSlotAH) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (40 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotAK) (traverseBlockSlotAI) : Nat) (prim subtract (traverseBlockSlotAK) (traverseBlockSlotAJ) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart4,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotAL) (traverseBlockSlotAF) : Nat) (prim subtract (traverseBlockSlotAL) (traverseBlockSlotAK) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (6 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotAN) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotAN) (traverseBlockSlotAM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotAO) (traverseBlockSlotAN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (48 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotAQ) (traverseBlockSlotAO) : Nat) (prim subtract (traverseBlockSlotAQ) (traverseBlockSlotAP) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotAR) (traverseBlockSlotAL) : Nat) (prim subtract (traverseBlockSlotAR) (traverseBlockSlotAQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (7 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart5,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotAT) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotAT) (traverseBlockSlotAS) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotAU) (traverseBlockSlotAT) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (56 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotAW) (traverseBlockSlotAU) : Nat) (prim subtract (traverseBlockSlotAW) (traverseBlockSlotAV) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotAX) (traverseBlockSlotAR) : Nat) (prim subtract (traverseBlockSlotAX) (traverseBlockSlotAW) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotAZ) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotAZ) (traverseBlockSlotAY) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotBA) (traverseBlockSlotAZ) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart6,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (9 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (traverseBlockSlotBC) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotBC) (traverseBlockSlotBB) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotBD) (traverseBlockSlotBC) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotBF) (traverseBlockSlotBD) : Nat) (prim subtract (traverseBlockSlotBF) (traverseBlockSlotBE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotBG) (traverseBlockSlotBA) : Nat) (prim subtract (traverseBlockSlotBG) (traverseBlockSlotBF) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (256 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalLess (prim subtract (traverseBlockSlotBI) (traverseBlockSlotBG) : Nat) (prim subtract (traverseBlockSlotBI) (traverseBlockSlotBH) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart7,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (4 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (2 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (traverseBlockSlotBO) (traverseBlockSlotBI) : Nat) (prim subtract (traverseBlockSlotBO) (traverseBlockSlotBG) : Nat) (prim subtract (traverseBlockSlotBO) (traverseBlockSlotBJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (traverseBlockSlotBP) (traverseBlockSlotBI) : Nat) (prim subtract (traverseBlockSlotBP) (traverseBlockSlotAX) : Nat) (prim subtract (traverseBlockSlotBP) (traverseBlockSlotBJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract (traverseBlockSlotBQ) (traverseBlockSlotBP) : Nat) (prim subtract (traverseBlockSlotBQ) (traverseBlockSlotBL) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart8,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalRemainder (prim subtract (traverseBlockSlotBR) (traverseBlockSlotBP) : Nat) (prim subtract (traverseBlockSlotBR) (traverseBlockSlotBL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract (traverseBlockSlotBS) (traverseBlockSlotC) : Nat) (prim subtract (traverseBlockSlotBS) (traverseBlockSlotBQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotBT) (traverseBlockSlotBS) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotBU) (traverseBlockSlotBT) : Nat) (prim subtract (traverseBlockSlotBU) (traverseBlockSlotBR) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotBV) (traverseBlockSlotBU) : Nat) (prim subtract (traverseBlockSlotBV) (traverseBlockSlotBK) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalMultiply (prim subtract (traverseBlockSlotBW) (traverseBlockSlotBO) : Nat) (prim subtract (traverseBlockSlotBW) (traverseBlockSlotBM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalMultiply (prim subtract (traverseBlockSlotBX) (traverseBlockSlotBV) : Nat) (prim subtract (traverseBlockSlotBX) (traverseBlockSlotBN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract (traverseBlockSlotBY) (traverseBlockSlotBW) : Nat) (prim subtract (traverseBlockSlotBY) (traverseBlockSlotBX) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart9,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract (traverseBlockSlotBZ) (traverseBlockSlotBY) : Nat) (prim subtract (traverseBlockSlotBZ) (traverseBlockSlotBK) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract (traverseBlockSlotCA) (traverseBlockSlotD) : Nat) (prim subtract (traverseBlockSlotCA) (traverseBlockSlotBY) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract (traverseBlockSlotCB) (traverseBlockSlotD) : Nat) (prim subtract (traverseBlockSlotCB) (traverseBlockSlotBZ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotCC) (traverseBlockSlotCA) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (traverseBlockSlotCD) (traverseBlockSlotCB) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (traverseBlockSlotCE) (traverseBlockSlotCD) : Nat) (prim subtract (traverseBlockSlotCE) (traverseBlockSlotBL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (traverseBlockSlotCF) (traverseBlockSlotCC) : Nat) (prim subtract (traverseBlockSlotCF) (traverseBlockSlotCE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (traverseBlockSlotCG) (traverseBlockSlotBI) : Nat) (prim subtract (traverseBlockSlotCG) (traverseBlockSlotCF) : Nat) (prim subtract (traverseBlockSlotCG) (traverseBlockSlotBG) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart10,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalLess (prim subtract (traverseBlockSlotCH) (traverseBlockSlotAX) : Nat) (prim subtract (traverseBlockSlotCH) (traverseBlockSlotE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.predicateNot (prim subtract (traverseBlockSlotCI) (traverseBlockSlotBI) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.predicateOr (prim subtract (traverseBlockSlotCJ) (traverseBlockSlotCH) : Nat) (prim subtract (traverseBlockSlotCJ) (traverseBlockSlotCI) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (traverseBlockSlotCM) (traverseBlockSlotCJ) : Nat) (prim subtract (traverseBlockSlotCM) (traverseBlockSlotCK) : Nat) (prim subtract (traverseBlockSlotCM) (traverseBlockSlotCL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract (traverseBlockSlotCN) (traverseBlockSlotCK) : Nat) (prim subtract (traverseBlockSlotCN) (traverseBlockSlotCM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (traverseBlockSlotCO) (traverseBlockSlotBI) : Nat) (prim subtract (traverseBlockSlotCO) (traverseBlockSlotBK) : Nat) (prim subtract (traverseBlockSlotCO) (traverseBlockSlotBJ) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart11,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract (traverseBlockSlotCP) (traverseBlockSlotAX) : Nat) (prim subtract (traverseBlockSlotCP) (traverseBlockSlotCO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotCR) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotCR) (traverseBlockSlotCQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotCS) (traverseBlockSlotCR) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotCU) (traverseBlockSlotB) : Nat) (prim subtract (traverseBlockSlotCU) (traverseBlockSlotCT) : Nat) (prim subtract (traverseBlockSlotCU) (traverseBlockSlotCS) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotCW) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotCW) (traverseBlockSlotCV) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart12,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotCY) (traverseBlockSlotCW) : Nat) (prim subtract (traverseBlockSlotCY) (traverseBlockSlotCX) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotCZ) (traverseBlockSlotCY) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotDB) (traverseBlockSlotCU) : Nat) (prim subtract (traverseBlockSlotDB) (traverseBlockSlotDA) : Nat) (prim subtract (traverseBlockSlotDB) (traverseBlockSlotCZ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (16 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotDD) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotDD) (traverseBlockSlotDC) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart13,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotDF) (traverseBlockSlotDD) : Nat) (prim subtract (traverseBlockSlotDF) (traverseBlockSlotDE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotDG) (traverseBlockSlotDF) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (2 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotDI) (traverseBlockSlotDB) : Nat) (prim subtract (traverseBlockSlotDI) (traverseBlockSlotDH) : Nat) (prim subtract (traverseBlockSlotDI) (traverseBlockSlotDG) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (24 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotDK) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotDK) (traverseBlockSlotDJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotDM) (traverseBlockSlotDK) : Nat) (prim subtract (traverseBlockSlotDM) (traverseBlockSlotDL) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart14,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotDN) (traverseBlockSlotDM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (3 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotDP) (traverseBlockSlotDI) : Nat) (prim subtract (traverseBlockSlotDP) (traverseBlockSlotDO) : Nat) (prim subtract (traverseBlockSlotDP) (traverseBlockSlotDN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (32 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotDR) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotDR) (traverseBlockSlotDQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotDT) (traverseBlockSlotDR) : Nat) (prim subtract (traverseBlockSlotDT) (traverseBlockSlotDS) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotDU) (traverseBlockSlotDT) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart15,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (4 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotDW) (traverseBlockSlotDP) : Nat) (prim subtract (traverseBlockSlotDW) (traverseBlockSlotDV) : Nat) (prim subtract (traverseBlockSlotDW) (traverseBlockSlotDU) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (40 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotDY) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotDY) (traverseBlockSlotDX) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotEA) (traverseBlockSlotDY) : Nat) (prim subtract (traverseBlockSlotEA) (traverseBlockSlotDZ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotEB) (traverseBlockSlotEA) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (5 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart16,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotED) (traverseBlockSlotDW) : Nat) (prim subtract (traverseBlockSlotED) (traverseBlockSlotEC) : Nat) (prim subtract (traverseBlockSlotED) (traverseBlockSlotEB) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (48 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotEF) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotEF) (traverseBlockSlotEE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotEH) (traverseBlockSlotEF) : Nat) (prim subtract (traverseBlockSlotEH) (traverseBlockSlotEG) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotEI) (traverseBlockSlotEH) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (6 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotEK) (traverseBlockSlotED) : Nat) (prim subtract (traverseBlockSlotEK) (traverseBlockSlotEJ) : Nat) (prim subtract (traverseBlockSlotEK) (traverseBlockSlotEI) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart17,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (56 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotEM) (traverseBlockSlotCP) : Nat) (prim subtract (traverseBlockSlotEM) (traverseBlockSlotEL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotEO) (traverseBlockSlotEM) : Nat) (prim subtract (traverseBlockSlotEO) (traverseBlockSlotEN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotEP) (traverseBlockSlotEO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (7 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotER) (traverseBlockSlotEK) : Nat) (prim subtract (traverseBlockSlotER) (traverseBlockSlotEQ) : Nat) (prim subtract (traverseBlockSlotER) (traverseBlockSlotEP) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart18,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotET) (traverseBlockSlotCG) : Nat) (prim subtract (traverseBlockSlotET) (traverseBlockSlotES) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotEU) (traverseBlockSlotET) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotEW) (traverseBlockSlotER) : Nat) (prim subtract (traverseBlockSlotEW) (traverseBlockSlotEV) : Nat) (prim subtract (traverseBlockSlotEW) (traverseBlockSlotEU) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (traverseBlockSlotEY) (traverseBlockSlotCG) : Nat) (prim subtract (traverseBlockSlotEY) (traverseBlockSlotEX) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (traverseBlockSlotFA) (traverseBlockSlotEY) : Nat) (prim subtract (traverseBlockSlotFA) (traverseBlockSlotEZ) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart19,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (traverseBlockSlotFB) (traverseBlockSlotFA) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (9 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (traverseBlockSlotFD) (traverseBlockSlotEW) : Nat) (prim subtract (traverseBlockSlotFD) (traverseBlockSlotFC) : Nat) (prim subtract (traverseBlockSlotFD) (traverseBlockSlotFB) : Nat)) (nil Uorc.Core.Graph::Instruction))))
+}
+
+definition{
+  name: traverseBlock,
+  parameters: [],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.store) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType)))))), result := (ctor Uorc.Core.Types::ValueType.store), instructions := (joinBoundedList0 (joinBoundedList0 (joinBoundedList0 (joinBoundedList0 (boundedListPart0) (boundedListPart1)) (joinBoundedList0 (boundedListPart2) (joinBoundedList0 (boundedListPart3) (boundedListPart4)))) (joinBoundedList0 (joinBoundedList0 (boundedListPart5) (boundedListPart6)) (joinBoundedList0 (boundedListPart7) (joinBoundedList0 (boundedListPart8) (boundedListPart9))))) (joinBoundedList0 (joinBoundedList0 (joinBoundedList0 (boundedListPart10) (boundedListPart11)) (joinBoundedList0 (boundedListPart12) (joinBoundedList0 (boundedListPart13) (boundedListPart14)))) (joinBoundedList0 (joinBoundedList0 (boundedListPart15) (boundedListPart16)) (joinBoundedList0 (boundedListPart17) (joinBoundedList0 (boundedListPart18) (boundedListPart19)))))), returnDistance := 1})
+}
+
+definition{
+  name: decodeBlock,
+  parameters: [],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.store) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType))))))), result := (ctor Uorc.Core.Types::ValueType.store), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (let slotC : Nat := (slotB + 1); (let slotD : Nat := (slotC + 1); (let slotE : Nat := (slotD + 1); (let slotF : Nat := (slotE + 1); (let slotG : Nat := (slotF + 1); (cons (ctor Uorc.Core.Graph::Instruction.fold (prim subtract slotG slotF : Nat) (prim subtract slotG slotB : Nat) 1 (cons (prim subtract slotG slotC : Nat) (cons (prim subtract slotG slotD : Nat) (cons (prim subtract slotG slotE : Nat) (nil Nat))))) (nil Uorc.Core.Graph::Instruction))))))))), returnDistance := 1})
+}
+
+definition{
+  name: observeBlockSlotA,
+  parameters: [],
+  result: Nat,
+  body: 0,
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotB,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotC,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotD,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotE,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotF,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotG,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotH,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotI,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotJ,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotK,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotL,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotM,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotN,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotO,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotP,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotQ,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotR,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: observeBlockSlotS,
+  parameters: [],
+  result: Nat,
+  body: ((observeBlockSlotR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: boundedListPart20,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.apply 1 (cons (prim subtract (observeBlockSlotG) (observeBlockSlotA) : Nat) (cons (prim subtract (observeBlockSlotG) (observeBlockSlotB) : Nat) (cons (prim subtract (observeBlockSlotG) (observeBlockSlotC) : Nat) (cons (prim subtract (observeBlockSlotG) (observeBlockSlotD) : Nat) (cons (prim subtract (observeBlockSlotG) (observeBlockSlotE) : Nat) (cons (prim subtract (observeBlockSlotG) (observeBlockSlotF) : Nat) (nil Nat)))))))) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (observeBlockSlotI) (observeBlockSlotG) : Nat) (prim subtract (observeBlockSlotI) (observeBlockSlotH) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (observeBlockSlotJ) (observeBlockSlotI) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (9 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (observeBlockSlotL) (observeBlockSlotG) : Nat) (prim subtract (observeBlockSlotL) (observeBlockSlotK) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (observeBlockSlotM) (observeBlockSlotL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart21,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (observeBlockSlotO) (observeBlockSlotM) : Nat) (prim subtract (observeBlockSlotO) (observeBlockSlotN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (observeBlockSlotP) (observeBlockSlotJ) : Nat) (prim subtract (observeBlockSlotP) (observeBlockSlotO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (256 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalSubtract (prim subtract (observeBlockSlotR) (observeBlockSlotP) : Nat) (prim subtract (observeBlockSlotR) (observeBlockSlotQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (observeBlockSlotS) (observeBlockSlotR) : Nat)) (nil Uorc.Core.Graph::Instruction))))))
+}
+
+definition{
+  name: observeBlock,
+  parameters: [],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.store) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType))))))), result := (ctor Uorc.Core.Types::ValueType.byte), instructions := (joinBoundedList0 (boundedListPart20) (boundedListPart21)), returnDistance := 1})
+}
+
+definition{
+  name: updateBlockSlotA,
+  parameters: [],
+  result: Nat,
+  body: 0,
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotB,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotC,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotD,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotE,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotF,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotG,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotH,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotI,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotJ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotK,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotL,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotM,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotN,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotO,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotP,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotQ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotR,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotS,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotT,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotU,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotV,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotW,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotX,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotY,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotZ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAA,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAB,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAC,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAD,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAE,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAF,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAG,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAH,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAI,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAJ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAK,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAL,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAM,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAN,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAO,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAP,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAQ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAR,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAS,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAT,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAU,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAV,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAW,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAX,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAY,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotAZ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBA,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotAZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBB,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBC,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBD,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBE,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBF,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBG,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBH,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBI,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBJ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBK,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBL,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBM,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBN,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBO,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBP,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBQ,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBR,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBS,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBT,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBU,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBV,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: updateBlockSlotBW,
+  parameters: [],
+  result: Nat,
+  body: ((updateBlockSlotBV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: boundedListPart22,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.apply 2 (cons (prim subtract (updateBlockSlotI) (updateBlockSlotA) : Nat) (cons (prim subtract (updateBlockSlotI) (updateBlockSlotB) : Nat) (cons (prim subtract (updateBlockSlotI) (updateBlockSlotC) : Nat) (cons (prim subtract (updateBlockSlotI) (updateBlockSlotD) : Nat) (cons (prim subtract (updateBlockSlotI) (updateBlockSlotE) : Nat) (cons (prim subtract (updateBlockSlotI) (updateBlockSlotF) : Nat) (nil Nat)))))))) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotK) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotK) (updateBlockSlotJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotL) (updateBlockSlotK) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotN) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotN) (updateBlockSlotM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotO) (updateBlockSlotN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart23,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (updateBlockSlotQ) (updateBlockSlotO) : Nat) (prim subtract (updateBlockSlotQ) (updateBlockSlotP) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (updateBlockSlotR) (updateBlockSlotL) : Nat) (prim subtract (updateBlockSlotR) (updateBlockSlotQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (2 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotT) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotT) (updateBlockSlotS) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotU) (updateBlockSlotT) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (16 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (updateBlockSlotW) (updateBlockSlotU) : Nat) (prim subtract (updateBlockSlotW) (updateBlockSlotV) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (updateBlockSlotX) (updateBlockSlotR) : Nat) (prim subtract (updateBlockSlotX) (updateBlockSlotW) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart24,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (3 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotZ) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotZ) (updateBlockSlotY) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotAA) (updateBlockSlotZ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (24 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (updateBlockSlotAC) (updateBlockSlotAA) : Nat) (prim subtract (updateBlockSlotAC) (updateBlockSlotAB) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (updateBlockSlotAD) (updateBlockSlotX) : Nat) (prim subtract (updateBlockSlotAD) (updateBlockSlotAC) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (4 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotAF) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotAF) (updateBlockSlotAE) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart25,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotAG) (updateBlockSlotAF) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (32 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (updateBlockSlotAI) (updateBlockSlotAG) : Nat) (prim subtract (updateBlockSlotAI) (updateBlockSlotAH) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (updateBlockSlotAJ) (updateBlockSlotAD) : Nat) (prim subtract (updateBlockSlotAJ) (updateBlockSlotAI) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (5 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotAL) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotAL) (updateBlockSlotAK) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotAM) (updateBlockSlotAL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (40 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart26,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (updateBlockSlotAO) (updateBlockSlotAM) : Nat) (prim subtract (updateBlockSlotAO) (updateBlockSlotAN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (updateBlockSlotAP) (updateBlockSlotAJ) : Nat) (prim subtract (updateBlockSlotAP) (updateBlockSlotAO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (6 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotAR) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotAR) (updateBlockSlotAQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotAS) (updateBlockSlotAR) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (48 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (updateBlockSlotAU) (updateBlockSlotAS) : Nat) (prim subtract (updateBlockSlotAU) (updateBlockSlotAT) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (updateBlockSlotAV) (updateBlockSlotAP) : Nat) (prim subtract (updateBlockSlotAV) (updateBlockSlotAU) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart27,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (7 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeRead (prim subtract (updateBlockSlotAX) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotAX) (updateBlockSlotAW) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (updateBlockSlotAY) (updateBlockSlotAX) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (56 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftLeft (prim subtract (updateBlockSlotBA) (updateBlockSlotAY) : Nat) (prim subtract (updateBlockSlotBA) (updateBlockSlotAZ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalOr (prim subtract (updateBlockSlotBB) (updateBlockSlotAV) : Nat) (prim subtract (updateBlockSlotBB) (updateBlockSlotBA) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract (updateBlockSlotBD) (updateBlockSlotA) : Nat) (prim subtract (updateBlockSlotBD) (updateBlockSlotBC) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart28,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalLess (prim subtract (updateBlockSlotBE) (updateBlockSlotBD) : Nat) (prim subtract (updateBlockSlotBE) (updateBlockSlotH) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalEqual (prim subtract (updateBlockSlotBF) (updateBlockSlotBB) : Nat) (prim subtract (updateBlockSlotBF) (updateBlockSlotE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.predicateOr (prim subtract (updateBlockSlotBG) (updateBlockSlotBE) : Nat) (prim subtract (updateBlockSlotBG) (updateBlockSlotBF) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (updateBlockSlotBJ) (updateBlockSlotBG) : Nat) (prim subtract (updateBlockSlotBJ) (updateBlockSlotBH) : Nat) (prim subtract (updateBlockSlotBJ) (updateBlockSlotBI) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract (updateBlockSlotBK) (updateBlockSlotBH) : Nat) (prim subtract (updateBlockSlotBK) (updateBlockSlotBJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart29,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (updateBlockSlotBM) (updateBlockSlotG) : Nat) (prim subtract (updateBlockSlotBM) (updateBlockSlotBL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (updateBlockSlotBN) (updateBlockSlotBM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (updateBlockSlotBP) (updateBlockSlotI) : Nat) (prim subtract (updateBlockSlotBP) (updateBlockSlotBO) : Nat) (prim subtract (updateBlockSlotBP) (updateBlockSlotBN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (updateBlockSlotBR) (updateBlockSlotG) : Nat) (prim subtract (updateBlockSlotBR) (updateBlockSlotBQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (updateBlockSlotBT) (updateBlockSlotBR) : Nat) (prim subtract (updateBlockSlotBT) (updateBlockSlotBS) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart30,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (updateBlockSlotBU) (updateBlockSlotBT) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (9 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (updateBlockSlotBW) (updateBlockSlotBP) : Nat) (prim subtract (updateBlockSlotBW) (updateBlockSlotBV) : Nat) (prim subtract (updateBlockSlotBW) (updateBlockSlotBU) : Nat)) (nil Uorc.Core.Graph::Instruction))))
+}
+
+definition{
+  name: updateBlock,
+  parameters: [],
+  result: Uorc.Core.Graph::Block,
+  body: (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.store) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.sequence) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType))))))))), result := (ctor Uorc.Core.Types::ValueType.store), instructions := (joinBoundedList0 (joinBoundedList0 (joinBoundedList0 (boundedListPart22) (boundedListPart23)) (joinBoundedList0 (boundedListPart24) (boundedListPart25))) (joinBoundedList0 (joinBoundedList0 (boundedListPart26) (boundedListPart27)) (joinBoundedList0 (boundedListPart28) (joinBoundedList0 (boundedListPart29) (boundedListPart30))))), returnDistance := 1})
+}
+
+definition{
+  name: branchProgramSlotA,
+  parameters: [],
+  result: Nat,
+  body: 0,
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotB,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotC,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotD,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotE,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotF,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotG,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotH,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotI,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotJ,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotK,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotL,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotM,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotN,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotO,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotP,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotQ,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotR,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotS,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotT,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotU,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotV,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotW,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotX,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotY,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotZ,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAA,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotZ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAB,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAA) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAC,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAB) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAD,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAC) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAE,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAD) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAF,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAE) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAG,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAF) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAH,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAG) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAI,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAH) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAJ,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAI) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAK,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAJ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAL,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAK) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAM,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAL) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAN,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAM) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAO,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAN) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAP,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAO) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAQ,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAP) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAR,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAQ) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAS,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAR) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAT,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAS) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAU,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAT) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAV,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAU) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAW,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAV) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAX,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAW) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAY,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAX) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: branchProgramSlotAZ,
+  parameters: [],
+  result: Nat,
+  body: ((branchProgramSlotAY) + 1),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: boundedListPart31,
+  parameters: [
+    count : UInt64,
+    bitCount : UInt64,
+    depth : UInt64,
+    root : UInt64,
+    codes : Uorc.Core.Bytes::Rope,
+    tree : Uorc.Core.Bytes::Rope
+  ],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant count) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant bitCount) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant depth) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant root) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant codes) (cons (ctor Uorc.Core.Graph::Instruction.sequenceRopeConstant tree) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (512 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalLess (prim subtract (branchProgramSlotH) (branchProgramSlotD) : Nat) (prim subtract (branchProgramSlotH) (branchProgramSlotG) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart32,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (branchProgramSlotK) (branchProgramSlotH) : Nat) (prim subtract (branchProgramSlotK) (branchProgramSlotI) : Nat) (prim subtract (branchProgramSlotK) (branchProgramSlotJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract (branchProgramSlotL) (branchProgramSlotI) : Nat) (prim subtract (branchProgramSlotL) (branchProgramSlotK) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract (branchProgramSlotP) (branchProgramSlotB) : Nat) (prim subtract (branchProgramSlotP) (branchProgramSlotM) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart33,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalRemainder (prim subtract (branchProgramSlotQ) (branchProgramSlotB) : Nat) (prim subtract (branchProgramSlotQ) (branchProgramSlotM) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalEqual (prim subtract (branchProgramSlotR) (branchProgramSlotQ) : Nat) (prim subtract (branchProgramSlotR) (branchProgramSlotO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.predicateNot (prim subtract (branchProgramSlotS) (branchProgramSlotR) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (branchProgramSlotT) (branchProgramSlotS) : Nat) (prim subtract (branchProgramSlotT) (branchProgramSlotN) : Nat) (prim subtract (branchProgramSlotT) (branchProgramSlotO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAdd (prim subtract (branchProgramSlotU) (branchProgramSlotP) : Nat) (prim subtract (branchProgramSlotU) (branchProgramSlotT) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceLength (prim subtract (branchProgramSlotV) (branchProgramSlotE) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalEqual (prim subtract (branchProgramSlotW) (branchProgramSlotV) : Nat) (prim subtract (branchProgramSlotW) (branchProgramSlotU) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart34,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (branchProgramSlotZ) (branchProgramSlotW) : Nat) (prim subtract (branchProgramSlotZ) (branchProgramSlotX) : Nat) (prim subtract (branchProgramSlotZ) (branchProgramSlotY) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract (branchProgramSlotAA) (branchProgramSlotX) : Nat) (prim subtract (branchProgramSlotAA) (branchProgramSlotZ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalSubtract (prim subtract (branchProgramSlotAB) (branchProgramSlotV) : Nat) (prim subtract (branchProgramSlotAB) (branchProgramSlotN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.sequenceIndex (prim subtract (branchProgramSlotAC) (branchProgramSlotE) : Nat) (prim subtract (branchProgramSlotAC) (branchProgramSlotAB) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteToNatural (prim subtract (branchProgramSlotAD) (branchProgramSlotAC) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (branchProgramSlotAE) (branchProgramSlotAD) : Nat) (prim subtract (branchProgramSlotAE) (branchProgramSlotQ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalEqual (prim subtract (branchProgramSlotAF) (branchProgramSlotAE) : Nat) (prim subtract (branchProgramSlotAF) (branchProgramSlotO) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart35,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.predicateOr (prim subtract (branchProgramSlotAG) (branchProgramSlotR) : Nat) (prim subtract (branchProgramSlotAG) (branchProgramSlotAF) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (1 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (0 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.choose (prim subtract (branchProgramSlotAJ) (branchProgramSlotAG) : Nat) (prim subtract (branchProgramSlotAJ) (branchProgramSlotAH) : Nat) (prim subtract (branchProgramSlotAJ) (branchProgramSlotAI) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalDivide (prim subtract (branchProgramSlotAK) (branchProgramSlotAH) : Nat) (prim subtract (branchProgramSlotAK) (branchProgramSlotAJ) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.byteConstant (0 : UInt8)) (cons (ctor Uorc.Core.Graph::Instruction.storeNew (prim subtract (branchProgramSlotAM) (branchProgramSlotAL) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart36,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (branchProgramSlotAO) (branchProgramSlotD) : Nat) (prim subtract (branchProgramSlotAO) (branchProgramSlotAN) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (branchProgramSlotAP) (branchProgramSlotAO) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (branchProgramSlotAR) (branchProgramSlotAM) : Nat) (prim subtract (branchProgramSlotAR) (branchProgramSlotAQ) : Nat) (prim subtract (branchProgramSlotAR) (branchProgramSlotAP) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (8 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalShiftRight (prim subtract (branchProgramSlotAT) (branchProgramSlotD) : Nat) (prim subtract (branchProgramSlotAT) (branchProgramSlotAS) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (255 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.naturalAnd (prim subtract (branchProgramSlotAV) (branchProgramSlotAT) : Nat) (prim subtract (branchProgramSlotAV) (branchProgramSlotAU) : Nat)) (nil Uorc.Core.Graph::Instruction)))))))))
+}
+
+definition{
+  name: boundedListPart37,
+  parameters: [],
+  result: (List Uorc.Core.Graph::Instruction),
+  body: (cons (ctor Uorc.Core.Graph::Instruction.naturalToByte (prim subtract (branchProgramSlotAW) (branchProgramSlotAV) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant (9 : UInt64)) (cons (ctor Uorc.Core.Graph::Instruction.storeWrite (prim subtract (branchProgramSlotAY) (branchProgramSlotAR) : Nat) (prim subtract (branchProgramSlotAY) (branchProgramSlotAX) : Nat) (prim subtract (branchProgramSlotAY) (branchProgramSlotAW) : Nat)) (cons (ctor Uorc.Core.Graph::Instruction.scan (prim subtract (branchProgramSlotAZ) (branchProgramSlotA) : Nat) (prim subtract (branchProgramSlotAZ) (branchProgramSlotAY) : Nat) 2 (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotE) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotF) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotB) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotC) : Nat) (nil Nat))))) 1 (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotE) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotF) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotB) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotC) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotD) : Nat) (cons (prim subtract (branchProgramSlotAZ) (branchProgramSlotA) : Nat) (nil Nat)))))))) (nil Uorc.Core.Graph::Instruction)))))
+}
+
+definition{
+  name: branchProgram,
+  parameters: [
+    count : UInt64,
+    bitCount : UInt64,
+    depth : UInt64,
+    root : UInt64,
+    codes : Uorc.Core.Bytes::Rope,
+    tree : Uorc.Core.Bytes::Rope
+  ],
+  result: Uorc.Core.Graph::Graph,
+  body: (record Uorc.Core.Graph::Graph {blocks := (cons (traverseBlock) (cons (decodeBlock) (cons (observeBlock) (cons (updateBlock) (cons (record Uorc.Core.Graph::Block {parameters := (nil Uorc.Core.Types::ValueType), result := (ctor Uorc.Core.Types::ValueType.sequence), instructions := (joinBoundedList0 (joinBoundedList0 (boundedListPart31 count bitCount depth root codes tree) (joinBoundedList0 (boundedListPart32) (boundedListPart33))) (joinBoundedList0 (joinBoundedList0 (boundedListPart34) (boundedListPart35)) (joinBoundedList0 (boundedListPart36) (boundedListPart37)))), returnDistance := 1}) (nil Uorc.Core.Graph::Block)))))), entry := 4})
+}
+
+definition{
+  name: singleProgram,
+  parameters: [count : UInt64, symbol : UInt8],
+  result: Uorc.Core.Graph::Graph,
+  body: (record Uorc.Core.Graph::Graph {blocks := (cons (record Uorc.Core.Graph::Block {parameters := (cons (ctor Uorc.Core.Types::ValueType.natural) (nil Uorc.Core.Types::ValueType)), result := (ctor Uorc.Core.Types::ValueType.byte), instructions := (cons (ctor Uorc.Core.Graph::Instruction.byteConstant symbol) (nil Uorc.Core.Graph::Instruction)), returnDistance := 1}) (cons (record Uorc.Core.Graph::Block {parameters := (nil Uorc.Core.Types::ValueType), result := (ctor Uorc.Core.Types::ValueType.sequence), instructions := (let slotA : Nat := 0; (let slotB : Nat := (slotA + 1); (cons (ctor Uorc.Core.Graph::Instruction.naturalConstant count) (cons (ctor Uorc.Core.Graph::Instruction.tabulate (prim subtract slotB slotA : Nat) 1 (nil Nat)) (nil Uorc.Core.Graph::Instruction))))), returnDistance := 1}) (nil Uorc.Core.Graph::Block))), entry := 1})
+}
+
+definition{
+  name: emptyProgram,
+  parameters: [],
+  result: Uorc.Core.Graph::Graph,
+  body: (record Uorc.Core.Graph::Graph {blocks := (cons (record Uorc.Core.Graph::Block {parameters := (nil Uorc.Core.Types::ValueType), result := (ctor Uorc.Core.Types::ValueType.sequence), instructions := (cons (ctor Uorc.Core.Graph::Instruction.sequenceConstant 0x) (nil Uorc.Core.Graph::Instruction)), returnDistance := 1}) (nil Uorc.Core.Graph::Block)), entry := 0})
+}
+
+definition{
+  name: representationContract,
+  parameters: [],
+  result: String,
+  body: "Byte-learned Huffman is one proposal family, never an archive codec opcode or an input-universe restriction. Branches use four literal bytes: two little-endian UInt16 child codes. Codes0..254 name branches; codes256..511 name byte leaves. The full u64 bit position and node are stored separately through ordinary Store instructions; no packed-state addressing cap. Fold depth bounds proposal decoder work and every Scan final update must consume exactly bitCount. Zero high padding bits and exact packed length are checked inside the graph. Fresh validation, actual wire cost and actual budgeted execution control proposal eligibility independently. Fixed-depth decoding repeats traversal in observer and updater and can be slower than an optimized codec; no competitive-codec claim follows from representability."
+}
+\end{semanticmodule}
+\end{lexlean}

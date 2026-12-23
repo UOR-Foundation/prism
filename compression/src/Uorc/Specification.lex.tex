@@ -1,0 +1,100 @@
+\begin{lexlean}{Uorc.Specification}
+\title{Parameters}
+\begin{semanticmodule}
+structure{
+  name: Charter,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: productName, type: String},
+    {name: purpose, type: String},
+    {name: implementationStatus, type: String},
+    {name: authoritySource, type: String},
+    {name: scope, type: String},
+    {name: nonScope, type: String},
+    {name: precedence, type: String},
+    {name: sourceOwnership, type: String}
+  ]
+}
+
+structure{
+  name: ClaimBoundaries,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: implementationAcceptance, type: String},
+    {name: losslessness, type: String},
+    {name: scopedMinimum, type: String},
+    {name: benchmarkImprovement, type: String},
+    {name: externalRecordAcceptance, type: String}
+  ]
+}
+
+structure{
+  name: EvidenceBoundaries,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: productionDependencies, type: String},
+    {name: validationAuthorities, type: String},
+    {name: authorityBindings, type: String},
+    {name: measurements, type: String},
+    {name: openResearchClaims, type: String}
+  ]
+}
+
+structure{
+  name: ResearchPosition,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: priorArt, type: String},
+    {name: hypothesis, type: String},
+    {name: noveltyStatus, type: String},
+    {name: performanceStatus, type: String}
+  ]
+}
+
+structure{
+  name: SourceAuthorityPolicy,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: nonAuthorityMarker, type: String}, {name: normativeSubject, type: String}]
+}
+
+definition{
+  name: sourceAuthorityPolicy,
+  parameters: [],
+  result: SourceAuthorityPolicy,
+  body: (record SourceAuthorityPolicy {nonAuthorityMarker := "<!-- uorc:non-authoritative -->", normativeSubject := "UORC"})
+}
+
+definition{
+  name: charter,
+  parameters: [],
+  result: Charter,
+  body: (record Charter {productName := "UORC — Universal Object Reference Compression", purpose := "A lossless compression system whose compressed object is an exact executable Universal Object Reference synthesized under explicit accounting and evidence.", implementationStatus := "The shipped product is the uorc command-line client, the uorc Rust library and the WebAssembly client on the project's GitHub Pages site, each release published from a tagged workspace version. Compress codes each frame with the context-mixing coder chosen per frame by outcome from a portfolio of coder profiles, consolidated model states and the x86 branch filter, stores repeated runs once as reference frames, and keeps the raw archive when it is not larger. The declared decode host (Uorc.Host) derives every host-dependent facet an archive records; the running host only places model tables by its page and cache regions, keeps warmed model states in its store and runs the encoder's input side on its spare cores, none of which changes a byte. The coding rules are LexLean definitions exported to certified Rust, and the native ports write byte-identical archives. Release acceptance requires the complete current graph and generated products to pass their declared checks. Source presence or a partial diagnostic pass is not completed product evidence.", authoritySource := "The project-owned semantic and claim authority is the LexLean graph rooted at src/Uorc/Specification.lex.tex and src/Uorc/Registry.lex.tex. Generated Markdown and model TOML files are projections, not independent authority.", scope := "Lossless arbitrary byte objects, ordered object collections and file trees; self-contained archives and conditional archives over the standard basis; context-mixing coding chosen per frame by outcome, named model states and reference frames; optional program search under an explicit step budget; streaming compress, decompress, inspect and verify in memory bounded by a few frames per core; closed performance claims decided over named corpora; the native command-line client, the Rust library and the WebAssembly page. No compression capability is deferred to a later generation.", nonScope := "UORC does not assert an unrestricted Kolmogorov minimum, universal runtime or compression-ratio superiority, external record acceptance, transparent uncharged network lookup, encryption, or a compiler theorem not supplied by its locked toolchain. Learned parameters and other models are eligible when their exact decoding semantics, bytes, parameters, residuals, basis dependencies, and work are fully represented and charged.", precedence := "Inherited template policy and the implementation-language restriction precede imported authorities; UORC LexLean semantics precede generated projections; observations and measurements cannot strengthen definitions or proof claims.", sourceOwnership := "Product semantics, claim distinctions, test and report intent, and generated project documentation originate in LexLean. PrismPM and template tooling may compile, project, package, and validate that graph but may not add UORC behavior."})
+}
+
+definition{
+  name: claimBoundaries,
+  parameters: [],
+  result: ClaimBoundaries,
+  body: (record ClaimBoundaries {implementationAcceptance := "All mandatory current-build semantic, proof, oracle, integration, security, reproducibility, and inventory obligations pass. It does not imply a compression record.", losslessness := "A successful encoder result resolves to the original ordered byte objects under the formal UORC semantics; deployment retains the declared compiler and runtime trust boundary.", scopedMinimum := "A checked certificate establishes minimum size only over its exact sealed admissible universe and objective. It is not an unrestricted shortest-program claim.", benchmarkImprovement := "Measured compression improvement is a result of an exact sealed benchmark plan and accounting scope. It is not implied by implementation acceptance or proof completion.", externalRecordAcceptance := "Record status exists only when the identified external authority accepts the measured result under that authority's rules."})
+}
+
+definition{
+  name: evidenceBoundaries,
+  parameters: [],
+  result: EvidenceBoundaries,
+  body: (record EvidenceBoundaries {productionDependencies := "Shipped execution may use only locked production dependencies explicitly bound by the SDK and release inventory.", validationAuthorities := "External solvers, runtimes, test vectors, comparators, byte-comparison tools, and prior-art sources are validation or context authorities only when separately modeled and immutably bound; they are never UORC production behavior unless explicitly modeled and locked as production dependencies.", authorityBindings := "This charter classifies external-authority roles but binds no external authority by itself. Exact citations, revisions, digests, licenses, and oracle interfaces become repository-cited authorities only when authored as LexLean authority rows and projected into the generated authority register.", measurements := "Timing, peak memory, compression ratios, benchmark outcomes, and record attempts are measurements. They are not semantic definitions or mathematical proofs.", openResearchClaims := "Compression superiority, novelty beyond cited prior art, and external record status remain open until their exact evidence requirements are met."})
+}
+
+definition{
+  name: researchPosition,
+  parameters: [],
+  result: ResearchPosition,
+  body: (record ResearchPosition {priorArt := "SEQUITUR and Re-Pair are the named grammar-compression prior-art context; DreamCoder and Stitch are the named abstraction and library-learning prior-art context. This charter records the novelty boundary only: exact citation and provenance bindings are separate authority rows, and UORC does not claim generative programs, shared rules, or anti-unification alone are novel.", hypothesis := "The research hypothesis is that joint synthesis of typed address generators, sequential state evolution, shared parameters, and serialized residuals under complete representation accounting can improve lossless compression on declared workloads.", noveltyStatus := "Novelty is not asserted by implementation acceptance and requires separate evidence against the cited prior art.", performanceStatus := "Compression superiority and record status are not asserted by correctness or proof completion; they require sealed benchmark evidence or external record acceptance."})
+}
+\end{semanticmodule}
+\end{lexlean}

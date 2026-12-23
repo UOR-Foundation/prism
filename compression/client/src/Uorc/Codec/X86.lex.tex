@@ -1,0 +1,298 @@
+\begin{lexlean}{Uorc.Codec.X86}
+\importmodule{Uorc.Codec.Table}
+\title{Parameters}
+\begin{semanticmodule}
+structure{
+  name: X86StS,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: input, type: Bytes}
+  ]
+}
+
+definition{
+  name: baseOUT,
+  parameters: [],
+  result: Nat,
+  body: 8589934592,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: widthN,
+  parameters: [],
+  result: Nat,
+  body: 4,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: atN,
+  parameters: [],
+  result: Nat,
+  body: 0,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: widthDir,
+  parameters: [],
+  result: Nat,
+  body: 1,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: atDir,
+  parameters: [],
+  result: Nat,
+  body: ((atN) + (widthN)),
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: widthSkip,
+  parameters: [],
+  result: Nat,
+  body: 1,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: atSkip,
+  parameters: [],
+  result: Nat,
+  body: ((atDir) + (widthDir)),
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: widthBase,
+  parameters: [],
+  result: Nat,
+  body: 4,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: atBase,
+  parameters: [],
+  result: Nat,
+  body: ((atSkip) + (widthSkip)),
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: widthHits,
+  parameters: [],
+  result: Nat,
+  body: 4,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: atHits,
+  parameters: [],
+  result: Nat,
+  body: ((atBase) + (widthBase)),
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: radix,
+  parameters: [],
+  result: Nat,
+  body: 2,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: pow2,
+  parameters: [k : Nat],
+  result: Nat,
+  body: (match k
+    | Nat.zero => 1
+    | Nat.succ m => (prim multiply (radix) (pow2 m) : Nat)),
+  executable: true,
+  axioms: [],
+  recursive_argument: k
+}
+
+definition{
+  name: getAt,
+  parameters: [w : Nat, t : Bytes, at : Nat],
+  result: Nat,
+  body: (Uorc.Codec.Table::getLoop w t at 0),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: putAt,
+  parameters: [w : Nat, t : Bytes, at : Nat, v : Nat],
+  result: Bytes,
+  body: (Uorc.Codec.Table::setLoop w t (prim subtract (at + w) 1 : Nat) v),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: putGlob,
+  parameters: [s : (Bytes * (Bytes * (Bytes * X86StS))), w : Nat, k : Nat, v : Nat],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (let glob1 : Bytes := (first s); (let r1_0 : (Bytes * (Bytes * X86StS)) := (second s); (let mem1 : Bytes := (first r1_0); (let r1_1 : (Bytes * X86StS) := (second r1_0); (let OUT1 : Bytes := (first r1_1); (let r1_2 : X86StS := (second r1_1); (let sc1 : X86StS := r1_2; (let nglob1 : Bytes := (putAt w glob1 k v); (nglob1, (mem1, (OUT1, (record X86StS {input := (project sc1 input)})))))))))))),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: putMem,
+  parameters: [s : (Bytes * (Bytes * (Bytes * X86StS))), w : Nat, k : Nat, v : Nat],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (let glob2 : Bytes := (first s); (let r2_0 : (Bytes * (Bytes * X86StS)) := (second s); (let mem2 : Bytes := (first r2_0); (let r2_1 : (Bytes * X86StS) := (second r2_0); (let OUT2 : Bytes := (first r2_1); (let r2_2 : X86StS := (second r2_1); (let sc2 : X86StS := r2_2; (let nmem2 : Bytes := (putAt w mem2 k v); (glob2, (nmem2, (OUT2, (record X86StS {input := (project sc2 input)})))))))))))),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: putOUT,
+  parameters: [s : (Bytes * (Bytes * (Bytes * X86StS))), w : Nat, k : Nat, v : Nat],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (let glob3 : Bytes := (first s); (let r3_0 : (Bytes * (Bytes * X86StS)) := (second s); (let mem3 : Bytes := (first r3_0); (let r3_1 : (Bytes * X86StS) := (second r3_0); (let OUT3 : Bytes := (first r3_1); (let r3_2 : X86StS := (second r3_1); (let sc3 : X86StS := r3_2; (let nOUT3 : Bytes := (putAt w OUT3 k v); (glob3, (mem3, (nOUT3, (record X86StS {input := (project sc3 input)})))))))))))),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: byteBase,
+  parameters: [],
+  result: Nat,
+  body: 256,
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: pastEnd,
+  parameters: [],
+  result: Nat,
+  body: (prim subtract (byteBase) 1 : Nat),
+  executable: true,
+  axioms: []
+}
+
+definition{
+  name: filterLoop11FTPart24Loop28,
+  parameters: [fuel : Nat, vk : Nat, s : (Bytes * (Bytes * (Bytes * X86StS))), vi : Nat, vw : Nat],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (match fuel
+    | Nat.zero => s
+    | Nat.succ m => (let next : (Bytes * (Bytes * (Bytes * X86StS))) := (let k29 : Nat := ((1 + vi) + vk); (let t30 : Nat := (prim remainder (prim quotient vw (pow2 (prim multiply 8 vk : Nat)) 0 : Nat) 256 0 : Nat); (let s31 : (Bytes * (Bytes * (Bytes * X86StS))) := (putOUT s 1 k29 t30); s31))); (filterLoop11FTPart24Loop28 m (vk + 1) next vi vw))),
+  executable: true,
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: filterLoop11FTPart24,
+  parameters: [s : (Bytes * (Bytes * (Bytes * X86StS))), vhit : Nat, vwlow : Nat, vv : Nat, vi : Nat],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (let vw25 : Nat := (if (vhit =? 1) then (if (vwlow <? 16777216) then vwlow else (4261412864 + vwlow)) else vv); (let t26 : Nat := ((getAt (widthHits) (first s) (atHits)) + vhit); (let s27 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s (widthHits) (atHits) t26); (let s32 : (Bytes * (Bytes * (Bytes * X86StS))) := (filterLoop11FTPart24Loop28 (4 + (prim multiply 0 (getAt 1 (first s27) 0) : Nat)) 0 s27 vi vw25); (let t33 : Nat := 4; (let s34 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s32 (widthSkip) (atSkip) t33); s34)))))),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: filterLoop11,
+  parameters: [fuel : Nat, vi : Nat, s : (Bytes * (Bytes * (Bytes * X86StS)))],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (match fuel
+    | Nat.zero => s
+    | Nat.succ m => (let next : (Bytes * (Bytes * (Bytes * X86StS))) := (let s36 : (Bytes * (Bytes * (Bytes * X86StS))) := (if (0 <? (getAt (widthSkip) (first s) (atSkip))) then (let t12 : Nat := (prim subtract (getAt (widthSkip) (first s) (atSkip)) 1 : Nat); (let s13 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s (widthSkip) (atSkip) t12); s13)) else (let vb14 : Nat := (if (vi <? (prim length (project (second (second (second s))) input) : Nat)) then (Uorc.Codec.Table::readByte (project (second (second (second s))) input) vi) else (pastEnd)); (let k15 : Nat := vi; (let t16 : Nat := vb14; (let s17 : (Bytes * (Bytes * (Bytes * X86StS))) := (putOUT s 1 k15 t16); (let s35 : (Bytes * (Bytes * (Bytes * X86StS))) := (if (((vb14 =? 232) || (vb14 =? 233)) && ((5 + vi) <=? (getAt (widthN) (first s17) (atN)))) then (let vtop18 : Nat := (if ((4 + vi) <? (prim length (project (second (second (second s17))) input) : Nat)) then (Uorc.Codec.Table::readByte (project (second (second (second s17))) input) (4 + vi)) else (pastEnd)); (let vv19 : Nat := (((if ((1 + vi) <? (prim length (project (second (second (second s17))) input) : Nat)) then (Uorc.Codec.Table::readByte (project (second (second (second s17))) input) (1 + vi)) else (pastEnd)) + (prim multiply 256 (if ((2 + vi) <? (prim length (project (second (second (second s17))) input) : Nat)) then (Uorc.Codec.Table::readByte (project (second (second (second s17))) input) (2 + vi)) else (pastEnd)) : Nat)) + ((prim multiply 65536 (if ((3 + vi) <? (prim length (project (second (second (second s17))) input) : Nat)) then (Uorc.Codec.Table::readByte (project (second (second (second s17))) input) (3 + vi)) else (pastEnd)) : Nat) + (prim multiply 16777216 vtop18 : Nat))); (let vpos20 : Nat := (prim remainder (5 + ((getAt (widthBase) (first s17) (atBase)) + vi)) 4294967296 0 : Nat); (let vwsum21 : Nat := (prim remainder (if ((getAt (widthDir) (first s17) (atDir)) =? 0) then (vv19 + vpos20) else (prim subtract (4294967296 + vv19) vpos20 : Nat)) 4294967296 0 : Nat); (let vwlow22 : Nat := (prim remainder vwsum21 33554432 0 : Nat); (let vhit23 : Nat := (if ((vtop18 =? 0) || (vtop18 =? 255)) then 1 else 0); (filterLoop11FTPart24 s17 vhit23 vwlow22 vv19 vi))))))) else s17); s35)))))); s36); (filterLoop11 m (vi + 1) next ))),
+  executable: true,
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: filter,
+  parameters: [s : (Bytes * (Bytes * (Bytes * X86StS))), vsize : Nat, vd : Nat, vat : Nat],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (let t1 : Nat := vsize; (let s2 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s (widthN) (atN) t1); (let t3 : Nat := vd; (let s4 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s2 (widthDir) (atDir) t3); (let t5 : Nat := vat; (let s6 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s4 (widthBase) (atBase) t5); (let t7 : Nat := 0; (let s8 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s6 (widthSkip) (atSkip) t7); (let t9 : Nat := 0; (let s10 : (Bytes * (Bytes * (Bytes * X86StS))) := (putGlob s8 (widthHits) (atHits) t9); (let s37 : (Bytes * (Bytes * (Bytes * X86StS))) := (filterLoop11 (getAt (widthN) (first s10) (atN)) 0 s10 ); s37))))))))))),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: depthFor,
+  parameters: [fuel : Nat, n : Nat, depth : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => depth
+    | Nat.succ m => (if (n <=? (pow2 depth)) then depth else (depthFor m n (depth + 1)))),
+  executable: true,
+  axioms: [],
+  recursive_argument: fuel
+}
+
+definition{
+  name: zeros,
+  parameters: [depth : Nat],
+  result: Bytes,
+  body: (Uorc.Codec.Table::fill 1 depth 0),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: start,
+  parameters: [input : Bytes, n : Nat],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: ((zeros (8 + (prim multiply 0 n : Nat))), ((zeros (prim multiply 0 n : Nat)), ((zeros (depthFor 40 n 0)), (record X86StS {input := input})))),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: state,
+  parameters: [d : Nat, base : Nat, input : Bytes],
+  result: (Bytes * (Bytes * (Bytes * X86StS))),
+  body: (let n : Nat := (prim length input : Nat); (filter (start input n) n d base)),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: run,
+  parameters: [d : Nat, base : Nat, input : Bytes],
+  result: Bytes,
+  body: (let s1 : (Bytes * (Bytes * (Bytes * X86StS))) := (state d base input); (match (prim slice (first (second (second s1))) 0 (prim length input : Nat) : (Option Bytes))
+    | Option.none => 0x
+    | Option.some b => b)),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hits,
+  parameters: [input : Bytes],
+  result: Nat,
+  body: (let s1 : (Bytes * (Bytes * (Bytes * X86StS))) := (state 0 0 input); (getAt (widthHits) (first s1) (atHits))),
+  executable: true,
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

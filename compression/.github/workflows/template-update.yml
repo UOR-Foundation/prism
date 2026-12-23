@@ -1,0 +1,170 @@
+name: propose template update
+
+on:
+  workflow_dispatch:
+    inputs:
+      action-reference:
+        description: Shared PrismPM action at an exact release commit.
+        required: true
+        type: string
+      sdk-image:
+        description: Signed SDK image selected by immutable manifest digest.
+        required: true
+        type: string
+      template-revision:
+        description: Reviewed 40-character template policy-input revision.
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  proposal:
+    name: generate the proposal without write credentials
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the protected downstream branch without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Check out the exact reviewed template policy snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          repository: UOR-Foundation/template
+          ref: ${{ inputs.template-revision }}
+          path: .template-policy
+      - name: Render the complete proposal from immutable inputs
+        env:
+          ACTION_REFERENCE: ${{ inputs.action-reference }}
+          SDK_IMAGE: ${{ inputs.sdk-image }}
+          TEMPLATE_REVISION: ${{ inputs.template-revision }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ $SDK_IMAGE =~ ^[a-z0-9.-]+(:[0-9]{1,5})?/[a-z0-9./_-]+@sha256:[0-9a-f]{64}$ ]]
+          [[ $ACTION_REFERENCE =~ ^UOR-Foundation/PrismPM/action@[0-9a-f]{40}$ ]]
+          [[ $TEMPLATE_REVISION =~ ^[0-9a-f]{40}$ ]]
+          test "$(git -C .template-policy rev-parse HEAD)" = "$TEMPLATE_REVISION"
+          # Only universal policy is copied; downstream workflows, renderers,
+          # and conformance documents remain project-owned.
+          for path in AGENTS.md VERIFICATION.md template-contract.json .github/workflows/bootstrap.yml; do
+            install -D -m 0644 ".template-policy/$path" "$path"
+          done
+          platform_bundle=$(mktemp -d)
+          platform_container=
+          cleanup_platform_bundle() {
+            if test -n "$platform_container"; then docker rm "$platform_container" >/dev/null; fi
+            if test -d "$platform_bundle"; then rm -r -- "$platform_bundle"; fi
+          }
+          trap cleanup_platform_bundle EXIT
+          docker buildx imagetools inspect --raw "$SDK_IMAGE" > "$platform_bundle/index.json"
+          docker run --rm -i --user "$(id -u):$(id -g)" --network none \
+            --cap-drop ALL --security-opt no-new-privileges --entrypoint node "$SDK_IMAGE" \
+            /opt/prismpm/platform-lock.mjs index "$SDK_IMAGE" \
+            < "$platform_bundle/index.json" > "$platform_bundle/children.txt"
+          while read -r architecture child_ref; do
+            mkdir "$platform_bundle/$architecture"
+            docker pull --platform "linux/$architecture" "$child_ref"
+            docker image inspect --format '{{json .}}' "$child_ref" > "$platform_bundle/$architecture/image.json"
+            platform_container=$(docker create --platform "linux/$architecture" "$child_ref")
+            docker cp "$platform_container:/opt/prismpm/share/inventory.json" "$platform_bundle/$architecture/inventory.json"
+            docker cp "$platform_container:/opt/prismpm/share/standards.lock" "$platform_bundle/$architecture/standards.lock"
+            docker rm "$platform_container" >/dev/null
+            platform_container=
+          done < "$platform_bundle/children.txt"
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --network none \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --volume "$PWD:/workspace" \
+            --volume "$PWD/.template-policy:/template-policy:ro" \
+            --volume "$platform_bundle:/sdk-platforms:ro" \
+            --workdir /workspace \
+            --entrypoint node \
+            "$SDK_IMAGE" \
+            /template-policy/bootstrap/render.mjs "$SDK_IMAGE" "$ACTION_REFERENCE" "$TEMPLATE_REVISION" /sdk-platforms
+          rm -r -- .template-policy
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --network none \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --volume "$PWD:/workspace" \
+            --workdir /workspace \
+            "$SDK_IMAGE" \
+            prismpm --json template check >/tmp/template-check.json
+          update=$(docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --network none \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --volume "$PWD:/workspace" \
+            --workdir /workspace \
+            "$SDK_IMAGE" \
+            prismpm --json template update --sdk-image "$SDK_IMAGE" --template-revision "$TEMPLATE_REVISION")
+          docker run --rm --interactive --network none --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint node "$SDK_IMAGE" -e \
+            'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{if(JSON.parse(s).changed)process.exit(1)})' <<<"$update"
+          git add -N -- \
+            .devcontainer/devcontainer.json \
+            .github/workflows/bootstrap.yml \
+            .github/workflows/prismpm.yml \
+            .github/workflows/template-update.yml \
+            AGENTS.md TEMPLATE-CONTRACT.md VERIFICATION.md \
+            bootstrap/render.mjs bootstrap/render.sh \
+            prismpm.lock standards.lock template-contract.json template.lock
+          git diff --check
+          git diff --binary >.template-update.patch
+          test -s .template-update.patch
+      - name: Preserve the inert reviewable patch
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: template-update-proposal
+          if-no-files-found: error
+          path: .template-update.patch
+          retention-days: 1
+
+  open-pull-request:
+    name: open the proposal without executing it
+    needs: proposal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: template-update
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out the protected default branch without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Restore and apply the inert proposal
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: template-update-proposal
+      - name: Validate and apply the proposed patch without executing it
+        run: |
+          git apply --check .template-update.patch
+          git apply .template-update.patch
+          rm .template-update.patch
+      - name: Open the patch as a pull request
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1
+        with:
+          branch: automation/template-contract-update
+          commit-message: "chore: update locked UOR template contract"
+          delete-branch: true
+          title: "chore: update locked UOR template contract"
+          body: |
+            Generated from an exact reviewed template revision, SDK manifest,
+            and PrismPM action commit. Review the complete policy patch and
+            require every repository gate before merge.
