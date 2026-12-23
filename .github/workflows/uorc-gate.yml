@@ -7,9 +7,10 @@
 # acceptance (compression/.github/workflows/pages-client.yml).
 #
 # Started by hand only. It has no pull-request, push or schedule trigger, so
-# nothing in this repository starts it as a side effect. `ref` names the
-# commit whose compression/ tree is gated; the workflow definition itself
-# always comes from the branch the run is dispatched on.
+# nothing in this repository starts it as a side effect. It gates the commit
+# it is dispatched on (`gh workflow run uorc-gate.yml --ref <branch or tag>`),
+# so the gated tree and the workflow definition are the same commit, and the
+# run takes no commit from an input.
 #
 # The component's scripts take the Git top level as the project root. Each job
 # therefore stands compression/ up as its own tree: one parentless commit
@@ -22,17 +23,12 @@ name: uorc gate
 
 on:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Commit, branch or tag of this repository whose compression/ tree is gated
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: uorc-gate-${{ inputs.ref }}
+  group: uorc-gate-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +42,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - name: Name the commit and the component tree this run gates
         id: subject
@@ -102,7 +97,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.subject.outputs.sha }}
           persist-credentials: false
       - name: Stand compression/ up as its own tree
         shell: bash
@@ -219,7 +213,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.subject.outputs.sha }}
           persist-credentials: false
       - name: Stand compression/ up as its own tree
         shell: bash

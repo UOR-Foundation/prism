@@ -6,7 +6,9 @@
 # benchmark run, the release's closed claims and the page model. It also ships
 # the browser client as one archive, because this workflow deploys no site.
 #
-# Started by hand only. Pushing a tag starts nothing: this workflow has no tag
+# Started by hand only, on the ref to release: the tag uorc-v<version> to
+# publish, or any branch or tag to rehearse. The run builds the commit it is
+# dispatched on and takes no commit from an input. Pushing a tag starts nothing: this workflow has no tag
 # trigger, and the release tag is `uorc-v<version>`, which the `v*` filter of
 # release.yml (the Prism crates release, which publishes to crates.io) does not
 # match. Nothing here publishes a crate: every package of the component is
@@ -20,10 +22,6 @@ name: uorc release
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: The tag to publish (uorc-v<version>), or for a rehearsal any commit, branch or tag
-        required: true
-        type: string
       gate_run:
         description: Run id of a passed "uorc gate" run on the same compression/ tree
         required: true
@@ -39,11 +37,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: uorc-release-${{ inputs.ref }}
+  group: uorc-release-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  REF: ${{ inputs.ref }}
+  REF: ${{ github.ref_name }}
+  REF_TYPE: ${{ github.ref_type }}
   MODE: ${{ inputs.mode }}
   CARGO_TERM_COLOR: never
   # The commit UOR-Foundation/compression tagged v0.3.0. frontier.toml names
@@ -68,7 +67,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.ref }}
           fetch-depth: 0
           persist-credentials: false
       - name: Check the release policy
@@ -89,6 +87,7 @@ jobs:
             case "$version" in
               0.1.0|0.2.0|0.3.0|0.4.0|0.5.0|0.6.0) echo "::error::uorc $version was released from UOR-Foundation/compression; raise [workspace.package] version in compression/Cargo.toml first"; exit 1 ;;
             esac
+            [ "$REF_TYPE" = tag ] || { echo "::error::publish runs on a tag; this run was dispatched on the $REF_TYPE $REF (rehearse a branch with mode rehearsal)"; exit 1; }
             [ "$REF" = "uorc-v$version" ] || { echo "::error::$REF is not uorc-v$version; the tag names the workspace version of compression/Cargo.toml"; exit 1; }
             git rev-parse --verify --quiet "refs/tags/$REF" >/dev/null || { echo "::error::$REF is not a tag; publish needs one (rehearse a branch with mode rehearsal)"; exit 1; }
             [ "$(git rev-parse "refs/tags/$REF^{commit}")" = "$sha" ] || { echo "::error::the checkout is not the commit $REF names"; exit 1; }
@@ -128,7 +127,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.policy.outputs.sha }}
           persist-credentials: false
       - name: Stand compression/ up as its own tree
         shell: bash
@@ -189,7 +187,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.policy.outputs.sha }}
           persist-credentials: false
       - name: Build the WebAssembly client
         shell: bash
@@ -218,7 +215,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.policy.outputs.sha }}
           persist-credentials: false
       - name: Fetch the pinned corpora
         shell: bash
@@ -242,7 +238,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.policy.outputs.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -289,7 +284,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.policy.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Stand compression/ up as its own tree
@@ -354,7 +348,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.policy.outputs.sha }}
           persist-credentials: false
       - name: Stand compression/ up as its own tree
         shell: bash

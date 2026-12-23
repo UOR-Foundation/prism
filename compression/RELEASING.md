@@ -63,10 +63,12 @@ no release can be cut from this repository.
 
 1. Raise `[workspace.package] version` in `compression/Cargo.toml` through a
    pull request to `main`, with everything `just vv` asks of a version change.
-2. Run the gate on the merged commit and note the run id.
+2. Run the gate on `main` once the change is merged and note the run id. The
+   gate takes the commit it is started on, so start it before anything else
+   lands on `main`, and read the gated commit from the run summary.
 
    ```sh
-   gh workflow run uorc-gate.yml -R UOR-Foundation/prism --ref main -f ref=<commit>
+   gh workflow run uorc-gate.yml -R UOR-Foundation/prism --ref main
    ```
 
    The gate checks `compression/` out as a repository root of its own, because
@@ -79,16 +81,16 @@ no release can be cut from this repository.
 
    ```sh
    gh workflow run uorc-release.yml -R UOR-Foundation/prism --ref main \
-     -f ref=<commit> -f gate_run=<run id> -f mode=rehearsal
+     -f gate_run=<run id> -f mode=rehearsal
    ```
 
-4. Tag the same commit and publish.
+4. Tag the gated commit and publish from the tag.
 
    ```sh
    git tag -a uorc-v<version> <commit> -m "uorc v<version>"
    git push origin uorc-v<version>
-   gh workflow run uorc-release.yml -R UOR-Foundation/prism --ref main \
-     -f ref=uorc-v<version> -f gate_run=<run id> -f mode=publish
+   gh workflow run uorc-release.yml -R UOR-Foundation/prism --ref uorc-v<version> \
+     -f gate_run=<run id> -f mode=publish
    ```
 
    Pushing the tag starts nothing. Publication is refused unless the tag is
