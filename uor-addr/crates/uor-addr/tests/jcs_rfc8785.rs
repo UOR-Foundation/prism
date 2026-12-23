@@ -2,20 +2,21 @@
 //!
 //! Pins [`uor_addr::json::canonicalize`] against the JSON
 //! Canonicalization Scheme published as IETF RFC 8785
-//! (<https://datatracker.ietf.org/doc/rfc8785/>) — Appendix B
-//! "Test vectors" plus the §3.2 normative rules and the §3.2.2.3
-//! numeric-serialization rules drawn from ECMA-262.
+//! (<https://datatracker.ietf.org/doc/rfc8785/>): the §3.2 normative
+//! rules, with number serialization per §3.2.2.3 (ECMA-262).
 //!
 //! The suite organizes vectors by RFC section:
 //!
-//! - §3.2.1 (object member sorting by UTF-16 code unit)
-//! - §3.2.2 (string serialization + escape rules)
-//! - §3.2.2.2 (escape table for control characters)
+//! - §3.2.1 (whitespace: none emitted between tokens)
+//! - §3.2.2.1 (literal serialization: true / false / null)
+//! - §3.2.2.2 (string serialization, including the control-character
+//!   escape table)
 //! - §3.2.2.3 (ECMA-262 number-to-string)
-//! - §3.2.3 (literal serialization: true / false / null)
-//! - §3.2.4 (array element ordering)
-//! - §3.2.5 (UTF-8 byte output)
-//! - Unicode NFC composition (UAX #15) applied to all strings.
+//! - §3.2.3 (object property sorting by UTF-16 code units, applied
+//!   recursively; array element order is preserved)
+//! - §3.2.4 (UTF-8 output)
+//! - Unicode NFC composition (UAX #15) applied to all strings. This is
+//!   a uor-addr addition: RFC 8785 §3.1 itself preserves strings as is.
 //!
 //! ## Conformance reading
 //!
@@ -26,17 +27,16 @@
 use uor_addr::json::{address, canonicalize};
 
 /// Canonical-form fixtures pinned against the rules in RFC 8785 §3.2.
-/// The JCS published Appendix B test vectors plus broader coverage of
-/// the §3.2.2.3 numeric serialization rule.
+/// Vectors are grouped by the RFC 8785 section they exercise.
 const JCS_FIXTURES: &[(&[u8], &[u8])] = &[
-    // ── §3.2.3 — JSON literals ───────────────────────────────────────
+    // ── §3.2.2.1 — JSON literals ─────────────────────────────────────
     (b"null", b"null"),
     (b"true", b"true"),
     (b"false", b"false"),
-    // ── §3.2.1 — object member sorting (UTF-16 code unit order) ──────
-    // RFC 8785 §3.2.1 specifies lexicographic ordering by the UTF-16
-    // representation of the property name. For BMP-only ASCII keys
-    // this is equivalent to byte-lexicographic ordering.
+    // ── §3.2.3 — object property sorting (UTF-16 code unit order) ────
+    // RFC 8785 §3.2.3 sorts property names as arrays of UTF-16 code
+    // units. For ASCII keys this is equivalent to byte-lexicographic
+    // ordering.
     (br#"{"b":1,"a":2}"#, br#"{"a":2,"b":1}"#),
     (br#"{"c":3,"a":1,"b":2}"#, br#"{"a":1,"b":2,"c":3}"#),
     // Empty object passes through unchanged.
@@ -46,7 +46,28 @@ const JCS_FIXTURES: &[(&[u8], &[u8])] = &[
         br#"{"z":{"b":1,"a":2},"a":{"d":1,"c":2}}"#,
         br#"{"a":{"c":2,"d":1},"z":{"a":2,"b":1}}"#,
     ),
-    // ── §3.2.4 — arrays preserve declaration order ───────────────────
+    // A key starting in U+E000..U+FFFF sorts after an astral-plane key:
+    // UTF-16 writes U+1D400 as the surrogate pair D835 DC00, and
+    // 0xD835 < 0xFF11, even though U+FF11 < U+1D400 as code points.
+    (
+        "{\"\u{FF11}\":1,\"\u{1D400}\":2}".as_bytes(),
+        "{\"\u{1D400}\":2,\"\u{FF11}\":1}".as_bytes(),
+    ),
+    (
+        "{\"o\":{\"\u{FF11}\":1,\"\u{1D400}\":2}}".as_bytes(),
+        "{\"o\":{\"\u{1D400}\":2,\"\u{FF11}\":1}}".as_bytes(),
+    ),
+    // UOR-JCS-NFC kat-06: U+1F600 (D83D DE00) sorts before U+FF00.
+    (
+        "{\"\u{1F600}\":1,\"\u{FF00}\":2}".as_bytes(),
+        "{\"\u{1F600}\":1,\"\u{FF00}\":2}".as_bytes(),
+    ),
+    // Private use U+E000 sorts after U+1F600 (D83D DE00).
+    (
+        "{\"\u{E000}\":1,\"\u{1F600}\":2}".as_bytes(),
+        "{\"\u{1F600}\":2,\"\u{E000}\":1}".as_bytes(),
+    ),
+    // ── §3.2.3 — arrays preserve declaration order ───────────────────
     (b"[]", b"[]"),
     (b"[1,2,3]", b"[1,2,3]"),
     // Whitespace stripped.
@@ -56,7 +77,7 @@ const JCS_FIXTURES: &[(&[u8], &[u8])] = &[
         b"[null,true,false,42,\"x\",[],{}]",
         b"[null,true,false,42,\"x\",[],{}]",
     ),
-    // ── §3.2.2 — string serialization ────────────────────────────────
+    // ── §3.2.2.2 — string serialization ──────────────────────────────
     // Empty string.
     (b"\"\"", b"\"\""),
     // ASCII content passes through unescaped.
@@ -72,8 +93,8 @@ const JCS_FIXTURES: &[(&[u8], &[u8])] = &[
     // (serde_json's f64 serialization matches ECMA-262 for these.)
     (b"1.5", b"1.5"),
     (b"-2.5", b"-2.5"),
-    // ── §3.2.5 — top-level types ─────────────────────────────────────
-    // RFC 8259 allows any JSON value at the top level.
+    // ── Top-level types ──────────────────────────────────────────────
+    // RFC 8259 §2 allows any JSON value at the top level.
     (b"\"a string\"", b"\"a string\""),
 ];
 
@@ -92,6 +113,52 @@ fn jcs_rfc8785_section_3_2_canonicalization_rules() {
     }
 }
 
+/// Object members come out in the order of a reference sort over the
+/// keys' UTF-16 encodings, across ASCII, Latin-1, the top of the BMP
+/// below the surrogates, private use, full-width forms, the replacement
+/// character, astral keys, shared prefixes and the empty key.
+#[test]
+fn object_members_follow_reference_utf16_sort() {
+    let keys = [
+        "\u{1F600}",
+        "\u{FFFD}",
+        "a\u{1D400}",
+        "z",
+        "",
+        "\u{E000}",
+        "\u{D7FF}",
+        "a\u{FF11}",
+        "\u{1D400}",
+        "a",
+        "\u{FF11}",
+        "\u{E9}",
+    ];
+    let mut raw = String::from("{");
+    for (i, k) in keys.iter().enumerate() {
+        if i > 0 {
+            raw.push(',');
+        }
+        raw.push_str(&format!("\"{k}\":{i}"));
+    }
+    raw.push('}');
+
+    let mut sorted: Vec<(usize, &str)> = keys.iter().copied().enumerate().collect();
+    sorted.sort_by(|a, b| a.1.encode_utf16().cmp(b.1.encode_utf16()));
+    let mut expected = String::from("{");
+    for (n, (i, k)) in sorted.iter().enumerate() {
+        if n > 0 {
+            expected.push(',');
+        }
+        expected.push_str(&format!("\"{k}\":{i}"));
+    }
+    expected.push('}');
+
+    assert_eq!(
+        String::from_utf8(canonicalize(raw.as_bytes()).expect("valid")).expect("utf-8"),
+        expected
+    );
+}
+
 #[test]
 fn jcs_rfc8785_canonicalize_is_idempotent() {
     // §3.2 — canonical form is the unique representative; idempotent
@@ -104,9 +171,9 @@ fn jcs_rfc8785_canonicalize_is_idempotent() {
 }
 
 /// UAX #15 NFC normalization is applied to all JSON strings before
-/// canonicalization. RFC 8785 §3.2.2.1 requires NFC (or equivalent
-/// pre-normalized) input; this realization applies NFC inside the
-/// typed-iso surface so callers cannot accidentally hash NFD bytes.
+/// canonicalization. RFC 8785 does not normalize (§3.1 keeps strings
+/// as is); this realization applies NFC inside the typed-iso surface
+/// so callers cannot accidentally hash NFD bytes.
 #[test]
 fn nfc_normalization_per_uax15_collapses_equivalent_strings() {
     // U+00E9 (é) ≡ U+0065 (e) + U+0301 (combining acute) under NFC.
@@ -167,12 +234,12 @@ fn rfc8785_section_3_2_2_2_escape_table() {
 /// key order, or NFC vs NFD) produce the same κ-label.
 #[test]
 fn semantic_equality_yields_identical_kappa_labels() {
-    // Key order — JCS §3.2.1.
+    // Key order — JCS §3.2.3.
     let a = address(br#"{"a":1,"b":2}"#).expect("κ-label").address;
     let b = address(br#"{"b":2,"a":1}"#).expect("κ-label").address;
     assert_eq!(a, b);
 
-    // Whitespace — JCS §3.2.
+    // Whitespace — JCS §3.2.1.
     let a = address(br#"{"a":1,"b":2}"#).expect("κ-label").address;
     let b = address(br#"{  "a" :   1  , "b":2}"#)
         .expect("κ-label")

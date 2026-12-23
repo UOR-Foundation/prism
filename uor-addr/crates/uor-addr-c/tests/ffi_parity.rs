@@ -234,6 +234,54 @@ fn rejects_duplicate_member_names() {
     }
 }
 
+/// CT-E05 across the C ABI: members sort by UTF-16 code units, so both
+/// input orders mint the RFC 8785 κ-labels on the default (BLAKE3) and
+/// SHA-256 axes for every binding built on it.
+#[test]
+fn json_members_sort_by_utf16_code_units() {
+    // (input orders, sha256 label, blake3 label)
+    let cases: &[([&str; 2], &[u8], &[u8])] = &[
+        (
+            [
+                "{\"\u{FF11}\":1,\"\u{1D400}\":2}",
+                "{\"\u{1D400}\":2,\"\u{FF11}\":1}",
+            ],
+            b"sha256:05c7d52a4d1707689b620f9672547238ad89696481cd125cf838266fb86a6c69",
+            b"blake3:46af4815844f84fa4d6d16754603ff0fe19586bff3fef23fd6839dde6a5de38e",
+        ),
+        (
+            [
+                "{\"\u{1F600}\":1,\"\u{FF00}\":2}",
+                "{\"\u{FF00}\":2,\"\u{1F600}\":1}",
+            ],
+            b"sha256:6dc365617ce85847b89a0303d89d1ab8c9967ffaa3909584c9cef6fb901cb6eb",
+            b"blake3:f7b8577af21b510ed9013d7ead23fd021562541df47f772b89880331729559bb",
+        ),
+        (
+            [
+                "{\"\u{E000}\":1,\"\u{1F600}\":2}",
+                "{\"\u{1F600}\":2,\"\u{E000}\":1}",
+            ],
+            b"sha256:28c95d1bbb2209223307e62f489020e8f9e0cfa16adf2daf6d88127a1e8dd22a",
+            b"blake3:0776750a1835f47c953eac436a0991c2bced534a742b6e5b8893205a1469f3b9",
+        ),
+    ];
+    for (inputs, sha256, blake3) in cases {
+        for input in inputs {
+            let label = call_ffi(input.as_bytes(), |i, il, o, ol, w| unsafe {
+                uor_addr_json(i, il, o, ol, w)
+            })
+            .expect("valid input");
+            assert_eq!(&label[..], *blake3, "{input}");
+            let label = call_ffi(input.as_bytes(), |i, il, o, ol, w| unsafe {
+                uor_addr_json_with_hash(UOR_ADDR_HASH_SHA256, i, il, o, ol, w)
+            })
+            .expect("valid input");
+            assert_eq!(&label[..], *sha256, "{input}");
+        }
+    }
+}
+
 #[test]
 fn allows_null_out_written() {
     let input = br#"{"a":1}"#;
