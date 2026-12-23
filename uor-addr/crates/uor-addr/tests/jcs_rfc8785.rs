@@ -24,7 +24,7 @@
 //! `canonicalize` function emits. Each fixture below is a normative
 //! `(raw_input, expected_canonical_bytes)` pair.
 
-use uor_addr::json::{address, canonicalize};
+use uor_addr::json::{address, address_sha256, canonicalize};
 
 /// Canonical-form fixtures pinned against the rules in RFC 8785 §3.2.
 /// Vectors are grouped by the RFC 8785 section they exercise.
@@ -89,10 +89,17 @@ const JCS_FIXTURES: &[(&[u8], &[u8])] = &[
     (b"0", b"0"),
     (b"42", b"42"),
     (b"-1", b"-1"),
-    // Decimal values use shortest-round-trip representation.
-    // (serde_json's f64 serialization matches ECMA-262 for these.)
+    // Decimal values use the shortest round-trip digits.
     (b"1.5", b"1.5"),
     (b"-2.5", b"-2.5"),
+    // Integral values carry no fraction, whatever the input spelling.
+    (b"1.0", b"1"),
+    (b"1e2", b"100"),
+    // Both zeros serialize as `0`.
+    (b"-0", b"0"),
+    // Exponent form above 1e21 and below 1e-6, with an explicit sign.
+    (b"1e30", b"1e+30"),
+    (b"1e-7", b"1e-7"),
     // ── Top-level types ──────────────────────────────────────────────
     // RFC 8259 §2 allows any JSON value at the top level.
     (b"\"a string\"", b"\"a string\""),
@@ -311,5 +318,157 @@ fn depth_bound_is_strict() {
     match address(s.as_bytes()) {
         Err(AddressFailure::InvalidJson) => {}
         other => panic!("expected InvalidJson: {other:?}"),
+    }
+}
+
+/// RFC 8785 Appendix B — the number serialization examples, given there
+/// as IEEE 754 binary64 bit patterns with the expected ECMA-262 output.
+/// The NaN and Infinity rows are left out: JSON text cannot spell them.
+const APPENDIX_B_NUMBERS: &[(u64, &str)] = &[
+    (0x0000_0000_0000_0000, "0"),
+    (0x8000_0000_0000_0000, "0"),
+    (0x0000_0000_0000_0001, "5e-324"),
+    (0x8000_0000_0000_0001, "-5e-324"),
+    (0x7fef_ffff_ffff_ffff, "1.7976931348623157e+308"),
+    (0xffef_ffff_ffff_ffff, "-1.7976931348623157e+308"),
+    (0x4340_0000_0000_0000, "9007199254740992"),
+    (0xc340_0000_0000_0000, "-9007199254740992"),
+    (0x4430_0000_0000_0000, "295147905179352830000"),
+    (0x44b5_2d02_c7e1_4af5, "9.999999999999997e+22"),
+    (0x44b5_2d02_c7e1_4af6, "1e+23"),
+    (0x44b5_2d02_c7e1_4af7, "1.0000000000000001e+23"),
+    (0x444b_1ae4_d6e2_ef4e, "999999999999999700000"),
+    (0x444b_1ae4_d6e2_ef4f, "999999999999999900000"),
+    (0x444b_1ae4_d6e2_ef50, "1e+21"),
+    (0x3eb0_c6f7_a0b5_ed8c, "9.999999999999997e-7"),
+    (0x3eb0_c6f7_a0b5_ed8d, "0.000001"),
+    (0x41b3_de43_5555_5553, "333333333.3333332"),
+    (0x41b3_de43_5555_5554, "333333333.33333325"),
+    (0x41b3_de43_5555_5555, "333333333.3333333"),
+    (0x41b3_de43_5555_5556, "333333333.3333334"),
+    (0x41b3_de43_5555_5557, "333333333.33333343"),
+    (0xbecb_f647_612f_3696, "-0.0000033333333333333333"),
+    (0x4314_3ff3_c1cb_0959, "1424953923781206.2"),
+];
+
+#[test]
+fn rfc8785_appendix_b_number_serialization() {
+    for &(bits, expected) in APPENDIX_B_NUMBERS {
+        let value = f64::from_bits(bits);
+        // The expected text denotes the same double (zero's sign aside).
+        assert_eq!(expected.parse::<f64>().unwrap(), value, "{bits:016x}");
+        // Feed the value spelled three ways: the expected text itself,
+        // Rust's exponent form (`1e23`) and its plain form (`1e23` /
+        // `9007199254740992.0`). All must canonicalize to the RFC text.
+        for input in [
+            expected.to_string(),
+            format!("{value:e}"),
+            format!("{value:?}"),
+        ] {
+            let canonical = canonicalize(input.as_bytes()).expect("accepted");
+            assert_eq!(
+                core::str::from_utf8(&canonical).unwrap(),
+                expected,
+                "{bits:016x} given as {input}"
+            );
+        }
+    }
+}
+
+/// RFC 8785 §3.2.2 — the example document, with its members sorted
+/// (§3.2.3).
+#[test]
+fn rfc8785_section_3_2_2_example() {
+    let raw = br#"{
+      "numbers": [333333333.33333329, 1E30, 4.50,
+                  2e-3, 0.000000000000000000000000001],
+      "string": "\u20ac$\u000F\u000aA'\u0042\u0022\u005c\\\"\/",
+      "literals": [null, true, false]
+    }"#;
+    let expected = concat!(
+        r#"{"literals":[null,true,false],"#,
+        r#""numbers":[333333333.3333333,1e+30,4.5,0.002,1e-27],"#,
+        r#""string":"€$\u000f\nA'B\"\\\\\"/"}"#,
+    );
+    assert_eq!(
+        core::str::from_utf8(&canonicalize(raw).expect("accepted")).unwrap(),
+        expected
+    );
+}
+
+/// The RFC 8785 number rows of the uor-jcs-nfc RC5 corpus and of the
+/// re-run on issue #20, as ECMAScript `JSON.stringify` writes them.
+#[test]
+fn rfc8785_numbers_match_ecmascript_on_issue_20_vectors() {
+    let cases: &[(&str, &str)] = &[
+        // Corpus `admit-fail-num-02` .. `-07`.
+        (r#"{"n":1.0}"#, r#"{"n":1}"#),
+        (r#"{"n":1e0}"#, r#"{"n":1}"#),
+        (r#"{"n":1.00}"#, r#"{"n":1}"#),
+        (r#"{"n":10e-1}"#, r#"{"n":1}"#),
+        (r#"{"n":1E2}"#, r#"{"n":100}"#),
+        (r#"{"n":1e30}"#, r#"{"n":1e+30}"#),
+        // Corpus `uor-jcs-nfc-kat-11`.
+        (r#"{"n":-0}"#, r#"{"n":0}"#),
+        // Beyond the corpus.
+        (r#"{"n":0.0}"#, r#"{"n":0}"#),
+        (r#"{"n":-0.0}"#, r#"{"n":0}"#),
+        (r#"{"n":-0e5}"#, r#"{"n":0}"#),
+        (r#"{"n":1e16}"#, r#"{"n":10000000000000000}"#),
+        (r#"{"n":1e20}"#, r#"{"n":100000000000000000000}"#),
+        (r#"{"n":1e21}"#, r#"{"n":1e+21}"#),
+        (r#"{"n":1000000000000000000000}"#, r#"{"n":1e+21}"#),
+        (r#"{"n":1.5e300}"#, r#"{"n":1.5e+300}"#),
+        (r#"{"n":0.000001}"#, r#"{"n":0.000001}"#),
+        (r#"{"n":1e-6}"#, r#"{"n":0.000001}"#),
+        (r#"{"n":1e-7}"#, r#"{"n":1e-7}"#),
+        (r#"{"n":1e-400}"#, r#"{"n":0}"#),
+        (r#"{"n":9007199254740993}"#, r#"{"n":9007199254740992}"#),
+        (r#"{"n":-1.25E-10}"#, r#"{"n":-1.25e-10}"#),
+        (
+            r#"{"n":123456789012345678901}"#,
+            r#"{"n":123456789012345680000}"#,
+        ),
+        // Accepted by RFC 8785 as they stand; only UOR-JCS-NFC refuses
+        // them (`admit-fail-num-01`, `admit-fail-rng-01`, `-02`).
+        (r#"{"n":1.5}"#, r#"{"n":1.5}"#),
+        (r#"{"n":9007199254740992}"#, r#"{"n":9007199254740992}"#),
+        (r#"{"n":-9007199254740992}"#, r#"{"n":-9007199254740992}"#),
+    ];
+    for (raw, expected) in cases {
+        let canonical = canonicalize(raw.as_bytes()).expect("accepted");
+        assert_eq!(
+            core::str::from_utf8(&canonical).unwrap(),
+            *expected,
+            "input {raw}"
+        );
+        // The label is the label of the canonical text.
+        assert_eq!(
+            address_sha256(raw.as_bytes()).expect("label").address,
+            address_sha256(expected.as_bytes()).expect("label").address,
+            "input {raw}"
+        );
+    }
+}
+
+/// The SHA-256 labels the issue #20 re-run gives for the RFC 8785
+/// outputs of `{"n":1.0}`, `{"n":1E2}`, `{"n":1e30}` and `{"n":-0}`.
+#[test]
+fn rfc8785_number_labels_match_issue_20() {
+    let cases: &[(&[u8], &str, &str)] = &[
+        (br#"{"n":1.0}"#, "2bfd14f4", "71bd"),
+        (br#"{"n":1E2}"#, "b39022c4", "5b2c"),
+        (br#"{"n":1e30}"#, "53bcca85", "8f93"),
+        (br#"{"n":-0}"#, "f3013f93", "c2f0"),
+    ];
+    for (raw, head, tail) in cases {
+        let label = address_sha256(raw).expect("label").address;
+        let hex = label.as_str().strip_prefix("sha256:").expect("sha256 axis");
+        assert!(
+            hex.starts_with(head) && hex.ends_with(tail),
+            "{} -> {}",
+            core::str::from_utf8(raw).unwrap(),
+            label.as_str()
+        );
     }
 }
