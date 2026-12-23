@@ -176,10 +176,46 @@ for (const [name, json] of duplicateCases) {
   failed += 1;
 }
 
+// CT-E05: members sort by UTF-16 code units, so both input orders mint
+// the RFC 8785 labels on the default (BLAKE3) and SHA-256 axes, the same
+// as in the Rust core and the C and Python bindings.
+const utf16OrderCases = [
+  ["U+FF11/U+1D400", ['{"\uFF11":1,"\u{1D400}":2}', '{"\u{1D400}":2,"\uFF11":1}'],
+   "sha256:05c7d52a4d1707689b620f9672547238ad89696481cd125cf838266fb86a6c69",
+   "blake3:46af4815844f84fa4d6d16754603ff0fe19586bff3fef23fd6839dde6a5de38e"],
+  ["kat-06 U+1F600/U+FF00", ['{"\u{1F600}":1,"\uFF00":2}', '{"\uFF00":2,"\u{1F600}":1}'],
+   "sha256:6dc365617ce85847b89a0303d89d1ab8c9967ffaa3909584c9cef6fb901cb6eb",
+   "blake3:f7b8577af21b510ed9013d7ead23fd021562541df47f772b89880331729559bb"],
+  ["U+E000/U+1F600", ['{"\uE000":1,"\u{1F600}":2}', '{"\u{1F600}":2,"\uE000":1}'],
+   "sha256:28c95d1bbb2209223307e62f489020e8f9e0cfa16adf2daf6d88127a1e8dd22a",
+   "blake3:0776750a1835f47c953eac436a0991c2bced534a742b6e5b8893205a1469f3b9"],
+];
+let utf16OrderChecks = 0;
+for (const [name, inputs, sha256, blake3] of utf16OrderCases) {
+  for (const json of inputs) {
+    const bytes = new TextEncoder().encode(json);
+    utf16OrderChecks += 1;
+    let got;
+    try {
+      got = [kappa.jsonAddress(bytes), kappa.jsonAddressWithHash(bytes, "sha256")];
+    } catch (e) {
+      console.error(`fail: jsonAddress threw on ${name} input ${json}: ${e?.payload?.tag ?? e?.message}`);
+      failed += 1;
+      continue;
+    }
+    if (got[0] === blake3 && got[1] === sha256) {
+      console.log(`ok:   jsonAddress sorts members by UTF-16 code units (${name}, CT-E05)`);
+    } else {
+      console.error(`fail: ${name} input ${json} → ${got.join(" ")}, expected ${blake3} ${sha256}`);
+      failed += 1;
+    }
+  }
+}
+
 if (failed > 0) {
   console.error(`\n${failed} failure(s)`);
   process.exit(1);
 }
 
-const total = cases.length + witnessCases.length + composeChecks + duplicateCases.length;
+const total = cases.length + witnessCases.length + composeChecks + duplicateCases.length + utf16OrderChecks;
 console.log(`\nall ${total} smoke tests passed`);

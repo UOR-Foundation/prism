@@ -54,10 +54,10 @@ vector suite:
 | `common_surface.rs` | 14 | `AddressInput` trait contract |
 | `byte_identity.rs` | 8 | JSON 12-fixture byte-identity baseline |
 | `conformance.rs` | 14 | JSON CD-\* + CS-S\* source-grep invariants |
-| `typed_input.rs` | 16 | JSON typed-input bounds + structural distinction |
+| `typed_input.rs` | 18 | JSON typed-input bounds + structural distinction |
 | `analysis.rs` | 8 | CP class (empirical scaling) |
 | `replay.rs` | 3 | TC-05 round-trip |
-| `jcs_rfc8785.rs` | 7 | RFC 8785 §3.2 + UAX #15 NFC + ECMA-262 |
+| `jcs_rfc8785.rs` | 8 | RFC 8785 §3.2 + UAX #15 NFC + ECMA-262 |
 | `sexp_conformance.rs` | 7 | Rivest §4.2/§4.3 + cross-format |
 | `sexp_rivest_examples.rs` | 9 | Rivest §6 worked examples |
 | `xml_c14n_1_1.rs` | 19 | W3C XML-C14N 1.1 rules §1.1.3 – §1.1.5 |
