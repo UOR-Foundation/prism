@@ -1,0 +1,481 @@
+# Builds and publishes a UORC release from compression/.
+#
+# compression/ was UOR-Foundation/compression, whose release.yml this replaces
+# for releases after v0.6.0. It ships the same assets under the same names:
+# native Linux binaries, the WebAssembly bundle, the client source bundle, the
+# benchmark run, the release's closed claims and the page model. It also ships
+# the browser client as one archive, because this workflow deploys no site.
+#
+# Started by hand only. Pushing a tag starts nothing: this workflow has no tag
+# trigger, and the release tag is `uorc-v<version>`, which the `v*` filter of
+# release.yml (the Prism crates release, which publishes to crates.io) does not
+# match. Nothing here publishes a crate: every package of the component is
+# `publish = false`, the policy job checks that, and no step runs
+# `cargo publish`.
+#
+# Publication is refused unless a run of uorc-gate.yml passed on the same
+# compression/ tree (input `gate_run`).
+name: uorc release
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The tag to publish (uorc-v<version>), or for a rehearsal any commit, branch or tag
+        required: true
+        type: string
+      gate_run:
+        description: Run id of a passed "uorc gate" run on the same compression/ tree
+        required: true
+        type: string
+      mode:
+        description: publish creates or updates the release; rehearsal builds and packages only
+        required: true
+        default: rehearsal
+        type: choice
+        options: [rehearsal, publish]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uorc-release-${{ inputs.ref }}
+  cancel-in-progress: false
+
+env:
+  REF: ${{ inputs.ref }}
+  MODE: ${{ inputs.mode }}
+  CARGO_TERM_COLOR: never
+  # The commit UOR-Foundation/compression tagged v0.3.0. frontier.toml names
+  # the corpus `uorc-v0.3.0` by `git:v0.3.0`; in this repository `v0.3.0` is a
+  # Prism release, so the corpus is given as a directory read from this commit,
+  # which is in this repository's history. The decider checks every member
+  # against the sha256 frontier.toml pins.
+  UORC_V030_COMMIT: a4e2222371194b80f7b817922e44c148a9024efa
+
+jobs:
+  policy:
+    name: uorc release / policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.policy.outputs.sha }}
+      tree: ${{ steps.policy.outputs.tree }}
+      vtag: ${{ steps.policy.outputs.vtag }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the release policy
+        id: policy
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          tree=$(git rev-parse 'HEAD:compression')
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' compression/Cargo.toml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::compression/Cargo.toml states no plain workspace version"; exit 1; }
+          for manifest in compression/crates/*/Cargo.toml compression/xtask/Cargo.toml compression/generated/rust/*/Cargo.toml; do
+            grep -qx 'publish = false' "$manifest" || { echo "::error::$manifest can be published to a registry; UORC ships as release assets only"; exit 1; }
+          done
+          if [ "$MODE" = publish ]; then
+            case "$version" in
+              0.1.0|0.2.0|0.3.0|0.4.0|0.5.0|0.6.0) echo "::error::uorc $version was released from UOR-Foundation/compression; raise [workspace.package] version in compression/Cargo.toml first"; exit 1 ;;
+            esac
+            [ "$REF" = "uorc-v$version" ] || { echo "::error::$REF is not uorc-v$version; the tag names the workspace version of compression/Cargo.toml"; exit 1; }
+            git rev-parse --verify --quiet "refs/tags/$REF" >/dev/null || { echo "::error::$REF is not a tag; publish needs one (rehearse a branch with mode rehearsal)"; exit 1; }
+            [ "$(git rev-parse "refs/tags/$REF^{commit}")" = "$sha" ] || { echo "::error::the checkout is not the commit $REF names"; exit 1; }
+            git merge-base --is-ancestor "$sha" "origin/$DEFAULT_BRANCH" || { echo "::error::$REF is not on $DEFAULT_BRANCH"; exit 1; }
+          fi
+          printf 'sha=%s\ntree=%s\nvtag=v%s\n' "$sha" "$tree" "$version" >> "$GITHUB_OUTPUT"
+      - name: Require the gate on this compression/ tree
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GATE_RUN: ${{ inputs.gate_run }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          TREE: ${{ steps.policy.outputs.tree }}
+        run: |
+          set -euo pipefail
+          [[ "$GATE_RUN" =~ ^[0-9]+$ ]] || { echo "::error::gate_run is a run id"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GATE_RUN" > "$RUNNER_TEMP/gate-run.json"
+          facts=$(jq -r '[.path, .event, .head_branch, .status, .conclusion] | join(" ")' "$RUNNER_TEMP/gate-run.json")
+          want=".github/workflows/uorc-gate.yml workflow_dispatch $DEFAULT_BRANCH completed success"
+          [ "$facts" = "$want" ] || { echo "::error::run $GATE_RUN is \"$facts\", not \"$want\""; exit 1; }
+          gh run download "$GATE_RUN" --repo "$GITHUB_REPOSITORY" --name uorc-gate-subject --dir "$RUNNER_TEMP/gate"
+          gated=$(jq -r '.tree' "$RUNNER_TEMP/gate/subject.json")
+          [ "$gated" = "$TREE" ] || { echo "::error::run $GATE_RUN gated compression/ tree $gated; this release is tree $TREE"; exit 1; }
+          echo "gate run $GATE_RUN passed on compression/ tree $TREE" >> "$GITHUB_STEP_SUMMARY"
+
+  native:
+    name: uorc release / native / ${{ matrix.target }}
+    needs: policy
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, target: x86_64-unknown-linux-gnu }
+          - { runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.policy.outputs.sha }}
+          persist-credentials: false
+      - name: Stand compression/ up as its own tree
+        shell: bash
+        env:
+          WANT_TREE: ${{ needs.policy.outputs.tree }}
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD:compression')
+          test "$tree" = "$WANT_TREE"
+          when=$(git log -1 --format=%cI HEAD)
+          commit=$(GIT_AUTHOR_NAME=uorc-release GIT_AUTHOR_EMAIL=uorc-release@users.noreply.github.com GIT_AUTHOR_DATE="$when" \
+            GIT_COMMITTER_NAME=uorc-release GIT_COMMITTER_EMAIL=uorc-release@users.noreply.github.com GIT_COMMITTER_DATE="$when" \
+            git commit-tree "$tree" -m "compression/ of $GITHUB_REPOSITORY@$(git rev-parse HEAD)")
+          git update-ref refs/uorc/standalone "$commit"
+          git init -q -b main "$RUNNER_TEMP/uorc"
+          git -C "$RUNNER_TEMP/uorc" config core.autocrlf false
+          git -C "$RUNNER_TEMP/uorc" fetch -q "$GITHUB_WORKSPACE" refs/uorc/standalone
+          git -C "$RUNNER_TEMP/uorc" checkout -q -B main FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/uorc" rev-parse 'HEAD^{tree}')" = "$WANT_TREE"
+          test -z "$(git -C "$RUNNER_TEMP/uorc" status --porcelain)"
+      # The gate already ran uorc's tests on this tree on both architectures.
+      # This job checks what ships: the release binary round-trips an empty
+      # input, one byte, a small text and a multi-frame input byte for byte.
+      - name: Build the client and round-trip the shipped binary
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          rustup show active-toolchain
+          cargo build --locked --release -p uorc --target "$TARGET"
+          mkdir -p build && cp "target/$TARGET/release/uorc" build/
+          work=$(mktemp -d)
+          : > "$work/empty"
+          printf 'u' > "$work/one"
+          head -c 65536 crates/uorc/src/lib.rs > "$work/text"
+          git archive --format=tar -o "$work/client.tar" HEAD -- crates/uorc generated/rust
+          head -c $((17 * 1024 * 1024)) "$work/client.tar" > "$work/frames"
+          for f in empty one text frames; do
+            build/uorc compress "$work/$f" -o "$work/$f.uorc"
+            build/uorc decompress "$work/$f.uorc" -o "$work/$f.back"
+            cmp "$work/$f" "$work/$f.back"
+            echo "$f: $(stat -c %s "$work/$f") -> $(stat -c %s "$work/$f.uorc") bytes, round trip exact"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uorc-native-${{ matrix.target }}
+          path: ${{ runner.temp }}/uorc/build/uorc
+          if-no-files-found: error
+          retention-days: 7
+
+  wasm:
+    name: uorc release / wasm
+    needs: policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.policy.outputs.sha }}
+          persist-credentials: false
+      - name: Build the WebAssembly client
+        shell: bash
+        working-directory: compression
+        run: |
+          set -euo pipefail
+          cargo build --locked --release -p uorc-wasm --target wasm32-unknown-unknown
+          mkdir -p "$RUNNER_TEMP/wasm" && cp target/wasm32-unknown-unknown/release/uorc_wasm.wasm "$RUNNER_TEMP/wasm/uorc.wasm"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uorc-wasm
+          path: ${{ runner.temp }}/wasm/uorc.wasm
+          if-no-files-found: error
+          retention-days: 7
+
+  # The public corpora the benchmark and the closed claims read, checked member
+  # by member against the sha256 frontier.toml pins. scripts/corpora.mjs reads
+  # the `corpora` release of UOR-Foundation/compression first (that repository
+  # is archived and still serves it) and falls back to the corpus hosts and the
+  # Internet Archive. It is not given `--publish`: this job writes nothing.
+  corpora:
+    name: uorc release / corpora
+    needs: policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.policy.outputs.sha }}
+          persist-credentials: false
+      - name: Fetch the pinned corpora
+        shell: bash
+        working-directory: compression
+        run: GITHUB_REPOSITORY=UOR-Foundation/compression node scripts/corpora.mjs "$RUNNER_TEMP/corpus" --corpus canterbury,silesia
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uorc-corpora
+          path: ${{ runner.temp }}/corpus/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  # Measurement only: the release binary on the Canterbury and Silesia corpora
+  # against standard and context-mixing compressors.
+  bench:
+    name: uorc release / benchmark
+    needs: [policy, native, corpora]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.policy.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-native-x86_64-unknown-linux-gnu
+          path: compression/build
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-corpora
+          path: compression/corpus
+      - name: Fetch the comparison tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x compression/build/uorc
+          for attempt in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq zstd brotli zpaq 7zip >/dev/null && break
+            test "$attempt" -lt 3; sleep $((attempt * 20))
+          done
+      - name: Benchmark the release binary
+        shell: bash
+        working-directory: compression
+        run: node scripts/bench.mjs --uorc build/uorc --corpus corpus/canterbury,corpus/silesia --steps 0 --out bench
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uorc-bench
+          path: |
+            compression/bench/bench.json
+            compression/bench/bench.md
+            compression/bench/bench.html
+          if-no-files-found: error
+          retention-days: 7
+
+  # Closed claims: crates/frontier runs the client over every corpus the
+  # register names, each checked against its κ, and records the exact archive
+  # bytes and decode steps of this release's codec point. A stated claim the
+  # client does not reproduce is refuted and fails the job.
+  frontier:
+    name: uorc release / closed claims
+    needs: [policy, native, corpora]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      VTAG: ${{ needs.policy.outputs.vtag }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.policy.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Stand compression/ up as its own tree
+        shell: bash
+        env:
+          WANT_TREE: ${{ needs.policy.outputs.tree }}
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD:compression')
+          test "$tree" = "$WANT_TREE"
+          when=$(git log -1 --format=%cI HEAD)
+          commit=$(GIT_AUTHOR_NAME=uorc-release GIT_AUTHOR_EMAIL=uorc-release@users.noreply.github.com GIT_AUTHOR_DATE="$when" \
+            GIT_COMMITTER_NAME=uorc-release GIT_COMMITTER_EMAIL=uorc-release@users.noreply.github.com GIT_COMMITTER_DATE="$when" \
+            git commit-tree "$tree" -m "compression/ of $GITHUB_REPOSITORY@$(git rev-parse HEAD)")
+          git update-ref refs/uorc/standalone "$commit"
+          git init -q -b main "$RUNNER_TEMP/uorc"
+          git -C "$RUNNER_TEMP/uorc" config core.autocrlf false
+          git -C "$RUNNER_TEMP/uorc" fetch -q "$GITHUB_WORKSPACE" refs/uorc/standalone
+          git -C "$RUNNER_TEMP/uorc" checkout -q -B main FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/uorc" rev-parse 'HEAD^{tree}')" = "$WANT_TREE"
+          test -z "$(git -C "$RUNNER_TEMP/uorc" status --porcelain)"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-corpora
+          path: ${{ runner.temp }}/uorc/corpus
+      - name: Read the uorc-v0.3.0 corpus from this repository's history
+        shell: bash
+        run: |
+          set -euo pipefail
+          git cat-file -e "$UORC_V030_COMMIT^{commit}"
+          mkdir -p "$RUNNER_TEMP/uorc/corpus/uorc-v0.3.0"
+          git archive --format=tar "$UORC_V030_COMMIT" | tar -x -C "$RUNNER_TEMP/uorc/corpus/uorc-v0.3.0"
+      - name: Decide the closed claims
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        run: |
+          set -euo pipefail
+          identity=$(node scripts/factory.mjs identity frontier | tail -n 1 | grep -oE '[0-9a-f]{64}')
+          cargo build --locked --release -p frontier
+          target/release/frontier decide --time --label "$VTAG" --by "factory:$identity" \
+            --corpus uorc-v0.3.0=corpus/uorc-v0.3.0 --corpus canterbury=corpus/canterbury --corpus silesia=corpus/silesia
+          target/release/frontier report --out frontier
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uorc-frontier
+          path: |
+            ${{ runner.temp }}/uorc/frontier.toml
+            ${{ runner.temp }}/uorc/frontier/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Packages what the jobs above built under the tag, with the release notes.
+  # In both modes the package is kept as an artifact; a rehearsal stops here.
+  package:
+    name: uorc release / package
+    needs: [policy, native, wasm, bench, frontier]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TAG: ${{ needs.policy.outputs.vtag }}
+      SHA: ${{ needs.policy.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.policy.outputs.sha }}
+          persist-credentials: false
+      - name: Stand compression/ up as its own tree
+        shell: bash
+        env:
+          WANT_TREE: ${{ needs.policy.outputs.tree }}
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD:compression')
+          test "$tree" = "$WANT_TREE"
+          when=$(git log -1 --format=%cI HEAD)
+          commit=$(GIT_AUTHOR_NAME=uorc-release GIT_AUTHOR_EMAIL=uorc-release@users.noreply.github.com GIT_AUTHOR_DATE="$when" \
+            GIT_COMMITTER_NAME=uorc-release GIT_COMMITTER_EMAIL=uorc-release@users.noreply.github.com GIT_COMMITTER_DATE="$when" \
+            git commit-tree "$tree" -m "compression/ of $GITHUB_REPOSITORY@$(git rev-parse HEAD)")
+          git update-ref refs/uorc/standalone "$commit"
+          git init -q -b main "$RUNNER_TEMP/uorc"
+          git -C "$RUNNER_TEMP/uorc" config core.autocrlf false
+          git -C "$RUNNER_TEMP/uorc" fetch -q "$GITHUB_WORKSPACE" refs/uorc/standalone
+          git -C "$RUNNER_TEMP/uorc" checkout -q -B main FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/uorc" rev-parse 'HEAD^{tree}')" = "$WANT_TREE"
+          test -z "$(git -C "$RUNNER_TEMP/uorc" status --porcelain)"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-native-x86_64-unknown-linux-gnu
+          path: ${{ runner.temp }}/uorc/build/x86_64-unknown-linux-gnu
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-native-aarch64-unknown-linux-gnu
+          path: ${{ runner.temp }}/uorc/build/aarch64-unknown-linux-gnu
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-wasm
+          path: ${{ runner.temp }}/uorc/build/wasm
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-bench
+          path: ${{ runner.temp }}/uorc/bench
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-frontier
+          path: ${{ runner.temp }}/uorc/claims
+      - name: Package the binaries, the source bundle, the wasm bundle and the site
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            name="uorc-${TAG}-${target}"
+            mkdir -p "dist/$name"
+            install -m 755 "build/$target/uorc" "dist/$name/uorc"
+            cp LICENSE-APACHE LICENSE-MIT "dist/$name/"
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+            (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+            rm -rf "dist/$name"
+          done
+          node scripts/site.mjs site --wasm build/wasm/uorc.wasm --version "$TAG" --bench bench --frontier claims/frontier.toml --model-notes model.md
+          name="uorc-${TAG}-wasm"
+          mkdir -p "dist/$name"
+          cp site/uorc_bg.wasm "dist/$name/uorc.wasm"
+          cp site/uorc.js LICENSE-APACHE LICENSE-MIT "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          rm -rf "dist/$name"
+          git archive --format=tar.gz --prefix="uorc-${TAG}-src/" -o "dist/uorc-${TAG}-src.tar.gz" HEAD \
+            Cargo.toml Cargo.lock rust-toolchain.toml crates/uorc crates/uorc-wasm generated/rust LICENSE-APACHE LICENSE-MIT
+          cp bench/bench.json "dist/uorc-${TAG}-bench.json"
+          cp claims/frontier.toml "dist/uorc-${TAG}-frontier.toml"
+          cp site/model.json "dist/uorc-${TAG}-model.json"
+          (cd dist && sha256sum uorc-*-wasm.tar.gz uorc-*-src.tar.gz *.json *.toml > SHA256SUMS-wasm-src)
+          # The browser client, whole. The site this component used to deploy
+          # stays at v0.6.0 in the archived repository; this is the same closure
+          # for this release, for anyone who hosts it.
+          tar --dereference --hard-dereference -C site -czf "dist/uorc-${TAG}-site.tar.gz" .
+          (cd dist && sha256sum "uorc-${TAG}-site.tar.gz" > "uorc-${TAG}-site.tar.gz.sha256")
+          ls -la dist
+      - name: Write the release notes
+        shell: bash
+        working-directory: ${{ runner.temp }}/uorc
+        run: |
+          set -euo pipefail
+          {
+            printf 'uorc %s\n\n' "$TAG"
+            printf 'Built from `compression/` of %s at %s.\n\n' "$GITHUB_REPOSITORY" "$SHA"
+            printf 'The browser client of this release is the asset `uorc-%s-site.tar.gz`. ' "$TAG"
+            printf 'The hosted client at https://uor-foundation.github.io/compression/ stays at v0.6.0.\n\n'
+            cat claims/frontier/frontier.md; echo; cat model.md; echo; cat bench/bench.md
+          } > notes.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: uorc-release-package
+          path: |
+            ${{ runner.temp }}/uorc/dist/
+            ${{ runner.temp }}/uorc/notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  # The only job with a write permission. It checks out nothing and runs no
+  # project code: it attaches the package to the tag. --latest=false keeps this
+  # repository's "latest release" a Prism release.
+  publish:
+    name: uorc release / publish
+    needs: [policy, package]
+    if: inputs.mode == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.policy.outputs.vtag }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: uorc-release-package
+          path: package
+      - name: Create or update the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$REF" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$REF" --repo "$GITHUB_REPOSITORY" package/dist/* --clobber
+          else
+            gh release create "$REF" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "uorc $TAG" --notes-file package/notes.md package/dist/*
+          fi
