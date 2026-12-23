@@ -282,6 +282,52 @@ fn json_members_sort_by_utf16_code_units() {
     }
 }
 
+/// uor-jcs-nfc 1.1 across the C ABI: one return code per refusal code of
+/// SPEC §3.8, in the precedence of §3.9, and the SHA-256 axis label for an
+/// admitted document. A depth limit is not a refusal.
+#[test]
+fn json_jcs_nfc_refusal_codes_and_labels() {
+    let cases: &[(&[u8], i32)] = &[
+        (b"\xef\xbb\xbf{}", UOR_ADDR_ERR_JCS_NFC_BOM),
+        (b"{\"a\":\"\xff\"}", UOR_ADDR_ERR_JCS_NFC_UTF8),
+        (br#"{"a":1,}"#, UOR_ADDR_ERR_JCS_NFC_JSON),
+        (br#"{"n":1.0}"#, UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN),
+        (br#"{"n":1e0}"#, UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN),
+        (br#"{"n":9007199254740992}"#, UOR_ADDR_ERR_JCS_NFC_NUM_RANGE),
+        (br#"{"n":NaN}"#, UOR_ADDR_ERR_JCS_NFC_CONSTANT),
+        (br#"{"a":1} x"#, UOR_ADDR_ERR_JCS_NFC_TRAILING),
+        (b"{\"a\":1}\x0b", UOR_ADDR_ERR_JCS_NFC_TRAILING),
+        (br#"{"a":1,"a":2}"#, UOR_ADDR_ERR_JCS_NFC_DUP_NAME),
+        (br#"{"a":"\ud800"}"#, UOR_ADDR_ERR_JCS_NFC_SURROGATE),
+        (
+            "{\"caf\u{00E9}\":1,\"cafe\u{0301}\":2}".as_bytes(),
+            UOR_ADDR_ERR_JCS_NFC_COLLISION,
+        ),
+        // Precedence: a number-token refusal comes before a duplicate name.
+        (br#"{"a":1.5,"a":2}"#, UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN),
+    ];
+    for (input, want) in cases {
+        let rc = call_ffi(input, |i, il, o, ol, w| unsafe {
+            uor_addr_json_jcs_nfc(i, il, o, ol, w)
+        });
+        assert_eq!(rc, Err(*want), "{input:?}");
+    }
+
+    let admitted = br#"{"b":2,"a":1}"#;
+    let strict = call_ffi(admitted, |i, il, o, ol, w| unsafe {
+        uor_addr_json_jcs_nfc(i, il, o, ol, w)
+    })
+    .expect("admitted");
+    let plain = uor_addr::json::address_sha256(admitted).expect("valid");
+    assert_eq!(&strict[..], plain.address.as_bytes());
+
+    let deep = ["[".repeat(5000), "1".into(), "]".repeat(5000)].concat();
+    let rc = call_ffi(deep.as_bytes(), |i, il, o, ol, w| unsafe {
+        uor_addr_json_jcs_nfc(i, il, o, ol, w)
+    });
+    assert_eq!(rc, Err(UOR_ADDR_ERR_JCS_NFC_LIMIT));
+}
+
 #[test]
 fn allows_null_out_written() {
     let input = br#"{"a":1}"#;

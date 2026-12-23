@@ -48,6 +48,8 @@
 //! `prism_model!`, `verb!`, and `resolver!` invocations because the
 //! SDK macros emit per-declaration types.
 
+#[cfg(feature = "alloc")]
+pub mod jcs_nfc;
 pub mod model;
 pub mod pipeline;
 pub mod shapes;

@@ -346,6 +346,71 @@ pub unsafe extern "C" fn uor_addr_json_with_hash(
     }
 }
 
+/// \`uor-jcs-nfc\` refusal \`E_BOM\` (leading byte-order mark).
+pub const UOR_ADDR_ERR_JCS_NFC_BOM: i32 = -20;
+/// \`uor-jcs-nfc\` refusal \`E_UTF8\` (not well-formed UTF-8).
+pub const UOR_ADDR_ERR_JCS_NFC_UTF8: i32 = -21;
+/// \`uor-jcs-nfc\` refusal \`E_JSON\` (malformed JSON).
+pub const UOR_ADDR_ERR_JCS_NFC_JSON: i32 = -22;
+/// \`uor-jcs-nfc\` refusal \`E_NUM_TOKEN\` (number token with a fraction or exponent).
+pub const UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN: i32 = -23;
+/// \`uor-jcs-nfc\` refusal \`E_NUM_RANGE\` (integer beyond ±(2^53 − 1)).
+pub const UOR_ADDR_ERR_JCS_NFC_NUM_RANGE: i32 = -24;
+/// \`uor-jcs-nfc\` refusal \`E_CONSTANT\` (\`NaN\`, \`Infinity\`, \`-Infinity\`).
+pub const UOR_ADDR_ERR_JCS_NFC_CONSTANT: i32 = -25;
+/// \`uor-jcs-nfc\` refusal \`E_TRAILING\` (content after the top-level value).
+pub const UOR_ADDR_ERR_JCS_NFC_TRAILING: i32 = -26;
+/// \`uor-jcs-nfc\` refusal \`E_DUP_NAME\` (duplicate member name).
+pub const UOR_ADDR_ERR_JCS_NFC_DUP_NAME: i32 = -27;
+/// \`uor-jcs-nfc\` refusal \`E_SURROGATE\` (unpaired surrogate escape).
+pub const UOR_ADDR_ERR_JCS_NFC_SURROGATE: i32 = -28;
+/// \`uor-jcs-nfc\` refusal \`E_NFC_COLLISION\` (member names equal after NFC).
+pub const UOR_ADDR_ERR_JCS_NFC_COLLISION: i32 = -29;
+/// \`uor-jcs-nfc\`: an implementation limit was reached (nesting depth or
+/// combining-run length). Not a refusal; no label is produced.
+pub const UOR_ADDR_ERR_JCS_NFC_LIMIT: i32 = -30;
+
+/// \`json\` realization under the \`uor-jcs-nfc\` digest context (version
+/// 1.1): integer number tokens only, the profile's refusal codes, and a
+/// \`sha256:<64hex>\` label. Returns \`UOR_ADDR_OK\`, one of the
+/// \`UOR_ADDR_ERR_JCS_NFC_*\` codes, or a marshalling error.
+///
+/// # Safety
+///
+/// As [\`uor_addr_json\`].
+#[cfg(feature = "alloc")]
+#[no_mangle]
+pub unsafe extern "C" fn uor_addr_json_jcs_nfc(
+    input: *const u8,
+    input_len: usize,
+    out_label: *mut u8,
+    out_label_len: usize,
+    out_written: *mut usize,
+) -> i32 {
+    use uor_addr::json::jcs_nfc::{Failure, Refusal};
+    let s = match unsafe { borrow_input(input, input_len) } {
+        Ok(s) => s,
+        Err(code) => return code,
+    };
+    match uor_addr::json::jcs_nfc::address(s) {
+        Ok(o) => unsafe { write_outcome(o, out_label, out_label_len, out_written) },
+        Err(Failure::ResourceLimit) => UOR_ADDR_ERR_JCS_NFC_LIMIT,
+        Err(Failure::PipelineFailure) => UOR_ADDR_ERR_PIPELINE,
+        Err(Failure::Refused(refusal)) => match refusal {
+            Refusal::Bom => UOR_ADDR_ERR_JCS_NFC_BOM,
+            Refusal::Utf8 => UOR_ADDR_ERR_JCS_NFC_UTF8,
+            Refusal::Json => UOR_ADDR_ERR_JCS_NFC_JSON,
+            Refusal::NumToken => UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN,
+            Refusal::NumRange => UOR_ADDR_ERR_JCS_NFC_NUM_RANGE,
+            Refusal::Constant => UOR_ADDR_ERR_JCS_NFC_CONSTANT,
+            Refusal::Trailing => UOR_ADDR_ERR_JCS_NFC_TRAILING,
+            Refusal::DupName => UOR_ADDR_ERR_JCS_NFC_DUP_NAME,
+            Refusal::Surrogate => UOR_ADDR_ERR_JCS_NFC_SURROGATE,
+            Refusal::NfcCollision => UOR_ADDR_ERR_JCS_NFC_COLLISION,
+        },
+    }
+}
+
 /// `sexp` realization — default σ-axis (BLAKE3).
 ///
 /// # Safety

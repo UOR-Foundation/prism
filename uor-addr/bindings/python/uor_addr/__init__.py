@@ -40,9 +40,12 @@ class AddressError(Exception):
       unreachable on well-formed input.
     """
 
-    def __init__(self, kind: str, message: str = "") -> None:
+    def __init__(self, kind: str, message: str = "", code: str | None = None) -> None:
         self.kind = kind
-        super().__init__(message or f"uor-addr address failed: {kind}")
+        # The uor-jcs-nfc refusal code (`E_BOM`, `E_NUM_TOKEN`, ...) when the
+        # failure came from `kappa.json_address_jcs_nfc`; otherwise None.
+        self.code = code
+        super().__init__(message or f"uor-addr address failed: {code or kind}")
 
 
 # Wire-format width under the default σ-axis: len("blake3:") + 64-byte
@@ -142,6 +145,24 @@ def _bind_with_hash(symbol: str) -> ctypes._NamedFuncPointer:
     ]
     fn.restype = ctypes.c_int32
     return fn
+
+
+# uor-jcs-nfc refusal codes (mirror UOR_ADDR_ERR_JCS_NFC_* in uor_addr.h).
+_JCS_NFC_CODE: Final[dict[int, str]] = {
+    -20: "E_BOM",
+    -21: "E_UTF8",
+    -22: "E_JSON",
+    -23: "E_NUM_TOKEN",
+    -24: "E_NUM_RANGE",
+    -25: "E_CONSTANT",
+    -26: "E_TRAILING",
+    -27: "E_DUP_NAME",
+    -28: "E_SURROGATE",
+    -29: "E_NFC_COLLISION",
+}
+_ERR_JCS_NFC_LIMIT = -30
+
+_JSON_JCS_NFC: Final[ctypes._NamedFuncPointer] = _bind("uor_addr_json_jcs_nfc")
 
 
 # Per-format σ-axis-selecting entry points (label only; the witness API
@@ -571,6 +592,29 @@ class _Kappa:
     def json_address(self, data: bytes) -> str:
         """RFC 8259 JSON under RFC 8785 JCS + Unicode NFC + SHA-256."""
         return _call(_FUNCS["json_address"], data)
+
+    def json_address_jcs_nfc(self, data: bytes) -> str:
+        """`sha256:<64hex>` label under the uor-jcs-nfc digest context (1.1).
+
+        Takes the document bytes. Integer number tokens only. A refusal
+        raises `AddressError` with kind `'invalid-input'` and the
+        profile's code in `.code`. An implementation limit (nesting
+        depth, combining-run length) raises kind `'too-large'` with no
+        code: it is not a refusal.
+        """
+        if not isinstance(data, (bytes, bytearray, memoryview)):
+            raise TypeError("json_address_jcs_nfc takes the raw document bytes")
+        buf = (ctypes.c_uint8 * len(data)).from_buffer_copy(bytes(data))
+        out = (ctypes.c_uint8 * ADDRESS_LABEL_BYTES)()
+        written = ctypes.c_size_t(0)
+        rc = _JSON_JCS_NFC(buf, len(data), out, ADDRESS_LABEL_BYTES, ctypes.byref(written))
+        if rc == _OK:
+            return bytes(out[: written.value]).decode("ascii")
+        if rc in _JCS_NFC_CODE:
+            raise AddressError("invalid-input", code=_JCS_NFC_CODE[rc])
+        if rc == _ERR_JCS_NFC_LIMIT:
+            raise AddressError("too-large")
+        raise AddressError(_ERR_KIND.get(rc, "pipeline-failure"))
 
     def sexp_address(self, data: bytes) -> str:
         """Rivest 1997 canonical S-expressions + SHA-256."""

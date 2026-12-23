@@ -129,6 +129,26 @@ removed the input-size ceiling) whose nesting depth is `≤ MAX_JSON_DEPTH`:
     not full RFC 8785 conformance. Number formatting is tracked separately
     in #20 and #21, and NFC normalization of strings remains a uor-addr
     addition (RFC 8785 §3.1 keeps strings as is).
+13. **`uor-jcs-nfc` admission (`json::jcs_nfc`).** A separate entry point
+    applies the admission rules of the `uor-jcs-nfc` digest context,
+    version 1.1 (`profiles/uor-jcs-nfc/SPEC.md` in
+    UOR-Foundation/uor-framework), from raw bytes: integer number tokens
+    only, within ±(2^53 − 1); no byte-order mark; strict UTF-8; no
+    non-standard constants; nothing but whitespace after the value; no
+    duplicate names after escape decoding; no unpaired surrogate escapes;
+    no names that collide after NFC. Refusals carry the profile's codes
+    in its precedence (SPEC §3.8, §3.9). An admitted document gets the
+    label `json::address_sha256` gives the same bytes. The other JSON
+    entry points are unchanged and still admit every RFC 8259 number.
+    Nesting beyond `MAX_JSON_DEPTH` and a combining run longer than the
+    NFC normalizer's buffer are implementation limits (SPEC §3.10): no
+    label and no refusal code. The NFC tables are UCD 15.1.0 and the profile pins 15.0.0; NFC
+    output is the same under both for every input. Bindings: C
+    `uor_addr_json_jcs_nfc` with `UOR_ADDR_ERR_JCS_NFC_*`, Python
+    `kappa.json_address_jcs_nfc` with `AddressError.code`. The npm (WASM)
+    package does not expose it yet. Pinned by
+    [uor_jcs_nfc.rs](crates/uor-addr/tests/uor_jcs_nfc.rs), which carries
+    the profile's RC5 corpus.
 
 ## Conformance classes
 
