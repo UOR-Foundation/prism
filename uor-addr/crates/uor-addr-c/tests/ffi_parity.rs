@@ -234,6 +234,100 @@ fn rejects_duplicate_member_names() {
     }
 }
 
+/// CT-E05 across the C ABI: members sort by UTF-16 code units, so both
+/// input orders mint the RFC 8785 κ-labels on the default (BLAKE3) and
+/// SHA-256 axes for every binding built on it.
+#[test]
+fn json_members_sort_by_utf16_code_units() {
+    // (input orders, sha256 label, blake3 label)
+    let cases: &[([&str; 2], &[u8], &[u8])] = &[
+        (
+            [
+                "{\"\u{FF11}\":1,\"\u{1D400}\":2}",
+                "{\"\u{1D400}\":2,\"\u{FF11}\":1}",
+            ],
+            b"sha256:05c7d52a4d1707689b620f9672547238ad89696481cd125cf838266fb86a6c69",
+            b"blake3:46af4815844f84fa4d6d16754603ff0fe19586bff3fef23fd6839dde6a5de38e",
+        ),
+        (
+            [
+                "{\"\u{1F600}\":1,\"\u{FF00}\":2}",
+                "{\"\u{FF00}\":2,\"\u{1F600}\":1}",
+            ],
+            b"sha256:6dc365617ce85847b89a0303d89d1ab8c9967ffaa3909584c9cef6fb901cb6eb",
+            b"blake3:f7b8577af21b510ed9013d7ead23fd021562541df47f772b89880331729559bb",
+        ),
+        (
+            [
+                "{\"\u{E000}\":1,\"\u{1F600}\":2}",
+                "{\"\u{1F600}\":2,\"\u{E000}\":1}",
+            ],
+            b"sha256:28c95d1bbb2209223307e62f489020e8f9e0cfa16adf2daf6d88127a1e8dd22a",
+            b"blake3:0776750a1835f47c953eac436a0991c2bced534a742b6e5b8893205a1469f3b9",
+        ),
+    ];
+    for (inputs, sha256, blake3) in cases {
+        for input in inputs {
+            let label = call_ffi(input.as_bytes(), |i, il, o, ol, w| unsafe {
+                uor_addr_json(i, il, o, ol, w)
+            })
+            .expect("valid input");
+            assert_eq!(&label[..], *blake3, "{input}");
+            let label = call_ffi(input.as_bytes(), |i, il, o, ol, w| unsafe {
+                uor_addr_json_with_hash(UOR_ADDR_HASH_SHA256, i, il, o, ol, w)
+            })
+            .expect("valid input");
+            assert_eq!(&label[..], *sha256, "{input}");
+        }
+    }
+}
+
+/// uor-jcs-nfc 1.1 across the C ABI: one return code per refusal code of
+/// SPEC §3.8, in the precedence of §3.9, and the SHA-256 axis label for an
+/// admitted document. A depth limit is not a refusal.
+#[test]
+fn json_jcs_nfc_refusal_codes_and_labels() {
+    let cases: &[(&[u8], i32)] = &[
+        (b"\xef\xbb\xbf{}", UOR_ADDR_ERR_JCS_NFC_BOM),
+        (b"{\"a\":\"\xff\"}", UOR_ADDR_ERR_JCS_NFC_UTF8),
+        (br#"{"a":1,}"#, UOR_ADDR_ERR_JCS_NFC_JSON),
+        (br#"{"n":1.0}"#, UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN),
+        (br#"{"n":1e0}"#, UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN),
+        (br#"{"n":9007199254740992}"#, UOR_ADDR_ERR_JCS_NFC_NUM_RANGE),
+        (br#"{"n":NaN}"#, UOR_ADDR_ERR_JCS_NFC_CONSTANT),
+        (br#"{"a":1} x"#, UOR_ADDR_ERR_JCS_NFC_TRAILING),
+        (b"{\"a\":1}\x0b", UOR_ADDR_ERR_JCS_NFC_TRAILING),
+        (br#"{"a":1,"a":2}"#, UOR_ADDR_ERR_JCS_NFC_DUP_NAME),
+        (br#"{"a":"\ud800"}"#, UOR_ADDR_ERR_JCS_NFC_SURROGATE),
+        (
+            "{\"caf\u{00E9}\":1,\"cafe\u{0301}\":2}".as_bytes(),
+            UOR_ADDR_ERR_JCS_NFC_COLLISION,
+        ),
+        // Precedence: a number-token refusal comes before a duplicate name.
+        (br#"{"a":1.5,"a":2}"#, UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN),
+    ];
+    for (input, want) in cases {
+        let rc = call_ffi(input, |i, il, o, ol, w| unsafe {
+            uor_addr_json_jcs_nfc(i, il, o, ol, w)
+        });
+        assert_eq!(rc, Err(*want), "{input:?}");
+    }
+
+    let admitted = br#"{"b":2,"a":1}"#;
+    let strict = call_ffi(admitted, |i, il, o, ol, w| unsafe {
+        uor_addr_json_jcs_nfc(i, il, o, ol, w)
+    })
+    .expect("admitted");
+    let plain = uor_addr::json::address_sha256(admitted).expect("valid");
+    assert_eq!(&strict[..], plain.address.as_bytes());
+
+    let deep = ["[".repeat(5000), "1".into(), "]".repeat(5000)].concat();
+    let rc = call_ffi(deep.as_bytes(), |i, il, o, ol, w| unsafe {
+        uor_addr_json_jcs_nfc(i, il, o, ol, w)
+    });
+    assert_eq!(rc, Err(UOR_ADDR_ERR_JCS_NFC_LIMIT));
+}
+
 #[test]
 fn allows_null_out_written() {
     let input = br#"{"a":1}"#;

@@ -99,6 +99,56 @@ removed the input-size ceiling) whose nesting depth is `≤ MAX_JSON_DEPTH`:
     `UOR_ADDR_ERR_INVALID_INPUT`, the Python binding raises
     `AddressError('invalid-input')`, and the npm (WASM) package throws
     the `invalid-input` address error.
+12. **Member order (CT-E05).** Object members are emitted in ascending
+    order of the UTF-16 code units of their NFC-normalized names (RFC 8785
+    §3.2.3), at every depth. This matches code-point order except where
+    the first differing characters of two sibling names are one in
+    U+E000–U+FFFF and one in an astral plane: UTF-16 encodes the astral
+    character as a surrogate pair starting at 0xD800–0xDBFF, so that name
+    comes first (`{"\u{FF11}":1,"\u{1D400}":2}` canonicalizes to
+    `{"\u{1D400}":2,"\u{FF11}":1}`).
+
+    **BREAKING (0.5.0).** Releases up to 0.4.0 sorted members by code
+    point. κ-labels change only for objects (at any depth) with two sibling
+    keys whose first differing character is in U+E000–U+FFFF in one and
+    above U+FFFF (a UTF-16 surrogate pair) in the other; the order of
+    those two members flips. Objects whose keys are all within the BMP
+    (ASCII, Latin, CJK and so on) keep their labels. Examples, with labels
+    before (0.4.0) and after (0.5.0):
+
+    | Input | 0.4.0 | 0.5.0 |
+    |---|---|---|
+    | `{"\ud83d\ude00":1,"\uff00":2}` (UOR-JCS-NFC `kat-06`) | `{"＀":2,"😀":1}`<br>`sha256:33512e04…321a`<br>`blake3:6c406f41…125a` | `{"😀":1,"＀":2}`<br>`sha256:6dc36561…b6eb`<br>`blake3:f7b8577a…59bb` |
+    | `{"\ue000":1,"\ud83d\ude00":2}` | `{"\ue000":1,"\ud83d\ude00":2}`<br>`sha256:87195453…1703`<br>`blake3:7a43b685…9169` | `{"\ud83d\ude00":2,"\ue000":1}`<br>`sha256:28c95d1b…d22a`<br>`blake3:0776750a…f3b9` |
+
+    The second row is written with JSON escapes because U+E000 does not
+    render; the canonical bytes contain U+E000 and U+1F600 themselves, in
+    UTF-8. Full labels are pinned in CT-E05.
+
+    Scope: 0.5.0 aligns member ordering with RFC 8785 §3.2.3 only; it is
+    not full RFC 8785 conformance. Number formatting is tracked separately
+    in #20 and #21, and NFC normalization of strings remains a uor-addr
+    addition (RFC 8785 §3.1 keeps strings as is).
+13. **`uor-jcs-nfc` admission (`json::jcs_nfc`).** A separate entry point
+    applies the admission rules of the `uor-jcs-nfc` digest context,
+    version 1.1 (`profiles/uor-jcs-nfc/SPEC.md` in
+    UOR-Foundation/uor-framework), from raw bytes: integer number tokens
+    only, within ±(2^53 − 1); no byte-order mark; strict UTF-8; no
+    non-standard constants; nothing but whitespace after the value; no
+    duplicate names after escape decoding; no unpaired surrogate escapes;
+    no names that collide after NFC. Refusals carry the profile's codes
+    in its precedence (SPEC §3.8, §3.9). An admitted document gets the
+    label `json::address_sha256` gives the same bytes. The other JSON
+    entry points are unchanged and still admit every RFC 8259 number.
+    Nesting beyond `MAX_JSON_DEPTH` and a combining run longer than the
+    NFC normalizer's buffer are implementation limits (SPEC §3.10): no
+    label and no refusal code. The NFC tables are UCD 15.1.0 and the profile pins 15.0.0; NFC
+    output is the same under both for every input. Bindings: C
+    `uor_addr_json_jcs_nfc` with `UOR_ADDR_ERR_JCS_NFC_*`, Python
+    `kappa.json_address_jcs_nfc` with `AddressError.code`. The npm (WASM)
+    package does not expose it yet. Pinned by
+    [uor_jcs_nfc.rs](crates/uor-addr/tests/uor_jcs_nfc.rs), which carries
+    the profile's RC5 corpus.
 
 ## Conformance classes
 
@@ -246,6 +296,7 @@ to one κ-label.
 | CT-E02   | Whitespace invariance (structural equivalence; restatement of CD-I01b)                            | `tests::typed_input::ct_e02__whitespace_invariance`                    |
 | CT-E03   | NFC invariance (composed `caf\u{E9}` ≡ decomposed `cafe\u{301}`; restatement of CD-I01c)         | `tests::typed_input::ct_e03__nfc_invariance`                           |
 | CT-E04   | Nested key-order invariance through depth 3                                                       | `tests::typed_input::ct_e04__nested_key_ordering_invariance`           |
+| CT-E05   | Members sort by UTF-16 code units (RFC 8785 §3.2.3) at any depth: both orders of `{"\u{FF11}":1,"\u{1D400}":2}` canonicalize to `{"\u{1D400}":2,"\u{FF11}":1}` → `json::address_sha256` `sha256:05c7d52a…6c69`, `json::address` `blake3:46af4815…e38e`; nested, shared-prefix, `kat-06` (`{"\u{1F600}":1,"\u{FF00}":2}`) and `{"\u{E000}":1,"\u{1F600}":2}` cases pinned with both labels (BREAKING in 0.5.0) | `tests::typed_input::ct_e05__members_sort_by_utf16_code_units`, `tests::jcs_rfc8785::object_members_follow_reference_utf16_sort`, `uor-addr-c` `ffi_parity::json_members_sort_by_utf16_code_units`, `bindings/python/tests/test_json_member_order.py`, `bindings/npm/scripts/test.mjs` |
 | CT-B01   | Over-deep nesting (> `MAX_JSON_DEPTH`) is rejected at parse with `InvalidJson` (native stack-safety depth guard) | `tests::typed_input::ct_b01__over_deep_nesting_rejected_at_parse`      |
 | CT-B02   | An over-wide string (any width) is **admitted** and yields a valid κ-label — ADR-060 removed the width cap | `tests::typed_input::ct_b02__wide_string_admitted`                    |
 | CT-B03   | Exactly-at-bound depth is accepted (the guard is `≤`, not `<`)                                    | `tests::typed_input::ct_b03__exactly_at_depth_bound_accepted`          |
