@@ -33,8 +33,9 @@
 //!
 //! All multi-byte length / count fields are big-endian. Strings and
 //! object keys are NFC-normalized at parse time, so the canonical-form
-//! emitter is purely structural — it sorts object entries by NFC byte
-//! order and emits JCS syntax around already-canonical content.
+//! emitter is purely structural — it sorts object entries by the UTF-16
+//! code units of their NFC keys (RFC 8785 §3.2.3) and emits JCS syntax
+//! around already-canonical content.
 
 use prism::operation::TermValue;
 use prism::pipeline::{
@@ -567,20 +568,134 @@ mod alloc_impl {
         Ok(())
     }
 
-    /// Canonicalize a JSON number per JCS-RFC8785 §3.2.2.3 (ECMA-262
-    /// 7.1.12.1): integer-syntax literals pass through verbatim (RFC 8259
-    /// forbids leading zeros / explicit `+`, so they are already in
-    /// ECMA-262 ToString form), float-syntax literals (and `-0`) route
-    /// through `f64` + `ryu` shortest-round-trip.
+    /// Canonicalize a JSON number per JCS-RFC8785 §3.2.2.3: the token is
+    /// read as an IEEE 754 binary64 value (correctly rounded, so integers
+    /// beyond 2^53 snap to the nearest double) and serialized with
+    /// ECMA-262 `Number::toString` (§6.1.6.1.20).
+    ///
+    /// Non-finite results (a token beyond `f64::MAX`) keep their previous
+    /// output for now; refusing them is tracked separately (#21).
     fn canonicalize_number(raw: &[u8], is_float_syntax: bool) -> Result<Vec<u8>, ShapeViolation> {
-        let is_negative_zero = raw == b"-0";
-        if is_float_syntax || is_negative_zero {
-            let s = core::str::from_utf8(raw).map_err(|_| INVALID_JSON_VIOLATION)?;
-            let v: f64 = s.parse().map_err(|_| INVALID_JSON_VIOLATION)?;
-            let mut ryu_buf = ryu::Buffer::new();
-            Ok(ryu_buf.format(v).as_bytes().to_vec())
+        let s = core::str::from_utf8(raw).map_err(|_| INVALID_JSON_VIOLATION)?;
+        let v: f64 = s.parse().map_err(|_| INVALID_JSON_VIOLATION)?;
+        if !v.is_finite() {
+            if is_float_syntax {
+                let mut ryu_buf = ryu::Buffer::new();
+                return Ok(ryu_buf.format(v).as_bytes().to_vec());
+            }
+            return Ok(raw.to_vec());
+        }
+        let mut out = Vec::with_capacity(24);
+        write_ecmascript_number(v, &mut out);
+        Ok(out)
+    }
+
+    /// Serialize a finite `f64` as ECMA-262 `Number::toString` (radix 10)
+    /// does, which is what RFC 8785 §3.2.2.3 requires.
+    ///
+    /// `ryu` supplies the shortest round-trip decimal digits `s` (`k` of
+    /// them) and the exponent `n` with value = 0.s × 10^n; ECMA-262 only
+    /// fixes how those are laid out:
+    ///
+    /// - `k ≤ n ≤ 21`: the digits, then `n − k` zeros (`100`).
+    /// - `0 < n ≤ 21`: a decimal point after the first `n` digits (`1.5`).
+    /// - `−6 < n ≤ 0`: `0.`, `−n` zeros, the digits (`0.000001`).
+    /// - otherwise: exponent form with an explicit sign (`1e+21`, `1.5e-7`).
+    ///
+    /// Both zeros serialize as `0`.
+    fn write_ecmascript_number(v: f64, out: &mut Vec<u8>) {
+        if v == 0.0 {
+            out.push(b'0');
+            return;
+        }
+        let mut ryu_buf = ryu::Buffer::new();
+        let text = ryu_buf.format_finite(v).as_bytes();
+        let (negative, text) = match text.split_first() {
+            Some((b'-', rest)) => (true, rest),
+            _ => (false, text),
+        };
+        let (mantissa, exponent) = match text.iter().position(|&b| b == b'e') {
+            Some(i) => (&text[..i], parse_exponent(&text[i + 1..])),
+            None => (text, 0),
+        };
+        // Collect the mantissa digits; a binary64 needs at most 17
+        // significant digits, plus at most a few positional zeros in
+        // ryu's plain-decimal output.
+        let mut digits = [0u8; 32];
+        let mut len = 0usize;
+        let mut frac_len = 0i32;
+        let mut after_point = false;
+        for &b in mantissa {
+            if b == b'.' {
+                after_point = true;
+            } else {
+                digits[len] = b;
+                len += 1;
+                if after_point {
+                    frac_len += 1;
+                }
+            }
+        }
+        // value = digits × 10^(exponent − frac_len); v ≠ 0, so a non-zero
+        // digit exists.
+        let first = digits[..len].iter().position(|&d| d != b'0').unwrap_or(0);
+        let last = digits[..len].iter().rposition(|&d| d != b'0').unwrap_or(0);
+        let s = &digits[first..=last];
+        let k = s.len() as i32;
+        let trailing_zeros = (len - 1 - last) as i32;
+        let n = k + exponent - frac_len + trailing_zeros;
+
+        if negative {
+            out.push(b'-');
+        }
+        if k <= n && n <= 21 {
+            out.extend_from_slice(s);
+            out.extend(core::iter::repeat_n(b'0', (n - k) as usize));
+        } else if 0 < n && n <= 21 {
+            out.extend_from_slice(&s[..n as usize]);
+            out.push(b'.');
+            out.extend_from_slice(&s[n as usize..]);
+        } else if -6 < n && n <= 0 {
+            out.extend_from_slice(b"0.");
+            out.extend(core::iter::repeat_n(b'0', (-n) as usize));
+            out.extend_from_slice(s);
         } else {
-            Ok(raw.to_vec())
+            out.push(s[0]);
+            if k > 1 {
+                out.push(b'.');
+                out.extend_from_slice(&s[1..]);
+            }
+            out.push(b'e');
+            let e = n - 1;
+            out.push(if e < 0 { b'-' } else { b'+' });
+            let mut itoa = [0u8; 4];
+            let mut pos = itoa.len();
+            let mut m = e.unsigned_abs();
+            loop {
+                pos -= 1;
+                itoa[pos] = b'0' + (m % 10) as u8;
+                m /= 10;
+                if m == 0 {
+                    break;
+                }
+            }
+            out.extend_from_slice(&itoa[pos..]);
+        }
+    }
+
+    /// Parse the exponent `ryu` writes after `e` (`-7`, `30`).
+    fn parse_exponent(text: &[u8]) -> i32 {
+        let (negative, digits) = match text.split_first() {
+            Some((b'-', rest)) => (true, rest),
+            _ => (false, text),
+        };
+        let magnitude = digits
+            .iter()
+            .fold(0i32, |acc, &d| acc * 10 + i32::from(d - b'0'));
+        if negative {
+            -magnitude
+        } else {
+            magnitude
         }
     }
 
@@ -673,8 +788,8 @@ mod alloc_impl {
     ) -> Result<(), ShapeViolation> {
         let count = read_u32_be(tagged, pos)? as usize;
         // Collect each member's entry offset (start of its u32 keylen),
-        // then stable-sort by NFC key bytes (== lexicographic, strings are
-        // pre-normalized at parse time).
+        // then stable-sort by the UTF-16 code units of the NFC keys
+        // (RFC 8785 §3.2.3; strings are pre-normalized at parse time).
         let mut entries: Vec<usize> = Vec::with_capacity(count);
         for _ in 0..count {
             entries.push(*pos);
@@ -685,7 +800,7 @@ mod alloc_impl {
             }
             skip_value(tagged, pos)?;
         }
-        entries.sort_by(|&a, &b| entry_key(a, tagged).cmp(entry_key(b, tagged)));
+        entries.sort_by(|&a, &b| utf16_key_cmp(entry_key(a, tagged), entry_key(b, tagged)));
         out.push(b'{');
         for (i, &entry_off) in entries.iter().enumerate() {
             if i > 0 {
@@ -700,6 +815,29 @@ mod alloc_impl {
         }
         out.push(b'}');
         Ok(())
+    }
+
+    /// Orders two UTF-8 keys by their UTF-16 code units (RFC 8785 §3.2.3)
+    /// without decoding them. UTF-8 byte order is code-point order, and the
+    /// two orders disagree only where the first differing characters are a
+    /// U+E000..U+FFFF one (lead byte 0xEE or 0xEF) and an astral-plane one
+    /// (lead byte 0xF0..=0xF4): UTF-16 writes the astral character as a
+    /// surrogate pair starting at 0xD800..=0xDBFF, so it sorts first.
+    fn utf16_key_cmp(a: &[u8], b: &[u8]) -> core::cmp::Ordering {
+        let Some(i) = a.iter().zip(b).position(|(x, y)| x != y) else {
+            // One key is a prefix of the other: the shorter sorts first.
+            return a.len().cmp(&b.len());
+        };
+        let (x, y) = (a[i], b[i]);
+        let astral = |c: u8| c >= 0xF0;
+        let high_bmp = |c: u8| c == 0xEE || c == 0xEF;
+        if astral(x) && high_bmp(y) {
+            core::cmp::Ordering::Less
+        } else if high_bmp(x) && astral(y) {
+            core::cmp::Ordering::Greater
+        } else {
+            x.cmp(&y)
+        }
     }
 
     fn entry_key(off: usize, tagged: &[u8]) -> &[u8] {
