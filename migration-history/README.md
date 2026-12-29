@@ -1,5 +1,8 @@
 # Migration history
 
+This page covers `compression`. The history kept for `uor-matmul` is described in
+[uor-matmul.md](uor-matmul.md).
+
 [`compression/`](../compression) is
 [UOR-Foundation/compression](https://github.com/The-UOR-Foundation-Archive/compression)
 (UORC, now archived read-only in The-UOR-Foundation-Archive) folded in at its `main`,

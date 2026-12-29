@@ -9,6 +9,10 @@ of GitHub or Discord privileges.
 ## Ownership routing and authority
 
 - Existing [CODEOWNERS](.github/CODEOWNERS) entry: `* @afflom`.
+- Default owner: @afflom, under
+  [D16](https://github.com/UOR-Foundation/.github/blob/main/toc/decisions.md) of
+  the Foundation's decision log (2026-12-17). This is a default, not an accepted
+  appointment.
 - An accountable owner's formal, repository-specific acceptance of maintainer
   appointments and role scopes: **NOT_ESTABLISHED by this directory**.
 - CODEOWNERS alone does not require approving reviews or establish appointments.
