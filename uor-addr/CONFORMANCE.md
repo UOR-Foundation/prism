@@ -125,10 +125,19 @@ removed the input-size ceiling) whose nesting depth is `≤ MAX_JSON_DEPTH`:
     render; the canonical bytes contain U+E000 and U+1F600 themselves, in
     UTF-8. Full labels are pinned in CT-E05.
 
-    Scope: 0.5.0 aligns member ordering with RFC 8785 §3.2.3 only; it is
-    not full RFC 8785 conformance. Number formatting is tracked separately
-    in #20 and #21, and NFC normalization of strings remains a uor-addr
-    addition (RFC 8785 §3.1 keeps strings as is).
+    **BREAKING (0.5.0), numbers.** Number tokens are written as RFC 8785
+    §3.2.2.3 requires (ECMA-262 `Number::toString`). κ-labels change for
+    any document with a number that is not already in that form, for
+    example `1.0`, `1E2`, `1e30`, `-0`, `1e-6`, integers of 1e21 and above
+    and integers that are not exact doubles (`9007199254740993` is written
+    `9007199254740992`). Integers within ±(2^53 − 1) written without a
+    fraction or exponent keep their labels, except `-0`.
+
+    Scope: 0.5.0 aligns member ordering and the format of finite numbers
+    with RFC 8785. It is not full RFC 8785 conformance: a number too large
+    for a double is still labelled instead of refused (UOR-Foundation/prism#26),
+    and NFC normalization of strings remains a uor-addr addition (RFC 8785
+    §3.1 keeps strings as is).
 13. **`uor-jcs-nfc` admission (`json::jcs_nfc`).** A separate entry point
     applies the admission rules of the `uor-jcs-nfc` digest context,
     version 1.1 (`profiles/uor-jcs-nfc/SPEC.md` in
