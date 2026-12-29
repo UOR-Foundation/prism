@@ -8,7 +8,7 @@ Do not disclose vulnerability details, credentials, or private evidence in
 public issues or PRs. Use the Foundation's documented private reporting
 routes. Repository-specific private reporting availability, supported-version
 policy, and local incident delegation have not been independently verified
-by this alignment proposal; no new contact or appointment is asserted.
+by this document; no new contact or appointment is asserted.
 
 Preserve the existing Prism technical verification and supply-chain controls
 for security fixes. Follow the applicable emergency and release process.

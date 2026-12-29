@@ -15,6 +15,11 @@ it adds no substitute or reduced product acceptance path.
 | wiki-link-check | `just lint-wiki` |
 | cargo deny | `just deny` |
 
+These checks cover the root workspace only. The folded components keep their
+own maps: [uor-addr](uor-addr/VERIFICATION.md),
+[uor-matmul](uor-matmul/VERIFICATION.md) and
+[compression](compression/UORC-VERIFICATION.md).
+
 Retain the existing release requirements and independently verify the actual
 required provider check contexts. Record the exact tested revision, execution
 results and applicable acceptance authority. Do not claim native Qortara

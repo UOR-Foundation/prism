@@ -6,10 +6,18 @@
 > push, post-release verification) and *what happens* (full job DAG +
 > registry surface).
 
+**This procedure does not run from Prism.** It describes how `v0.4.0` and
+earlier were cut in the source repository, now archived at
+[The-UOR-Foundation-Archive/uor-addr](https://github.com/The-UOR-Foundation-Archive/uor-addr).
+GitHub reads workflows from the repository root only, so the `release.yml` in
+this folder is inert, and no root workflow releases `uor-addr`. Do not push a
+`vX.Y.Z` tag to Prism for it: a `v*` tag there starts the release of the
+`uor-prism*` crates.
+
 ## Distribution surface
 
-Each release publishes to **three crate registries** + **two language
-registries** + attaches **N prebuilt artifacts** to the GitHub Release.
+Each release publishes **three crates** to crates.io + packages to **two
+language registries** + attaches **N prebuilt artifacts** to the GitHub Release.
 Every distribution target produces the same 71-byte ASCII
 `blake3:<64hex>` default κ-label byte-for-byte (pinned by CF-C\* / CF-W\* in
 [CONFORMANCE.md](CONFORMANCE.md)).
@@ -91,7 +99,8 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-The push fires [`release.yml`](.github/workflows/release.yml).
+In the source repository the push fired [`release.yml`](.github/workflows/release.yml).
+In Prism it would start the Prism release instead (see the note at the top).
 
 ### 3. Watch the workflow
 

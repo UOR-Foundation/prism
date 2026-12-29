@@ -53,9 +53,13 @@ Exported entry points:
 | `uor_addr_asn1` | ASN.1 (ITU-T X.690 DER) |
 | `uor_addr_ring` | Ring elements (UOR-Framework Amendment 43 §2) |
 | `uor_addr_codemodule` | CCMAS canonical AST |
+| `uor_addr_cbor` | CBOR (RFC 8949 §4.2) |
 | `uor_addr_schema_photo` | schema.org/Photograph |
 | `uor_addr_schema_document` | schema.org/Article (+ standard subtypes) |
 | `uor_addr_schema_codemodule_signed` | in-toto Statement v1 |
+| `uor_addr_gguf` | GGUF v3 |
+| `uor_addr_onnx` | ONNX |
+| `uor_addr_json_jcs_nfc` | JSON under `uor-jcs-nfc` 1.1; returns a `sha256:` label ([CONFORMANCE.md](https://github.com/UOR-Foundation/prism/blob/main/uor-addr/CONFORMANCE.md), item 13) |
 
 ## Byte identity
 

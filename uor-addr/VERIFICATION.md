@@ -17,13 +17,16 @@ failure:
 | 1  | Format                            | `just fmt-check`                                       | (hygiene)                 |
 | 2  | Lint (`-D warnings`)              | `just lint`                                            | (hygiene)                 |
 | 3  | Workspace unit + integration tests| `just test`                                            | CS-*, CD-*, CT-*, CL-R-*  |
+| 3b | Embedded build (`uor-addr-c`)     | `just embedded`                                        | CB-N02                    |
+| 3c | WASM component build              | `just wasm`                                            | (build)                   |
 | 4  | Conformance suite (release)       | `just conformance`                                     | CD-*, CS-S01, CS-S02      |
 | 5  | Analysis suite (release)          | `just analysis`                                        | CP-*                      |
 | 6  | Replay round-trip (release)       | `just replay`                                          | CL-R-*                    |
 | 7  | Runnable use-case examples        | `just examples`                                        | CT-T*, CT-E*, CL-R*       |
 | 8  | Rustdoc (broken-intra-doc-links)  | `just doc-check`                                       | (hygiene)                 |
-| 9  | Lean proofs                       | `just verify`                                          | CL-W,H,K,A,N,V,CT (formal)|
-| 10 | Optional: live cross-validation   | `just cn` (skipped if `UOR_ADDR_LIVE` is unset)        | CN-*                      |
+| 9  | Lean proofs (see §2.6)            | `just verify`                                          | CL-W,H,K,A,N,V,CT (formal)|
+| 10 | Optional: live cross-validation   | `just cn` (not part of `just vv`)                      | CN-*                      |
+| 11 | Version sync                      | `just version-sync`                                    | (hygiene)                 |
 
 Total wall-clock budget on a 4-core dev machine: ≈ 4 minutes (axes 1–9).
 Axis 5 runs at sample sizes pinned in [CONFORMANCE.md §CP](CONFORMANCE.md#cp--probabilistic-class--empirical-scaling)
@@ -44,19 +47,19 @@ common doc-rot.
 
 ### 2.2 Typed-surface invariants (axis 3)
 
-`cargo test --workspace` runs **361 tests across all realizations**, plus the 19,074-vector × 5-identity UCD 15.1.0 `NormalizationTest.txt` suite exercising the in-crate NFC normalizer.
+`just test` (`cargo test --workspace --exclude uor-addr-wasm`) passed **520 tests across all realizations** in the 2026-12-29 CI run on `main`, including the 19,074-vector × 5-identity UCD 15.1.0 `NormalizationTest.txt` suite exercising the in-crate NFC normalizer.
 Each shipped realization carries a dedicated published-spec test
 vector suite:
 
 | Suite | Count | Pins |
 |---|---|---|
-| lib unit tests | 114 | per-module structural invariants |
-| `common_surface.rs` | 14 | `AddressInput` trait contract |
+| lib unit tests | 187 | per-module structural invariants |
+| `common_surface.rs` | 12 | `AddressInput` trait contract |
 | `byte_identity.rs` | 8 | JSON 12-fixture byte-identity baseline |
 | `conformance.rs` | 14 | JSON CD-\* + CS-S\* source-grep invariants |
 | `typed_input.rs` | 18 | JSON typed-input bounds + structural distinction |
 | `analysis.rs` | 8 | CP class (empirical scaling) |
-| `replay.rs` | 3 | TC-05 round-trip |
+| `replay.rs` | 2 | TC-05 round-trip |
 | `jcs_rfc8785.rs` | 12 | RFC 8785 §3.2 + UAX #15 NFC + ECMA-262 |
 | `uor_jcs_nfc.rs` | 5 | uor-jcs-nfc 1.1 admission, RC5 corpus |
 | `sexp_conformance.rs` | 7 | Rivest §4.2/§4.3 + cross-format |
@@ -68,7 +71,16 @@ vector suite:
 | `schema_org_conformance.rs` | 19 | schema.org/Photograph + Article subtypes |
 | `in_toto_statement_v1.rs` | 19 | in-toto Statement v1 + predicate variants |
 | `variant_storage.rs` | 5 | ADR-048 cost-model variant |
-| `all_realizations.rs` | 19 | cross-realization integration |
+| `all_realizations.rs` | 23 | cross-realization integration |
+| `cbor_rfc8949.rs` | 9 | RFC 8949 §4.2 + Appendix A |
+| `composition.rs` | 8 | ADR-061 composition of κ-labels |
+| `hash_kat.rs` | 11 | FIPS-180-4 / FIPS-202 / Keccak / BLAKE3 vectors |
+| `nfc_uax15_normalization_test.rs` | 1 | UCD 15.1.0 `NormalizationTest.txt` |
+| `gguf_conformance.rs` + `gguf_byte_identity.rs` | 9 + 3 | GGUF v3 flat skeleton |
+| `onnx_conformance.rs` + `onnx_byte_identity.rs` | 12 + 3 | ONNX flat skeleton |
+| `safetensors_conformance.rs` + `safetensors_byte_identity.rs` | 13 + 3 | safetensors flat skeleton |
+| `streaming.rs` | 6 | ADR-060 bounded carrier |
+| `uor-addr-c` tests | 32 | C ABI parity, axis selection, composition, witness round-trip |
 
 This axis pins:
 
@@ -90,8 +102,8 @@ for every input in the fixture set.
 
 ### 2.3 Conformance — runtime invariant suite (axis 4)
 
-`just conformance` runs four conformance suites at release-mode
-speed (parametric extensions tractable):
+`just conformance` runs every published-spec suite in the table above at
+release-mode speed (parametric extensions tractable). Among them:
 
 - `cargo test -p uor-addr --release --test conformance` —
   JSON conformance (CD-\*, CS-S01, CS-S02) + the source-grep
@@ -118,11 +130,11 @@ seed so failures are reproducible.
 
 ### 2.5 Use-case examples — executable conformance demos (axis 7)
 
-`just examples` runs the five `cargo run --example` invocations
+`just examples` runs the 20 `cargo run --example` invocations
 under `crates/uor-addr/examples/`. Each example panics on a failed
 invariant, so passing the axis is a structural requirement — the
 examples function as runnable conformance demos for the use cases
-in [README.md §Use-case examples](README.md#use-case-examples).
+in [README.md §Run the maintained source examples](README.md#run-the-maintained-source-examples).
 The four JSON examples cover content-address minting (CT-T\*),
 structural equivalence (CT-E\*), typed distinction (CT-T\*), and
 TC-05 replay round-trip (CL-R\*); the `sexp_address` example
@@ -130,7 +142,10 @@ demonstrates the S-expression realization end-to-end.
 
 ### 2.6 Lean proofs — universally quantified guarantees (axis 9)
 
-`just verify` runs `cd uor-addr-lean && lake build`. The Lean library
+`just verify` runs `cd uor-addr-lean && lake build`. The Lean package has no
+default target, so that command builds nothing today, and `lake build UorAddr`
+fails; the theorems below are stated, not yet checked (details under
+[TC-05 replay](#tc-05-replay--gguf-and-onnx)). The Lean library
 imports `UOR.Prelude` from the
 [UOR-Framework](https://github.com/UOR-Foundation/UOR-Framework) at
 revision `main`. Theorems are listed in
@@ -157,14 +172,18 @@ over the typed-input domain).
 `just cn` is gated behind `UOR_ADDR_LIVE=1`. It runs the
 `crates/uor-addr/tests/cross_validation.rs` integration tests, which
 issue HTTP requests to `mcp.uor.foundation/tools/encode_address` and
-compare the κ-labels byte-for-byte. CI does not require this axis (the
-reference may be down) but the gate is provided so external operators
+compare the κ-labels byte-for-byte, then the GGUF and ONNX cross-validation
+and external-model tests, which download real models. CI does not require
+this axis for a pull request (the reference may be down); the weekly CI run
+covers the GGUF, ONNX and external-model part, and the gate is provided so external operators
 can re-establish CN-RC01/CN-RC02 confidence on demand.
 
 ## 3. Precision policy
 
 `uor-addr` is verified to be valid for **arbitrary use cases to
-arbitrary precision** in three converging senses:
+arbitrary precision** in three converging senses. The first one, and every
+"Lean axis" statement in this section, holds only once the Lean library
+builds; today it does not (§2.6):
 
 1. **Universal quantification** (axis 9, Lean). The κ-derivation
    identity and algebraic-closure encoding are proved for *every*
@@ -204,12 +223,15 @@ just vv
 just fmt-check
 just lint
 just test
+just embedded
+just wasm
 just conformance
 just replay
 just analysis
 just examples
 just doc-check
 just verify
+just version-sync
 UOR_ADDR_LIVE=1 just cn   # optional, requires network
 ```
 
@@ -221,7 +243,9 @@ pinned toolchain on first use.
 
 ## 5. CI coverage
 
-Mirror `just vv` in CI. The recommended pipeline:
+Mirror `just vv` in CI. In this repository the jobs run from
+[`.github/workflows/uor-addr.yml`](../.github/workflows/uor-addr.yml) at the
+Prism root when this folder changes, and weekly. The recommended pipeline:
 
 | Job          | Command            | Required for merge?            |
 |--------------|--------------------|--------------------------------|

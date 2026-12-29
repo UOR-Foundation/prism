@@ -44,16 +44,16 @@ Every realization implements the common
   [`variant::signed`] binds `SingletonCommitment<UltrametricCloseTo<2>>`.
 
 Full per-realization authoritative-source index in
-[STANDARDS.md](https://github.com/UOR-Foundation/uor-addr/blob/main/STANDARDS.md).
+[STANDARDS.md](https://github.com/UOR-Foundation/prism/blob/main/uor-addr/STANDARDS.md).
 
 ## Architectural commitments
 
 The complete architectural specification is in
-[ARCHITECTURE.md](https://github.com/UOR-Foundation/uor-addr/blob/main/ARCHITECTURE.md);
+[ARCHITECTURE.md](https://github.com/UOR-Foundation/prism/blob/main/uor-addr/ARCHITECTURE.md);
 the numbered conformance contract is in
-[CONFORMANCE.md](https://github.com/UOR-Foundation/uor-addr/blob/main/CONFORMANCE.md);
+[CONFORMANCE.md](https://github.com/UOR-Foundation/prism/blob/main/uor-addr/CONFORMANCE.md);
 the V&V acceptance gate (`just vv`) is documented in
-[VERIFICATION.md](https://github.com/UOR-Foundation/uor-addr/blob/main/VERIFICATION.md).
+[VERIFICATION.md](https://github.com/UOR-Foundation/prism/blob/main/uor-addr/VERIFICATION.md).
 
 Key commitments every realization upholds:
 
@@ -83,11 +83,11 @@ cargo build           # rustc >= 1.83
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 just vv               # full V&V gate
-just examples         # 16 runnable comprehensive demos
+just examples         # 20 runnable comprehensive demos
 ```
 
-`no_std`-compatible (`default-features = false`); only `alloc`
-required. `#![forbid(unsafe_code)]` — zero unsafe blocks.
+`no_std`-compatible (`default-features = false`); the realizations that
+materialize a canonical form also need `alloc`. `#![forbid(unsafe_code)]` — zero unsafe blocks.
 
 ## License
 

@@ -37,6 +37,10 @@ The substrate crates `uor-foundation` and `uor-foundation-sdk` are
 consumed unmodified as normal crates.io dependencies. This repository
 does not fork or vendor them.
 
+The repository also holds three components that used to be separate
+repositories: `uor-addr/`, `uor-matmul/` and `compression/`. Each keeps
+its own Cargo workspace, licence files, `AGENTS.md` and verification gate.
+
 [wiki]: https://github.com/UOR-Foundation/UOR-Framework/wiki
 
 ## 2. Authoritative architecture
@@ -50,7 +54,7 @@ implementation. Code in this repository must satisfy:
   bilateral compile-time enforcement, replayability without deciders or
   hashing, no application-author infrastructure) — see wiki page 02
 - **Quality scenarios** QS-01 through QS-05 — see wiki page 10
-- **Architecture decision records** ADR-001 through ADR-055 —
+- **Architecture decision records** ADR-001 through ADR-061 —
   see wiki page 09. The most architecturally load-bearing recent
   additions: **ADR-018** (`HostBounds` capacity completeness — third
   substitution axis); **ADR-019** (foundation is a closed signature
@@ -270,7 +274,12 @@ that contribute the built-in axes and built-in types it re-exports.
 │       ├── Cargo.toml                 # package = uor-prism-fhe, lib.name = prism_fhe
 │       ├── src/                       # FheAxis + reference one-time-pad impl
 │       └── tests/conformance.rs
+├── uor-addr/                          # folded component: content addressing (own workspace)
+├── uor-matmul/                        # folded component: exact matrix multiplication (own workspace)
+├── compression/                       # folded component: UORC lossless compression (own workspace)
+├── migration-history/                 # refs of the folded compression repository, as a Git bundle
 ├── tools
+│   ├── codec-comparison               # CK-14 transport comparison (Python scripts)
 │   └── wiki-link-check                # internal CI binary, publish = false
 │       ├── Cargo.toml
 │       └── src
@@ -278,7 +287,10 @@ that contribute the built-in axes and built-in types it re-exports.
 │           ├── slug.rs                # github-slugger algorithm
 │           ├── scan.rs                # source/markdown URL scanner
 │           └── wiki.rs                # wiki repo cloner + header parser
-├── docs/                              # C4 diagrams, assets referenced from rustdoc
+├── assets/                            # README banner
+├── docs/                              # documentation register and static assets
+├── GOVERNANCE.md, MAINTAINERS.md, SECURITY.md, VERIFICATION.md,
+│   ARCHITECTURE_INDEX.md, CLAUDE.md, CODE_OF_CONDUCT.md
 ├── deny.toml                          # cargo-deny config
 ├── justfile                           # task runner shortcuts
 ├── rust-toolchain.toml                # pinned to MSRV 1.85 stable
@@ -287,17 +299,20 @@ that contribute the built-in axes and built-in types it re-exports.
     ├── ci.yml                         # PR + push: fmt, clippy, test, doc, no_std, wiki-links, deny
     ├── release.yml                    # tag-driven cargo publish
     ├── docs.yml                       # rustdoc → GitHub Pages
-    └── wiki-drift.yml                 # weekly cron: wiki-link-check against wiki HEAD
+    ├── wiki-drift.yml                 # weekly cron: wiki-link-check against wiki HEAD
+    ├── uor-addr.yml                   # uor-addr/ CI
+    ├── uor-matmul-{ci,fuzz,miri}.yml  # uor-matmul/ CI and scheduled checks
+    └── uorc-{gate,release}.yml        # compression/ gate and release, started by hand
 ```
 
 ## 4. Toolchain
 
 - **Rust edition**: 2021
-- **MSRV**: 1.85 since 0.4.3 (0.4.1 and 0.4.2 were tagged and never published), which the BLAKE3 1.8 line's
+- **MSRV**: 1.85 since 0.4.2 (0.4.1 and 0.4.2 were tagged and never published, so 0.4.3 is the first published release with it), which the BLAKE3 1.8 line's
   dependencies require (`constant_time_eq 0.4`, `cpufeatures 0.3`).
   Before 0.4.2 it was 1.83, matching the `rust-version` declared by every
   released `uor-foundation` since v0.3.1 — currently still 1.83 in
-  v0.4.6 — which corrected v0.3.0's stale 1.81 declaration).
+  v0.5.2 — which corrected v0.3.0's stale 1.81 declaration.
   Pinned via `rust-toolchain.toml`, which the Rust toolchain enforces
   on every cargo invocation in this workspace. Per
   [TR-09](https://github.com/UOR-Foundation/UOR-Framework/wiki/11-Technical-Risks#tr-09--prism-version-pin-lag-against-uor-foundation),
@@ -420,7 +435,7 @@ that contribute the built-in axes and built-in types it re-exports.
   `cpufeatures 0.3` need Rust 1.85, the workspace MSRV since 0.4.2).
 - **Workspace resolver**: `"2"`
 - **Release profile** (per QS-01): `opt-level = 3`, `lto = true`, `codegen-units = 1`
-- **`#![no_std]` posture**: default for both crates; `std` and `alloc`
+- **`#![no_std]` posture**: default for all six crates; `std` and `alloc`
   are opt-in features, mirroring `uor-foundation`
 
 ## 5. Documentation-driven, behavior-driven development
@@ -462,7 +477,7 @@ Module names mirror the Level 2 components named in
 
 In `prism` the modules are:
 `pipeline`, `seal`, `replay`, `operation`, `std_types`,
-`vocabulary` (foundation re-exports), plus the standard-library
+`vocabulary` (foundation re-exports), `convergence` (ADR-059), plus the standard-library
 Layer-3 sub-crate re-exports introduced by wiki ADR-031:
 `crypto`, `numerics`, `tensor`, `fhe`. Adding a top-level module
 that has no counterpart in the wiki is forbidden.
@@ -506,7 +521,7 @@ in the wiki source.
 2. Walks the repository tree (default: current directory) and extracts
    every URL matching the pattern
    `https://github.com/UOR-Foundation/UOR-Framework/wiki/<page>(#<anchor>)?`
-   from `*.rs`, `*.md`, and `*.toml` files.
+   from `*.rs`, `*.md`, `*.toml`, `*.yml`, and `*.yaml` files.
 3. For each URL:
    - Verifies that `<page>.md` exists in the wiki source.
    - If a `#<anchor>` is present, parses every ATX header
@@ -544,10 +559,10 @@ Every gate is required to merge.
 | Gate         | Command                                                                   | Enforces                          |
 |--------------|---------------------------------------------------------------------------|-----------------------------------|
 | `fmt`        | `cargo fmt --all --check`                                                 | Formatting consistency            |
-| `clippy`     | `cargo clippy --workspace --all-targets -- -D warnings`                   | Lint cleanliness                  |
+| `clippy`     | `cargo clippy --workspace --all-targets --all-features -- -D warnings`    | Lint cleanliness                  |
 | `test`       | `cargo test --workspace --all-features`                                   | Unit + doctests (BDD specs)       |
 | `no-std`     | `cargo build -p uor-prism --target thumbv7em-none-eabihf --no-default-features` | Deployment view, `#![no_std]`     |
-|              | `cargo build -p uor-prism-verify --target thumbv7em-none-eabihf --no-default-features` |                                   |
+|              | the same build for the other five `uor-prism*` crates                     |                                   |
 | `doc`        | `RUSTDOCFLAGS='-D rustdoc::broken_intra_doc_links -D rustdoc::missing_crate_level_docs' cargo doc --workspace --no-deps` | C4 view stays linkable          |
 | `wiki-links` | `cargo run -p wiki-link-check`                                             | All wiki backlinks resolve        |
 | `deny`       | `cargo deny check`                                                         | Licenses + advisories + sources   |
@@ -558,7 +573,7 @@ dedicated CI gate.
 
 ## 8. Release pipeline (`.github/workflows/release.yml`)
 
-Tag-driven on `v*`. Mirrors the `UOR-Foundation/UOR-Framework`
+Tag-driven on `v*`. Mirrors the `UOR-Foundation/uor-framework`
 release pipeline (single `release` job, `dtolnay/rust-toolchain@stable`
 toolchain action, `actions/cache@v4` cargo cache, `softprops/action-gh-release@v2`
 GitHub Release creation, direct crates.io HTTP API for index-propagation
@@ -572,11 +587,11 @@ wait, `CARGO_REGISTRY_TOKEN` secret). Steps, in order:
    --workspace --all-features`, `cargo build --target
    thumbv7em-none-eabihf --no-default-features` per crate (all six),
    `wiki-link-check`, `cargo doc -D warnings`. Any failure aborts.
-3. **Per-crate dry-run** (`cargo publish --dry-run --allow-dirty`).
+3. **Leaf-crate dry-run** (`cargo publish --dry-run --allow-dirty`).
    Leaf crates (`numerics`, `crypto`, `fhe`) verify against direct
-   deps. Non-leaf crates (`tensor`, `prism`, `prism-verify`) pass
-   `--no-verify` since their workspace-path deps aren't yet on the
-   registry; the actual publish step is the authoritative
+   deps. Non-leaf crates (`tensor`, `prism`, `prism-verify`) have no
+   dry-run in the workflow, since their workspace-path deps aren't yet
+   on the registry; the actual publish step is the authoritative
    verification, gated by wait-for-index.
 4. **GitHub Release**: `softprops/action-gh-release@v2` creates the
    release page with auto-generated notes plus a manifest of the six
@@ -838,7 +853,7 @@ to the byte width of the carrier when used at `WittLevel::W8`.
 | Type | `SITE_COUNT` | Purpose |
 |---|---|---|
 | `FixedSites<const N: usize>` | `N` | Generic structural shape — N sites, no per-site constraint. The base parametric building block. |
-| `Bytes<const N: usize>` | `N` | Byte-buffer admission intent — same structure as `FixedSites<N>`, distinct IRI for self-documenting byte-buffer use. |
+| `Bytes<const N: usize>` | `N` | Byte-buffer admission intent — same structure and same IRI as `FixedSites<N>`; the distinct Rust name documents byte-buffer use. |
 
 **Integers (paired signed / unsigned)**
 
@@ -862,7 +877,7 @@ to the byte width of the carrier when used at `WittLevel::W8`.
 
 | Type | `SITE_COUNT` | Notes |
 |---|---|---|
-| `Bool` | `1` | Value-in-{0, 1} contract enforced host-side; the IRI distinguishes from `U8` |
+| `Bool` | `1` | Value-in-{0, 1} contract enforced host-side; same IRI and `SITE_COUNT` as `U8`, so the same content-address |
 | `Char` | `4` | UTF-32 codepoint width; Unicode validity is host-side |
 
 **Composition shapes (ADR-061)** — the five categorical operations on
@@ -949,7 +964,7 @@ saturating-XOR — is **syntactically expressible** in the current
 foundation-sdk.
 
 **Substrate-Term verbs shipped** across the four standard-library
-sub-crates (16 verbs total under the ADR-055 / ADR-056 grammar):
+sub-crates (27 verbs total under the ADR-055 / ADR-056 grammar):
 
 | Sub-crate | Verb | Substrate composition | Realizes |
 |---|---|---|---|
@@ -957,6 +972,7 @@ sub-crates (16 verbs total under the ADR-055 / ADR-056 grammar):
 | `prism::numerics::verbs` | `square` | `mul(input, input)` | single-input self-multiplication |
 | `prism::numerics::verbs` | `add_substrate`, `sub_substrate`, `mul_substrate`, `div_substrate`, `mod_substrate`, `pow_substrate` | `add/sub/mul/div/r#mod/pow(input.0, input.1)` at W256 over `partition_product(BigInt32, BigInt32)` | recursive-fold-fusion body for `BigIntAxis::{add, sub, mul, div, mod, pow}` per ADR-055 |
 | `prism::numerics::verbs` | `gf2_add_substrate`, `gf2_mul_substrate`, `or_substrate` | `xor/and/or(input.0, input.1)` at W256 | recursive-fold-fusion body for `Gf2NumericAxisN<32>::{add, mul}` per ADR-055 |
+| `prism::numerics::verbs` | `polyeval_linear` | `add(input.0, mul(input.1, literal_u64(1, W256_LEVEL)))` | degree-1 polynomial evaluation |
 | `prism::numerics::verbs` | `fma`, `mod_pow`, `field_add`, `field_sub`, `field_mul` | three-operand `partition_product(BigIntTriple32, BigIntPair32, BigIntShape<32>)` with depth-2 access `input.0.0` / `input.0.1` / `input.1` per 0.4.11 | recursive-fold-fusion bodies for fused-multiply-add, modular exponentiation, and parametric prime-field operations |
 | `prism::numerics::verbs` | `secp256k1_field_add`, `secp256k1_field_sub`, `secp256k1_field_mul` | two-operand W256 with `literal_bytes(SECP256K1_P_BYTES, W256_LEVEL)` modulus embedding per 0.4.10 | recursive-fold-fusion body for `PrimeFieldNumericSecp256k1::{add, sub, mul}` per ADR-055 |
 | `prism::crypto::verbs` | `merkle_reduce_pair` | `hash(concat(input.0, input.1))` over `DigestPair32` per ADR-056 | Merkle-tree pair reducer (operational `tree_fold` composition is published-roster follow-on) |
@@ -1108,7 +1124,7 @@ through the category-(2) substrate path — never a hand-picked maximum.
   for that work; the runtime is built incrementally in subsequent changes,
   each landing through the gates above.
 - Modifying or republishing `uor-foundation`. Issues found in `uor-foundation`
-  are filed against `UOR-Foundation/UOR-Framework`.
+  are filed against `UOR-Foundation/uor-framework`.
 - Operating any author-side service or registry (forbidden by TC-06).
 
 
