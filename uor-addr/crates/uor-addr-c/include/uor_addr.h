@@ -74,6 +74,40 @@
 // **Reserved** (see above).
 #define UOR_ADDR_ERR_VERIFY_CAPACITY_EXCEEDED -14
 
+// `uor-jcs-nfc` refusal `E_BOM` (leading byte-order mark).
+#define UOR_ADDR_ERR_JCS_NFC_BOM -20
+
+// `uor-jcs-nfc` refusal `E_UTF8` (not well-formed UTF-8).
+#define UOR_ADDR_ERR_JCS_NFC_UTF8 -21
+
+// `uor-jcs-nfc` refusal `E_JSON` (malformed JSON).
+#define UOR_ADDR_ERR_JCS_NFC_JSON -22
+
+// `uor-jcs-nfc` refusal `E_NUM_TOKEN` (number token with a fraction or exponent).
+#define UOR_ADDR_ERR_JCS_NFC_NUM_TOKEN -23
+
+// `uor-jcs-nfc` refusal `E_NUM_RANGE` (integer beyond ±(2^53 − 1)).
+#define UOR_ADDR_ERR_JCS_NFC_NUM_RANGE -24
+
+// `uor-jcs-nfc` refusal `E_CONSTANT` (`NaN`, `Infinity`, `-Infinity`).
+#define UOR_ADDR_ERR_JCS_NFC_CONSTANT -25
+
+// `uor-jcs-nfc` refusal `E_TRAILING` (content after the top-level value).
+#define UOR_ADDR_ERR_JCS_NFC_TRAILING -26
+
+// `uor-jcs-nfc` refusal `E_DUP_NAME` (duplicate member name).
+#define UOR_ADDR_ERR_JCS_NFC_DUP_NAME -27
+
+// `uor-jcs-nfc` refusal `E_SURROGATE` (unpaired surrogate escape).
+#define UOR_ADDR_ERR_JCS_NFC_SURROGATE -28
+
+// `uor-jcs-nfc` refusal `E_NFC_COLLISION` (member names equal after NFC).
+#define UOR_ADDR_ERR_JCS_NFC_COLLISION -29
+
+// `uor-jcs-nfc`: an implementation limit was reached (nesting depth or
+// combining-run length). Not a refusal; no label is produced.
+#define UOR_ADDR_ERR_JCS_NFC_LIMIT -30
+
 // Width-erased owned outcome — one opaque `UorAddrGrounded` handle carries
 // a κ-label of any admissible σ-axis width (71 / 73 / 74 for the 32-byte
 // fingerprint axes, 135 for sha512's 64-byte fingerprint).
@@ -124,6 +158,20 @@ int32_t uor_addr_json_with_hash(uint8_t algo,
                                 uint8_t *out_label,
                                 uintptr_t out_label_len,
                                 uintptr_t *out_written);
+
+// `json` realization under the `uor-jcs-nfc` digest context (version
+// 1.1): integer number tokens only, the profile's refusal codes, and a
+// `sha256:<64hex>` label. Returns `UOR_ADDR_OK`, one of the
+// `UOR_ADDR_ERR_JCS_NFC_*` codes, or a marshalling error.
+//
+// # Safety
+//
+// As [`uor_addr_json`].
+int32_t uor_addr_json_jcs_nfc(const uint8_t *input,
+                              uintptr_t input_len,
+                              uint8_t *out_label,
+                              uintptr_t out_label_len,
+                              uintptr_t *out_written);
 
 // `sexp` realization — default σ-axis (BLAKE3).
 //
