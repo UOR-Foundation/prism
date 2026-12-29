@@ -151,4 +151,4 @@ registers.
 
 ## Foundation repository structure
 
-The existing `just vv` CI job checks committed governance document blobs, including regular-file type, UTF-8 text, non-empty and non-blank content. Its rejection control creates a temporary index and a tree missing GOVERNANCE.md; the same predicate must reject that tree while accepting the actual checked-out commit. CI records the actual result. This hygiene check is not a replacement for any product recipe, conformance claim, review, or effective provider protection.
+The `just vv` job of the [uor-matmul CI workflow](../.github/workflows/uor-matmul-ci.yml) checks committed governance document blobs, including regular-file type, UTF-8 text, non-empty and non-blank content. Its rejection control creates a temporary index and a tree missing GOVERNANCE.md; the same predicate must reject that tree while accepting the actual checked-out commit. CI records the actual result. This hygiene check is not a replacement for any product recipe, conformance claim, review, or effective provider protection.

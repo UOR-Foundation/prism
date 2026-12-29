@@ -20,7 +20,7 @@ These are samples of merged non-bot PRs, not a complete historical census.
 | GitHub account | Accepted work | Source |
 | --- | --- | --- |
 | @Knapp-Kevin | Reader navigation and README improvements | [Merged PR #13](https://github.com/UOR-Foundation/prism/pull/13) |
-| @humuhumu33 | Release workflow improvements | [Merged PR #9](https://github.com/UOR-Foundation/prism/pull/9) |
+| @trinityinvestor | Release workflow improvements | [Merged PR #9](https://github.com/UOR-Foundation/prism/pull/9) |
 
 ## Maintenance
 

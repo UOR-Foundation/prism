@@ -8,7 +8,7 @@
 
 [Quick start](#quick-start) · [Arithmetic guarantees](#the-library-has-no-envelope) · [Error behavior](#the-error-surface-in-full) · [Repository layout](#repository-layout) · [Performance](#performance) · [Evidence discipline](#claim-discipline) · [Licence](#licence)
 
-[![CI](https://github.com/UOR-Foundation/uor-matmul/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/uor-matmul/actions/workflows/ci.yml)
+[![CI](https://github.com/UOR-Foundation/prism/actions/workflows/uor-matmul-ci.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/prism/actions/workflows/uor-matmul-ci.yml)
 
 **Decode the code, accumulate exactly, encode once.**
 
@@ -19,8 +19,8 @@ For a source checkout, use Git and the Rust toolchain pinned in
 features; see the `std` feature section below for hosted CPU detection.
 
 ```sh
-git clone https://github.com/UOR-Foundation/uor-matmul.git
-cd uor-matmul
+git clone https://github.com/UOR-Foundation/prism.git
+cd prism/uor-matmul
 cargo test --locked -p uor-matmul
 ```
 
@@ -479,6 +479,10 @@ downloading the GitHub artifact, run
 `just bench-report path/to/artifact/criterion path/to/artifact`; no benchmark is
 rerun, and the saved run context is retained. PDF rendering requires Chrome,
 Chromium, Brave, or Edge; `CHROME_BIN` can name another compatible executable.
+In the source repository, the scaling workflow
+([`scaling.yml`](.github/workflows/scaling.yml)) uploaded and saved these
+reports. That file is inert inside Prism, where no workflow runs the
+benchmarks, so the rest of this paragraph describes the source repository.
 GitHub uploads this directory as the single `comparison-benchmark-report`
 artifact. Its Action runs `just bench-data`, then generates all three formats
 from that output with

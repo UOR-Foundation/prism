@@ -15,7 +15,7 @@ the printable [31519209588/REPORT.pdf](31519209588/REPORT.pdf).
 GitHub displays the symlink target but does not traverse nested browser paths
 through it; a normal checkout resolves `current/` directly.
 
-The workflow prepares this layout with `just bench-save "$GITHUB_RUN_ID"`, then
+The source repository's scaling workflow, which is inert inside Prism, prepares this layout with `just bench-save "$GITHUB_RUN_ID"`, then
 a separate publisher updates `automation/benchmark-report-current` and adds a
 one-click PR link to the run summary. The organization forbids `GITHUB_TOKEN`
 from creating the PR itself. Protected `main` means a new run enters this

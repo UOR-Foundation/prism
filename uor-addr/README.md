@@ -6,7 +6,7 @@
 
 **Give equivalent digital data a consistent address, even when formatting differs.**
 
-[![CI](https://github.com/UOR-Foundation/uor-addr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/uor-addr/actions/workflows/ci.yml)
+[![CI](https://github.com/UOR-Foundation/prism/actions/workflows/uor-addr.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/prism/actions/workflows/uor-addr.yml)
 [![crates.io](https://img.shields.io/crates/v/uor-addr)](https://crates.io/crates/uor-addr)
 [![API docs](https://img.shields.io/docsrs/uor-addr)](https://docs.rs/uor-addr)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-718096)](LICENSE)
@@ -105,13 +105,13 @@ as part of this README-only change.
 ### Run the maintained source examples
 
 ```sh
-git clone https://github.com/UOR-Foundation/uor-addr.git
-cd uor-addr
+git clone https://github.com/UOR-Foundation/prism.git
+cd prism/uor-addr
 cargo run -p uor-addr --example address_value
 just examples
 ```
 
-The first command runs the repository's checked-in
+The `cargo run` command runs the checked-in
 [`address_value` example](crates/uor-addr/examples/address_value.rs).
 `just examples` runs the repository's example recipe, which includes
 multiple format realizations. Commands are backed by source files; this
@@ -180,12 +180,12 @@ WIT Component Model `list<u8>` → `Vec<u8>`).
 
 ## Project status
 
-The following counts describe the previously recorded verification baseline;
-see the [CI results](https://github.com/UOR-Foundation/uor-addr/actions/workflows/ci.yml)
+The test count below is from the 2026-12-29 CI run on `main`;
+see the [CI results](https://github.com/UOR-Foundation/prism/actions/workflows/uor-addr.yml)
 for current revision-specific results.
 
-- 361 tests passed across 22 test binaries; every realization has a
-  published-spec conformance suite, plus 19,074 vectors × 5 identities
+- 520 tests passed in `cargo test --workspace --exclude uor-addr-wasm`; every
+  realization has a published-spec conformance suite, plus 19,074 vectors × 5 identities
   from UCD 15.1.0 `NormalizationTest.txt` exercising the in-crate NFC
   normalizer.
 - 20 runnable examples (`just examples`), including content-addressed

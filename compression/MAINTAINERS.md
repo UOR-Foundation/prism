@@ -1,7 +1,12 @@
 <!-- uorc:non-authoritative -->
 # Maintainer directory
 
-Repository: [UOR-Foundation/compression](https://github.com/UOR-Foundation/compression)
+Repository: this folder was `UOR-Foundation/compression`. It was folded into
+[UOR-Foundation/prism](https://github.com/UOR-Foundation/prism) in December
+2026, and the source is archived read-only at
+[The-UOR-Foundation-Archive/compression](https://github.com/The-UOR-Foundation-Archive/compression).
+The current directory for this repository is the
+[root maintainer directory](../MAINTAINERS.md).
 
 This directory contains verified merged contribution evidence as of
 2026-11-24. It does not itself appoint maintainers, create accountable

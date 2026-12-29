@@ -11,9 +11,9 @@ nothing about the codec or its claims: those stay in the LexLean graph under
 
 | What | Where | State |
 |---|---|---|
-| Releases `v0.1.0` to `v0.6.0` and their assets | [UOR-Foundation/compression releases](https://github.com/UOR-Foundation/compression/releases) | Kept as published. That repository is the read-only source this folder came from. |
+| Releases `v0.1.0` to `v0.6.0` and their assets | [The-UOR-Foundation-Archive/compression releases](https://github.com/The-UOR-Foundation-Archive/compression/releases) | Kept as published. That repository is the read-only source this folder came from. |
 | The `corpora` pre-release (the Canterbury and Silesia archives) | the same page | Kept. `scripts/corpora.mjs` reads it first and falls back to the corpus hosts and the Internet Archive. |
-| The hosted browser client | <https://uor-foundation.github.io/compression/> | Stays at `v0.6.0`. A read-only repository deploys no new site. |
+| The hosted browser client | <https://the-uor-foundation-archive.github.io/compression/> (the old address <https://uor-foundation.github.io/compression/> redirects there) | Stays at `v0.6.0`. A read-only repository deploys no new site. |
 | Releases after `v0.6.0` | [UOR-Foundation/prism releases](https://github.com/UOR-Foundation/prism/releases), tagged `uorc-v<version>` | Cut by the procedure below. |
 
 ## Tag names

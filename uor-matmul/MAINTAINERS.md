@@ -1,6 +1,11 @@
 # Maintainer directory
 
-Repository: [UOR-Foundation/uor-matmul](https://github.com/UOR-Foundation/uor-matmul)
+Repository: this folder was `UOR-Foundation/uor-matmul`. It was folded into
+[UOR-Foundation/prism](https://github.com/UOR-Foundation/prism) in December
+2026, and the source is archived read-only at
+[The-UOR-Foundation-Archive/uor-matmul](https://github.com/The-UOR-Foundation-Archive/uor-matmul).
+The current directory for this repository is the
+[root maintainer directory](../MAINTAINERS.md).
 
 Evidence observation date: 2026-11-24. This directory records independently
 verified merged pull requests and existing ownership routing. It creates no

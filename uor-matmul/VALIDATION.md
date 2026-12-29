@@ -5,7 +5,7 @@ How a third party reproduces every claim in this repository, without trusting it
 ## The short version
 
 ```sh
-git clone https://github.com/UOR-Foundation/matmul && cd matmul
+git clone https://github.com/UOR-Foundation/prism && cd prism/uor-matmul
 just vv
 ```
 

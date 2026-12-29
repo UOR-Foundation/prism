@@ -1,6 +1,6 @@
 # CK-14 transport comparison
 
-Run from the Prism root with Python 3.11+ and the standalone [UORC 0.6.0 CLI](https://github.com/UOR-Foundation/compression/releases/tag/v0.6.0).
+Run from the Prism root with Python 3.11+ and the standalone [UORC 0.6.0 CLI](https://github.com/The-UOR-Foundation-Archive/compression/releases/tag/v0.6.0).
 
 ```sh
 python3 tools/codec-comparison/measure.py /absolute/path/to/uorc

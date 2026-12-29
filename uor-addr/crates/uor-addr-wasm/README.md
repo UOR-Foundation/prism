@@ -12,7 +12,9 @@ it from JS, Python, Go, .NET, Ruby, Java — any language with a Wasm
 runtime.
 
 The WIT interface lives at [`wit/uor-addr.wit`](wit/uor-addr.wit) and
-declares the `uor-addr` world:
+declares the `uor-addr` world. In outline (the file also declares the
+`cbor`, `gguf` and `onnx` addresses, the `*-with-hash` and
+`*-with-witness` variants and the `compose-*` functions):
 
 ```wit
 interface kappa {

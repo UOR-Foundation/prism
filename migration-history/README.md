@@ -1,8 +1,8 @@
 # Migration history
 
 [`compression/`](../compression) is
-[UOR-Foundation/compression](https://github.com/UOR-Foundation/compression)
-(UORC) folded in at its `main`,
+[UOR-Foundation/compression](https://github.com/The-UOR-Foundation-Archive/compression)
+(UORC, now archived read-only in The-UOR-Foundation-Archive) folded in at its `main`,
 `bb4d8334cf946201bef6a00bfe4d5624ae8e510e`, as it stood on 2026-12-22. The
 files here keep every other ref of that repository recoverable from this one.
 
