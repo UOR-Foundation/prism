@@ -26,3 +26,15 @@ register does not duplicate or amend the normative specification.
   control.
 - [Maintainer directory](../MAINTAINERS.md): recorded ownership routing and
   evidence, not new appointments.
+
+## Repository implementation boundaries
+
+- [Repository architecture and source boundaries](architecture/repository-boundaries.md).
+
+## Embedded architecture registers
+
+These are existing component entrypoints and retain their own local verification scope. They do not inherit root qualification.
+
+- [compression/ARCHITECTURE_INDEX.md](../compression/ARCHITECTURE_INDEX.md)
+- [uor-addr/ARCHITECTURE_INDEX.md](../uor-addr/ARCHITECTURE_INDEX.md)
+- [uor-matmul/ARCHITECTURE_INDEX.md](../uor-matmul/ARCHITECTURE_INDEX.md)
