@@ -26,3 +26,11 @@ Read [SECURITY.md](SECURITY.md), [ARCHITECTURE_INDEX.md](ARCHITECTURE_INDEX.md),
 and [VERIFICATION.md](VERIFICATION.md). Use revision-bound qualification
 and actual provider evidence. Do not treat a tool verdict or a green check
 as an authority decision. Record unresolved obligations accurately.
+
+## Decisions
+
+Follow the decision and approval requirements of the [Foundation Governance Framework](https://github.com/UOR-Foundation/.github/blob/main/governance/GOVERNANCE.md) and any existing stronger local gate. Use scoped issues, focused pull requests and exact-revision evidence; no check result grants decision authority.
+
+## Changes and amendments
+
+Follow the amendment, exception and escalation rules in the [Foundation Governance Framework](https://github.com/UOR-Foundation/.github/blob/main/governance/GOVERNANCE.md). Preserve accepted repository-specific obligations in [VERIFICATION.md](VERIFICATION.md); changes to policy or protected operations require applicable authority.
